@@ -8,8 +8,8 @@ import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 import Download from '../components/Download.astro';
 import Terminal from '../components/Terminal.astro';
-import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW, ASK } from '../data/site.js';
-import { FEATURES, FAMILIES, PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, LINUX_LINE, GOAL_NOD, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS } from '../data/copy.js';
+import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW, ASK, SCREEN_CREW } from '../data/site.js';
+import { FEATURES, FAMILIES, PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, LINUX_LINE, GOAL_NOD, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API } from '../data/copy.js';
 
 const faqs = [
   {
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: 'Which plans work?',
-    a: `<p>CrewKite adds no plan gate. Each family works on whatever plan its provider allows, and the provider's limits apply. CrewKite sets no API key and never falls back to paid API billing. The provider section above has the dated line for each family, and <a href="${BLOB}/docs/providers.md#plans-per-family">Provider routes</a> has the longer notes.</p>`,
+    a: `<p>CrewKite adds no plan gate. Each family works on whatever plan its provider allows, and the provider's limits apply. CrewKite never falls back to paid API billing. An OpenAI or Anthropic API connection spends only on the thread or crew role you assign it to, as <a href="#api">API connections</a> says. The provider section above has the dated line for each family, and <a href="${BLOB}/docs/providers.md#plans-per-family">Provider routes</a> has the longer notes.</p>`,
   },
   {
     q: 'Do I sign in every time?',
@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. In 0.1.x an update is a download from <a href="/download">the download page</a>.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. <a href="/download#upgrade">The upgrade notes</a> cover moving from 0.1.0.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -71,7 +71,7 @@ const faqs = [
       </a>
       <h1 id="hero-h" class="reveal">One desktop workspace for <span class="n-g">Google</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span>.</h1>
       <p class="hero-sub reveal">{HERO_SUB}</p>
-      <ul class="rchips reveal" aria-label="The crew in the release screens, with subagents on for every role">
+      <ul class="rchips reveal" aria-label="The crew in the release clips, with subagents on for every role">
         {CREW.map((c) => (
           <li class={`rchip rchip-${c.fam}`}>
             <span class={`fam fam-${c.fam}`}>{c.fam.toUpperCase()}</span>
@@ -167,6 +167,14 @@ const faqs = [
         <Shot id="welcome" />
       </div>
 
+      <div class="blk blk-split blk-rev reveal">
+        <div class="blk-copy">
+          <h3>Settings in two scopes</h3>
+          <p>App holds Providers, Crews, Rules, Tools and General. Project holds Harness, Context and Usage for the project you pick once at the top, and all three follow that pick. Every provider card states sign-in, models and quota age as separate facts, with Check again, Refresh models and Sign out in the same order.</p>
+        </div>
+        <Shot id="settings-app" />
+      </div>
+
     </div>
   </section>
 
@@ -183,12 +191,12 @@ const faqs = [
         <div class="blk-copy">
           <h3>The crew in these screens</h3>
           <ul class="crew-list">
-            {CREW.map((c) => (
-              <li><span class={`fam fam-${c.fam}`} aria-hidden="true">{c.fam.toUpperCase()}</span><b>{c.role}</b><span class="cl-m">{c.family} <span class="mono">{c.model}</span><span class="cl-e"><span class="cl-sep">, </span>{c.effort}</span></span></li>
+            {SCREEN_CREW.map((c) => (
+              <li><span class={`fam fam-${c.fam}`} aria-hidden="true">{c.fam.toUpperCase()}</span><b>{c.role}</b><span class="cl-m">{c.family} <span class="mono">{c.model}</span>{c.effort && <span class="cl-e"><span class="cl-sep">, </span>{c.effort}</span>}</span></li>
             ))}
           </ul>
           <p class="crew-side">Side questions: {ASK.family} <span class="mono">{ASK.model}</span>.</p>
-          <p class="crew-sub">Subagents on for every role. Flight mode Balanced.</p>
+          <p class="crew-sub">No challenger. Subagents on for every role but the local fixer, which starts none. Flight mode Balanced.</p>
         </div>
         <Shot id="crew-editor" />
       </div>
@@ -196,7 +204,7 @@ const faqs = [
       <div class="blk blk-split blk-rev reveal">
         <div class="blk-copy">
           <h3>A plan in slices</h3>
-          <p>In the Full crew preset the orchestrator reads the request and proposes up to 8 slices. The controller checks the plan and assigns each slice to the crew's builder, or to its fixer for a hard slice, and nothing runs until you press Run plan.</p>
+          <p>In the Full crew preset the orchestrator reads the request and proposes up to 8 slices. The controller checks the plan and assigns each slice to a role on a connected family, and nothing runs until you press Run plan. Here the second slice goes to the local fixer.</p>
         </div>
         <Shot id="plan" />
       </div>
@@ -206,7 +214,71 @@ const faqs = [
           <h3>Presets and effort</h3>
           <p>The built-in presets are Solo, Tandem and Full crew. Save your own crews beside them, and set each role's model and effort.</p>
         </div>
-        <Shot id="builder-effort" />
+        <div class="crew-wide"><Shot id="builder-effort" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Project setup -->
+  <section id="setup" aria-labelledby="setup-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Project setup</span>
+        <h2 id="setup-h" class="h2">Context, hooks, loops, graphs and results</h2>
+        <p class="lede">{SETUP_LEDE}</p>
+      </div>
+      <div class="blk reveal">
+        <Shot id="harness" />
+      </div>
+      {SETUP.map((b, i) => (
+        <div class={`blk blk-split reveal${i % 2 ? ' blk-rev' : ''}`} id={b.id}>
+          <div class="blk-copy">
+            <p class="word mono">{b.word}</p>
+            <h3>{b.title}</h3>
+            {b.text.map((t) => <p set:html={t} />)}
+          </div>
+          {b.vis === 'context' && <Shot id="context" />}
+          {b.vis === 'hooks' && <Shot id="hooks" />}
+          {b.vis === 'loops' && <Shot id="loops" />}
+          {b.vis === 'graph' && <Shot id="graph" />}
+          {b.vis === 'recipe' && <Shot id="recipes" />}
+          {b.vis === 'results' && <Shot id="results" />}
+        </div>
+      ))}
+      <div class="blk reveal">
+        <p class="blk-note">{SETUP_OFF} <a href="/project-setup">Where each part lives</a> maps the five words to CrewKite.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design system -->
+  <section id="design" aria-labelledby="design-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Design system</span>
+        <h2 id="design-h" class="h2">Your tokens, checked on every change</h2>
+        <p class="lede">{DESIGN_LEDE}</p>
+      </div>
+      <div class="blk reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[0].title}</h3>
+          <p>{DESIGN[0].text}</p>
+        </div>
+        <Shot id="design-card" />
+      </div>
+      <div class="blk blk-split reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[1].title}</h3>
+          <p>{DESIGN[1].text}</p>
+        </div>
+        <div class="ds-narrow"><Shot id="design-findings" /></div>
+      </div>
+      <div class="blk blk-split reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[2].title}</h3>
+          <p>{DESIGN[2].text}</p>
+        </div>
+        <div class="ds-narrow"><Shot id="design-accept" /></div>
       </div>
     </div>
   </section>
@@ -223,14 +295,9 @@ const faqs = [
       <div class="blk blk-split reveal">
         <div class="blk-copy">
           <h3>Continue on the next provider</h3>
-          <p>When Anthropic reaches its limit, the thread continues on OpenAI with every message and edited file, and the next reply picks up where the last one stopped.</p>
+          <p>When OpenAI reaches its limit, the thread continues on Anthropic with every message and edited file, and the next reply picks up where the last one stopped.</p>
         </div>
-        <figure class="feat-vis vis-hand">
-          <div class="ht ht-from" aria-hidden="true"><div class="ht-h"><span class="fam fam-a">A</span>Anthropic · Opus 5.5<span class="ht-lim">Limit reached</span></div><b></b><b></b></div>
-          <div class="hand-line" aria-hidden="true"><span>Continued on OpenAI (gpt-6.1-sol) from Anthropic (Opus 5.5). Reason: usage limit reached.</span></div>
-          <div class="ht ht-to" aria-hidden="true"><div class="ht-h"><span class="fam fam-o">O</span>OpenAI · gpt-6.1-sol<span class="ht-carry"><span class="mono">12 messages</span><span class="mono">3 files</span></span></div><b></b><b></b><b></b></div>
-          <figcaption class="vis-cap">Illustration of a handoff, drawn for this page.</figcaption>
-        </figure>
+        <Clip id="handoff" />
       </div>
 
       <div class="blk reveal">
@@ -257,7 +324,7 @@ const faqs = [
       <div class="blk blk-split blk-rev reveal" id="meter">
         <div class="blk-copy">
           <h3>Next message meter</h3>
-          <p>The kite meter beside Send shows what the next message will use against the model's context window, separate from your plan's allowance. Here a side question runs on gpt-oss-20b in LM Studio beside the thread, and the builder keeps working.</p>
+          <p>The kite meter beside Send shows what the next message will use against the model's context window, separate from your plan's allowance. Here a side question on gpt-oss-20b in LM Studio has its answer in the thread, and the meter reads the next message for that model.</p>
         </div>
         <Shot id="kite-meter" />
       </div>
@@ -299,6 +366,67 @@ const faqs = [
     </div>
   </section>
 
+  <!-- GitHub in the thread -->
+  <section id="github" aria-labelledby="github-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">GitHub</span>
+        <h2 id="github-h" class="h2">GitHub in the thread</h2>
+        <p class="lede">{GITHUB_LEDE}</p>
+      </div>
+      <div class="blk blk-split reveal">
+        <div class="blk-copy">
+          {GITHUB.map((g, i) => (
+            <div>
+              <h3 class={i ? 'blk-h-2' : undefined}>{g.title}</h3>
+              <p>{g.text}</p>
+            </div>
+          ))}
+        </div>
+        <div class="gh-side">
+          <Shot id="github-push" />
+          <figure class="feat-vis vis-jr">
+            <ol class="jr" aria-label="Illustration: every GitHub write is shown first, waits for your click, is recorded, is sent, and is checked against GitHub after a crash.">
+              <li><span class="jr-n mono">1</span>Shown before it is sent</li>
+              <li><span class="jr-n mono">2</span>Waits for your click</li>
+              <li><span class="jr-n mono">3</span>Recorded before it starts</li>
+              <li><span class="jr-n mono">4</span>Sent to GitHub</li>
+              <li><span class="jr-n mono">5</span>Read back from GitHub after a crash</li>
+            </ol>
+            <ul class="jr-w" aria-label="Writes that go through it">
+              <li class="mono">push</li><li class="mono">open pull request</li><li class="mono">mark ready</li><li class="mono">review reply</li><li class="mono">re-run failed jobs</li><li class="mono">merge</li>
+            </ul>
+            <figcaption class="vis-cap">Illustration of the one journal every GitHub write goes through, drawn for this page.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API connections -->
+  <section id="api" aria-labelledby="api-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">API connections</span>
+        <h2 id="api-h" class="h2">API keys where you assign them</h2>
+        <p class="lede">{API_LEDE}</p>
+      </div>
+      <div class="blk api-grid reveal">
+        <div class="api-main">
+          <div class="api-copy">
+            {API.map((a) => (
+              <div>
+                <h3>{a.title}</h3>
+                <p set:html={a.text} />
+              </div>
+            ))}
+          </div>
+          <Shot id="api-connections" />
+        </div>
+        <Shot id="crew-api" />
+      </div>
+    </div>
+  </section>
   <!-- Control -->
   <section id="control" aria-labelledby="control-h">
     <div class="wrap">
@@ -360,7 +488,7 @@ const faqs = [
         <article class="scard reveal"><Icon name="branch" size={22} /><h3>Your checkout stays as it is</h3><p>Every thread works in its own copy. Results land as new local branches, and only when you accept them.</p></article>
         <article class="scard reveal" style="--d:70ms"><Icon name="eye" size={22} /><h3>Nothing leaves your machine except what your provider client sends</h3><p>No telemetry, no account, no server of its own.</p></article>
         <article class="scard reveal" style="--d:140ms"><Icon name="key" size={22} /><h3>Secrets are redacted</h3><p>Tool output, exports and diagnostics go through redaction before they are shown or saved.</p></article>
-        <article class="scard reveal" style="--d:210ms"><Icon name="lock" size={22} /><h3>Each provider's own client runs with your own sign-in</h3><p>CrewKite never reads or stores a provider credential and never falls back to paid API billing.</p></article>
+        <article class="scard reveal" style="--d:210ms"><Icon name="lock" size={22} /><h3>Each provider's own client runs with your own sign-in</h3><p>CrewKite never reads or stores a provider credential and never falls back to paid API billing. An API connection spends only where you assign it.</p></article>
       </div>
       <p class="reveal more"><a class="arrow-link" href="/safety">How CrewKite handles authority <Icon name="arrow" size={16} /></a></p>
     </div>
@@ -394,13 +522,17 @@ const faqs = [
       </div>
       <div class="road">
         <div class="road-col reveal">
-          <h3 class="road-h">0.2.0 (planned)</h3>
+          <h3 class="road-h">Now</h3>
+          <a class="rcard rcard-now" href={ROADMAP_NOW.href}>
+            <h4>{ROADMAP_NOW.title}</h4>
+            <p>{ROADMAP_NOW.text}</p>
+          </a>
+          <h3 class="road-h road-h-2">Next, in this order</h3>
           {ROADMAP_NEXT.map((r) => (
             <article class="rcard">
               <span class="fx-i"><Icon name={r.icon} size={20} /></span>
               <h4>{r.title}</h4>
               <p>{r.text}</p>
-              <ul>{r.facts.map((f) => <li>{f}</li>)}</ul>
             </article>
           ))}
         </div>
@@ -422,7 +554,7 @@ const faqs = [
         <div class="os-copy">
           <span class="eyebrow">Open source</span>
           <h2 id="open-h" class="h2">Apache 2.0, built in the open</h2>
-          <p class="lede">Version 0.1.0 is the first public release. I build CrewKite in the open, every decision has an architecture decision record, and an extension seam lets separately licensed modules plug in.</p>
+          <p class="lede">Version 0.3.0 is the current release, and 0.1.0 was the first public one. I build CrewKite in the open, every decision has an architecture decision record, and an extension seam lets separately licensed modules plug in.</p>
           <div class="os-links">
             <a class="arrow-link" href={REPO}>Source <Icon name="arrow" size={16} /></a>
             <a class="arrow-link" href={`${BLOB}/CONTRIBUTING.md`}>Contributing <Icon name="arrow" size={16} /></a>
@@ -791,10 +923,20 @@ const faqs = [
   }
   .crew-side { margin-top: var(--space-3); font-size: var(--text-md); color: var(--text-muted); }
 
+  /* Project setup: the product's word above each heading. */
+  .word { font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent); }
+  .blk-copy .word { margin-top: 0; margin-bottom: var(--space-2); color: var(--accent); }
+  .blk-copy :global(code) { color: var(--text); }
+  .blk-note a { color: var(--text-muted); text-underline-offset: 3px; }
+  .rcard-now { display: block; text-decoration: none; color: inherit; border-color: var(--accent); }
+  .rcard-now h4 { margin-top: 0; }
+  .rcard-now:hover { background: var(--surface-hover); }
+  .road-h-2 { margin-top: var(--space-4); }
+
   /* Roadmap: planned work beside the longer list. Stacks at 768 px and below, planned work first. */
   .road { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
   .road-col { display: grid; gap: var(--space-4); }
-  /* Above 1024 px the later list stays beside the 0.2.0 cards while they scroll. */
+  /* Above 1024 px the later list stays beside the planned cards while they scroll. */
   @media (min-width: 1024px) {
     .road-col + .road-col { position: sticky; top: calc(var(--header-height) + var(--space-6)); }
   }
@@ -831,50 +973,6 @@ const faqs = [
   @media (max-width: 1023px) {
     .blk-split, .blk-ctl { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
     .blk-rev > .blk-copy { order: 0; }
-  }
-
-  /* 01 handoff */
-  .ht {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .ht-h { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-0-5); }
-  .ht-h .fam { width: 16px; height: 16px; font-size: var(--text-2xs); }
-  .ht b { height: 7px; border-radius: var(--radius-sm); background: var(--border-strong); }
-  .ht b:nth-of-type(1) { width: 85%; }
-  .ht b:nth-of-type(2) { width: 62%; }
-  .ht b:nth-of-type(3) { width: 74%; }
-  .ht-lim { margin-left: auto; font-size: var(--text-xs); color: var(--red); }
-  .ht-carry { margin-left: auto; display: flex; gap: var(--space-2); }
-  .ht-carry span { font-size: var(--text-xs); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-lg); border: 1px solid var(--border-strong); color: var(--text-muted); }
-  .ht-from b { background: var(--border); }
-  .ht-to { border-color: color-mix(in srgb, var(--family-openai) 45%, var(--border)); }
-  .hand-line {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    text-align: center;
-  }
-  .hand-line::before,
-  .hand-line::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    min-width: 12px;
-    background: linear-gradient(90deg, var(--family-anthropic), var(--family-openai));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .js .vis-hand .hand-line, .js .vis-hand .ht-to, .js .vis-hand .ht-carry span { opacity: 0; transform: translateY(6px); transition: all var(--duration-slow) var(--ease-out); }
-    .js .in .vis-hand .hand-line { opacity: 1; transform: none; transition-delay: var(--duration-slow); }
-    .js .in .vis-hand .ht-to { opacity: 1; transform: none; transition-delay: var(--duration-slower); }
-    .js .in .vis-hand .ht-carry span { opacity: 1; transform: none; transition-delay: 1300ms; }
-    .js .in .vis-hand .ht-carry span + span { transition-delay: 1500ms; }
   }
 
   /* Crews, settings and git */
@@ -1152,5 +1250,48 @@ const faqs = [
     .hero-cta { width: 100%; }
     .hero-cta > :global(*) { flex: 1 1 100%; }
     .final-box { padding: var(--space-12) var(--space-4); }
+  }
+
+
+  /* Feature cards: four across on the widest screens. */
+  @media (min-width: 1280px) { .fgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* Drawn panels share one lit edge. */
+  .feat-vis::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  /* The Crews settings page is tall, so it shows at about its own width. */
+  .crew-wide { max-width: 880px; }
+
+  /* Design system: the Design tab and the Changes tab are narrow panels, shown at about their own width. */
+  .ds-narrow { max-width: 420px; min-width: 0; }
+
+  /* GitHub: the push sheet above the write journal. */
+  .gh-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+  .gh-side :global([data-shot='github-push']) { max-width: 420px; }
+  .jr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); counter-reset: jr; }
+  .jr li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .jr li:nth-child(2) { border-color: var(--accent); }
+  .jr-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent); font-size: var(--text-xs); }
+  .jr-w { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .jr-w li { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-lg); border: 1px solid var(--border-strong); font-size: var(--text-xs); color: var(--text-muted); }
+
+  /* API connections: copy and the card beside the tall Crew tab. */
+  .api-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--space-12); align-items: start; }
+  .api-main { display: grid; gap: var(--space-8); }
+  .api-copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  .api-copy h3 { font-size: var(--text-lg); line-height: var(--text-lg-lh); }
+  .api-copy p { margin-top: var(--space-2); font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .api-copy :global(code) { color: var(--text); }
+  @media (max-width: 1023px) {
+    .api-grid { grid-template-columns: minmax(0, 1fr); }
+    .api-copy { grid-template-columns: minmax(0, 1fr); }
+    .api-grid > :global(.shot) { max-width: 380px; }
   }
 </style>

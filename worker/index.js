@@ -5,7 +5,7 @@ const CANONICAL = 'crewkite.dev';
 const REPO = 'rjk6831/crewkite';
 const REPO_URL = `https://github.com/${REPO}`;
 const DL = `${REPO_URL}/releases/latest/download`;
-const FALLBACK_VERSION = '0.1.0';
+const FALLBACK_VERSION = '0.3.0';
 const TTL = 600;
 
 const ASSETS = {
@@ -184,7 +184,7 @@ async function releaseWithoutApi() {
 }
 
 async function getRelease(ctx, env) {
-  const rel = await cached('release-v5', ctx, async () => {
+  const rel = await cached('release-v6', ctx, async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: gh(env) });
     if (r.status === 404) return null;
     if (!r.ok) return releaseWithoutApi();

@@ -7,7 +7,7 @@ The website for [CrewKite](https://github.com/rjk6831/crewkite). It is a static 
 - `src/` holds the pages. Astro builds them to plain HTML and CSS with no framework code in the browser.
 - `public/site.js` is the only script on the page: the theme toggle, copy buttons, section reveals and the two replays. Every page works without it.
 - `worker/index.js` serves the build and adds what a static file cannot:
-  - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. It falls back to version 0.1.0 when GitHub has no release.
+  - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. It falls back to version 0.3.0 when GitHub has no release.
   - `/latest` redirects to the right download for the visitor's platform.
   - `/docs` and `/changelog` redirect to the repository.
   - crewkite.app, www.crewkite.app and www.crewkite.dev redirect to crewkite.dev with the path kept.
@@ -34,18 +34,9 @@ npx wrangler dev
 npm run deploy
 ```
 
-Until the first full release is published on GitHub, the site runs on its workers.dev URL only. On release day, add the four hostnames to `wrangler.jsonc` and deploy again:
+`wrangler.jsonc` routes crewkite.dev, www.crewkite.dev, crewkite.app and www.crewkite.app to the Worker as custom domains. Both zones are in the same Cloudflare account.
 
-```jsonc
-"routes": [
-  { "pattern": "crewkite.dev", "custom_domain": true },
-  { "pattern": "www.crewkite.dev", "custom_domain": true },
-  { "pattern": "crewkite.app", "custom_domain": true },
-  { "pattern": "www.crewkite.app", "custom_domain": true }
-]
-```
-
-Both zones must be in the same Cloudflare account, with no existing DNS records on those four names.
+For a new release, set `src/data/release.js` from the published GitHub release and its `SHA256SUMS`, then run `npm run check:release` before you deploy. It fails while a release fact or a picture slot is still a placeholder.
 
 ## License
 

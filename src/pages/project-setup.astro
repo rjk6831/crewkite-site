@@ -1,0 +1,108 @@
+---
+// The five words of a project's setup and where each lives in CrewKite, from docs/terms.md at
+// v0.3.0 (1f0bf5b0). Keep this page equal to that table when the product changes it.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Shot from '../components/Shot.astro';
+import { BLOB } from '../data/site.js';
+
+const rows = [
+  {
+    term: 'Context',
+    what: 'What a turn is given before it starts. The project notes go to every turn. The writing rules and the project\'s design system go to every turn that writes.',
+    set: 'Settings > App > Rules for the writing rules. Settings > Project > Context for the project notes and the design system.',
+    kept: 'Writing rules and notes in the controller\'s database. The design system as one file in the project, in the W3C tokens format.',
+  },
+  {
+    term: 'Hooks',
+    what: 'Checks that run on their own: after each turn that writes and after each merge of a slice, in Balanced and Glide, and at Accept.',
+    set: 'A thread\'s Crew tab. The Hooks section of a recipe.',
+    kept: 'Per thread in the database. In the recipe file, for runs of that recipe.',
+  },
+  {
+    term: 'Loops',
+    what: 'A recipe\'s trigger, budget and work source. A recipe that has them starts on its own, inside the budget.',
+    set: 'The Loop section of a recipe. The Loops view lists them and pauses, resumes or restarts one.',
+    kept: 'The trigger, the budget and the work source in the recipe file. The state and the counts in the database.',
+  },
+  {
+    term: 'Graphs',
+    what: 'A crew and the order its steps run in.',
+    set: 'The Graph section of a recipe.',
+    kept: 'In the recipe file.',
+  },
+  {
+    term: 'Results',
+    what: 'One record per step of a plan: who ran it, what the first check and the first review said, and what became of the change.',
+    set: 'Nothing to set. The Results view shows counts, and crewkite results prints and exports them.',
+    kept: 'In the controller\'s database, on this device.',
+  },
+];
+---
+<Base title="Project setup in CrewKite" description="Context, hooks, loops, graphs and results: what each word means in CrewKite 0.3.0 and where each one lives." path="/project-setup">
+  <section class="ps-hero">
+    <div class="wrap">
+      <span class="eyebrow">Project setup</span>
+      <h1 class="ps-h">Five words and where they live</h1>
+      <p class="lede">Five words name the parts of a project's setup in CrewKite: context, hooks, loops, graphs and results. A recipe is a graph with its hooks and its loop, saved as one JSON file in the project. Settings > Project > Harness shows all five for one project, with one line each on whether it is set up and a button that opens the place that changes it.</p>
+      <div class="ps-shot"><Shot id="harness" eager /></div>
+    </div>
+  </section>
+
+  <section class="ps-sec" aria-labelledby="map-h">
+    <div class="wrap">
+      <h2 id="map-h" class="ps-h2">The five words</h2>
+      <div class="mtx-wrap">
+        <table class="mtx">
+          <thead>
+            <tr><th scope="col">Word</th><th scope="col">What it is in CrewKite</th><th scope="col">Where you set it</th><th scope="col">Where it is kept</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr><th scope="row">{r.term}</th><td>{r.what}</td><td>{r.set}</td><td>{r.kept}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ps-p">The CLI uses the same words: <code>crewkite recipe list</code>, <code>crewkite loop list</code> and <code>crewkite results</code>.</p>
+    </div>
+  </section>
+
+  <section class="ps-sec" aria-labelledby="shape-h">
+    <div class="wrap ps-cols">
+      <div>
+        <h2 id="shape-h" class="ps-h2">One graph shape</h2>
+        <p class="ps-p">This release has one fixed graph shape. A run splits the request into slices, builds each slice in its own copy, runs the checks, reviews, fixes what the review found, merges, runs the checks on the merged copy, has the challenger argue against the result once, and stops at ready for Accept.</p>
+        <p class="ps-p">A recipe picks the model for each role and how many slices a request may split into. CrewKite sets the order and which role takes each step. A recipe cannot add a step, drop one or change the order. A step whose role the crew does not have is left out, so a crew with no reviewer has no review. A failing check still gets a fix, from the fixer or, in a crew with no fixer, from the slice's builder.</p>
+        <p class="ps-p">Graphs you draw yourself are not in this release. They are next on the <a href="/#roadmap">roadmap</a>.</p>
+      </div>
+      <div>
+        <h2 class="ps-h2">Switched off in this release</h2>
+        <p class="ps-p">Two parts are in this build and switched off. Checklist work for loops is refused at the save and at the run. Report runs are refused when they run, and a report recipe with a trigger is refused at the save. The editor shows both as not available.</p>
+        <p class="ps-p"><a class="arrow-link" href={`${BLOB}/docs/terms.md`}>Terms in the docs <Icon name="arrow" size={16} /></a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ps-hero { padding: var(--space-16) 0 var(--space-6); }
+  .ps-h { margin-top: var(--space-4); font-size: var(--text-display); line-height: var(--text-display-lh); letter-spacing: var(--tracking-display); }
+  .ps-hero .lede { margin-top: var(--rhythm-lede); }
+  .ps-sec { padding: var(--space-block) 0; border-top: 1px solid var(--border); }
+  .ps-h2 { font-size: var(--text-h3); line-height: var(--text-h3-lh); }
+  .ps-p { margin-top: var(--space-3); max-width: var(--measure); color: var(--text-muted); }
+  .ps-p a { color: var(--text); text-underline-offset: 3px; }
+  .ps-p .arrow-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--accent); font-weight: var(--weight-semibold); text-decoration: none; }
+  .ps-p code { color: var(--text); }
+  .ps-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
+  .mtx-wrap { margin-top: var(--space-6); overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
+  .mtx { width: 100%; border-collapse: collapse; font-size: var(--text-md); min-width: 760px; }
+  .mtx th, .mtx td { padding: var(--space-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  .mtx thead th { font-weight: var(--weight-medium); color: var(--text-muted); background: var(--surface-raised); white-space: nowrap; }
+  .mtx tbody th { font-weight: var(--weight-semibold); color: var(--accent); }
+  .mtx td { color: var(--text-muted); }
+  .mtx tr:last-child > * { border-bottom: 0; }
+  @media (max-width: 1023px) { .ps-cols { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); } }
+  .ps-shot { margin-top: var(--space-8); }
+</style>

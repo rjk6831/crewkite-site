@@ -1,7 +1,7 @@
 export const REPO = 'https://github.com/rjk6831/crewkite';
 export const BLOB = `${REPO}/blob/main`;
 export const DL = `${REPO}/releases/latest/download`;
-export const VERSION_FALLBACK = '0.1.0';
+export const VERSION_FALLBACK = '0.3.0';
 export const ASSETS = {
   mac: 'CrewKite-macOS-arm64.dmg',
   debX64: 'crewkite_amd64.deb',
@@ -17,8 +17,8 @@ export const ONE_LINER =
 export const HERO_SUB =
   'CrewKite runs the coding agents you already pay for as one crew on your own computer, and keeps the work going when one of them reaches its limit.';
 
-// The crew shown everywhere on the site, in the order the app's Edit crew dialog lists it, with
-// effort written as the app writes it. Model names are exactly as the release stills show them.
+// The crew in the hero and the release clips, in the order the app's Edit crew dialog lists it, with
+// effort written as the app writes it. Model names are exactly as the clips show them.
 // Side questions sit outside the crew, as in the app, so Ask is its own line.
 export const CREW = [
   { role: 'Builder', fam: 'o', family: 'OpenAI', model: 'gpt-6.1-sol', effort: 'High' },
@@ -28,3 +28,12 @@ export const CREW = [
   { role: 'Orchestrator', fam: 'a', family: 'Anthropic', model: 'Opus 5.5', effort: 'Medium' },
 ];
 export const ASK = { fam: 'l', family: 'Local', model: 'gpt-oss-20b' };
+
+// The Demo crew in the 0.3.0 screens, as its Edit crew dialog shows it. The challenger is off, and
+// Local starts no subagents. Effort is blank where the app shows none.
+export const SCREEN_CREW = [
+  { role: 'Builder', fam: 'o', family: 'OpenAI', model: 'gpt-5.6-luna', effort: 'Low' },
+  { role: 'Reviewer', fam: 'a', family: 'Anthropic', model: 'Haiku 5.5', effort: 'Low' },
+  { role: 'Fixer', fam: 'l', family: 'Local', model: 'gpt-oss-20b', effort: '' },
+  { role: 'Orchestrator', fam: 'a', family: 'Anthropic', model: 'Haiku 5.5', effort: 'Low' },
+];
