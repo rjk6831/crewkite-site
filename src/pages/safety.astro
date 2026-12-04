@@ -24,7 +24,7 @@ const parts = [
   },
   {
     icon: 'key', h: 'Credentials and billing',
-    p: ['Cloud sign-in stays with each provider\'s own client. CrewKite never reads or stores a provider credential, sets no API key and never falls back to paid API billing. The one secret it can keep is the token of a model runtime on this device, and only when you turn on Remember on this device.'],
+    p: ['Cloud sign-in stays with each provider\'s own client. CrewKite never reads or stores a provider credential and never falls back to paid API billing. An OpenAI or Anthropic API connection signs in through the provider\'s own client in a folder of its own, the key never passes through CrewKite, and the connection spends only on the thread or crew role you assign it to. The one secret it can keep is the token of a model runtime on this device, and only when you turn on Remember on this device.'],
   },
   {
     icon: 'code', h: 'Provider terms',

@@ -75,6 +75,44 @@ export const MEDIA = {
     alt: 'The Crew panel with the information marks for Flight mode and Permissions open.',
     caption: 'Flight mode sets how much the crew does on its own, and Permissions which commands run without asking.',
   },
+  // 0.3.0 captures: the signed 0.3.0 build on a copy of a test home, demo projects only, cropped at
+  // component edges so no rail, path or account detail shows.
+  'settings-app': {
+    width: 1120,
+    height: 430,
+    alt: 'Settings with App and Project scopes, App picked, the Providers, Crews, Rules, Tools and General tabs, and the top of the Google card with Check again, Refresh models and Sign out.',
+    caption: 'Settings splits app choices from project choices. Each provider card has the same three actions.',
+  },
+  'api-connections': {
+    width: 1080,
+    height: 545,
+    alt: 'The API connections card with an OpenAI and an Anthropic connection, each Ready with Check sign-in, Disconnect and Forget, and a form to add another.',
+    caption: 'Each API connection signs in through its provider\'s own client. The label is a name you pick, never the key.',
+  },
+  'harness': {
+    width: 1120,
+    height: 580,
+    alt: 'Settings, Project scope, Harness for ck-smoke-0.3.0: one row each for Context, Hooks, Loops, Graphs and Results with its state and an Open button.',
+    caption: 'Harness shows all five parts for the project you pick, each with a button to the place that changes it.',
+  },
+  'recipes': {
+    width: 1180,
+    height: 690,
+    alt: 'The Recipes page with the Release smoke recipe open: version 1, its file in .crewkite/recipes, the fixed steps, the crew with a model and effort per role, and how it runs.',
+    caption: 'A recipe is one file in the project. Only a saved version runs.',
+  },
+  'results': {
+    width: 1180,
+    height: 455,
+    alt: 'The Results view: records counted by recipe and by role and model, with runs, slices, first review, fix rounds, accepted and allowance used, and Export JSON.',
+    caption: 'Results count what each plan step did. The records stay on this device.',
+  },
+  'crew-api': {
+    width: 380,
+    height: 1010,
+    alt: 'The Crew tab on a new thread: billing for the whole thread on Subscription, and the builder assigned to an Anthropic API connection with Provider charges apply and Remove.',
+    caption: 'Before the first send, the Crew tab assigns API billing to the whole thread or to one role.',
+  },
 };
 
 // The released file names for a slot, in the order the frame renders them.
