@@ -180,6 +180,14 @@ export const CLIPS = {
     label: 'The builder on gpt-6.1-sol stops at a command and waits for Allow once, Allow for this thread or Deny.',
     caption: 'A command outside the allowed set waits for your answer.',
   },
+  'handoff': {
+    width: 1222,
+    height: 520,
+    only: 'dark',
+    dark: '/media/handoff-dark.mp4',
+    label: 'The builder on OpenAI gpt-6.2-astra works while the rail runs down to No credits. A Codex reached a usage limit card appears, the thread continues on Anthropic from OpenAI with the reason usage limit reached, and the builder on Opus 5.5 says the earlier session had finished the implementation and stopped while pnpm verify was running.',
+    caption: 'When OpenAI reaches its limit, the builder continues on Anthropic and reads where the earlier turn stopped. Dark theme only.',
+  },
   'credit-continuation': {
     width: 1222,
     height: 520,

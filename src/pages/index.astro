@@ -295,14 +295,9 @@ const faqs = [
       <div class="blk blk-split reveal">
         <div class="blk-copy">
           <h3>Continue on the next provider</h3>
-          <p>When Anthropic reaches its limit, the thread continues on OpenAI with every message and edited file, and the next reply picks up where the last one stopped.</p>
+          <p>When OpenAI reaches its limit, the thread continues on Anthropic with every message and edited file, and the next reply picks up where the last one stopped.</p>
         </div>
-        <figure class="feat-vis vis-hand">
-          <div class="ht ht-from" aria-hidden="true"><div class="ht-h"><span class="fam fam-a">A</span>Anthropic · Opus 5.5<span class="ht-lim">Limit reached</span></div><b></b><b></b></div>
-          <div class="hand-line" aria-hidden="true"><span>Continued on OpenAI (gpt-6.1-sol) from Anthropic (Opus 5.5). Reason: usage limit reached.</span></div>
-          <div class="ht ht-to" aria-hidden="true"><div class="ht-h"><span class="fam fam-o">O</span>OpenAI · gpt-6.1-sol<span class="ht-carry"><span class="mono">12 messages</span><span class="mono">3 files</span></span></div><b></b><b></b><b></b></div>
-          <figcaption class="vis-cap">Illustration of a handoff, drawn for this page.</figcaption>
-        </figure>
+        <Clip id="handoff" />
       </div>
 
       <div class="blk reveal">
@@ -978,50 +973,6 @@ const faqs = [
   @media (max-width: 1023px) {
     .blk-split, .blk-ctl { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
     .blk-rev > .blk-copy { order: 0; }
-  }
-
-  /* 01 handoff */
-  .ht {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .ht-h { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-0-5); }
-  .ht-h .fam { width: 16px; height: 16px; font-size: var(--text-2xs); }
-  .ht b { height: 7px; border-radius: var(--radius-sm); background: var(--border-strong); }
-  .ht b:nth-of-type(1) { width: 85%; }
-  .ht b:nth-of-type(2) { width: 62%; }
-  .ht b:nth-of-type(3) { width: 74%; }
-  .ht-lim { margin-left: auto; font-size: var(--text-xs); color: var(--red); }
-  .ht-carry { margin-left: auto; display: flex; gap: var(--space-2); }
-  .ht-carry span { font-size: var(--text-xs); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-lg); border: 1px solid var(--border-strong); color: var(--text-muted); }
-  .ht-from b { background: var(--border); }
-  .ht-to { border-color: color-mix(in srgb, var(--family-openai) 45%, var(--border)); }
-  .hand-line {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    text-align: center;
-  }
-  .hand-line::before,
-  .hand-line::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    min-width: 12px;
-    background: linear-gradient(90deg, var(--family-anthropic), var(--family-openai));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .js .vis-hand .hand-line, .js .vis-hand .ht-to, .js .vis-hand .ht-carry span { opacity: 0; transform: translateY(6px); transition: all var(--duration-slow) var(--ease-out); }
-    .js .in .vis-hand .hand-line { opacity: 1; transform: none; transition-delay: var(--duration-slow); }
-    .js .in .vis-hand .ht-to { opacity: 1; transform: none; transition-delay: var(--duration-slower); }
-    .js .in .vis-hand .ht-carry span { opacity: 1; transform: none; transition-delay: 1300ms; }
-    .js .in .vis-hand .ht-carry span + span { transition-delay: 1500ms; }
   }
 
   /* Crews, settings and git */
