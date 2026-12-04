@@ -102,7 +102,7 @@ export const CREDITS = 'Allow credit spending is a switch for OpenAI and for Ant
 
 // Project setup, from docs/terms.md and the 0.3.0 CHANGELOG entry. The five words are the product's
 // own: Context, Hooks, Loops, Graphs and Results, plus Recipe, the file that holds a graph with its
-// hooks and its loop. Each block names the drawing that sits beside it.
+// hooks and its loop. Each block names the screen that sits beside it.
 export const SETUP_LEDE = 'CrewKite names the parts of a project\'s setup with five words: context, hooks, loops, graphs and results. A recipe saves a graph with its hooks and its loop as one file in the project. Settings > Project > Harness shows all five for the project you pick, with a line on whether each is set up and a button to the place that changes it.';
 
 export const SETUP = [
@@ -114,7 +114,7 @@ export const SETUP = [
       'Every turn gets the project notes. Every turn that writes also gets the writing rules you turn on under Settings > App > Rules and the project\'s design system, on every provider.',
       'The design system is one file in the project in the W3C tokens format. Define it in Settings, import it from a token file, or have CrewKite draft it from a description in one read-only turn. A check flags raw colors, sizes and spacing outside the tokens in changed files, and the Design tab sends its findings to the fixer with their lines.',
     ],
-    vis: 'tokens',
+    vis: 'context',
   },
   {
     id: 'hooks',
@@ -134,7 +134,7 @@ export const SETUP = [
       'A loop starts a recipe every 15 minutes or more, once at a set time, or when a provider reports its allowance has reset. A loop cannot be saved without a run limit, a waiting limit and an allowance limit for every metered provider a run can reach.',
       'A start passes over when a reading is missing, 15 minutes old or above its limit. CrewKite never estimates a reading. Two dry runs in a row or the run limit stop the loop, and the waiting limit pauses it. A loop never raises a permission and never accepts, pushes or merges. Loops start only while the desktop or a CLI session is attached.',
     ],
-    vis: 'loop',
+    vis: 'loops',
   },
   {
     id: 'graphs',
@@ -169,6 +169,24 @@ export const SETUP = [
 ];
 
 export const SETUP_OFF = 'Two parts are in this release and switched off: checklist work for loops, and report runs. The editor shows both as not available, and the controller refuses them at the save and at the run.';
+
+// Design system, from the SETUP context entry, docs/testing.md on the design check and the 0.3.0 app:
+// the Design system card, the Design tab and the Accept refusal.
+export const DESIGN_LEDE = 'A project keeps one design system file in the W3C tokens format. Every writing turn gets the saved version, and a check reads each changed CSS, TSX and JSX file against it.';
+export const DESIGN = [
+  {
+    title: 'One file, from your own tokens',
+    text: 'The design system card sits under Settings > Project > Context. Import it from a token file such as src/styles/tokens.css, build it in the editor, or have CrewKite draft it from a description. Nothing is written until you review and save a version.',
+  },
+  {
+    title: 'Findings with their lines',
+    text: 'The Design tab lists each value that goes around the system with its file, its line and the token to use. Send to fixer hands the picked findings to the fixer in one turn. When a saved version of the system holds a value, its finding is marked updated.',
+  },
+  {
+    title: 'Accept waits for the system',
+    text: 'Accept refuses while a changed file has open findings and says how many values go around the system. Allow once lets one named value stay, and only that value. It needs a reason before it records anything.',
+  },
+];
 
 // GitHub in the thread, from the 0.3.0 CHANGELOG entry and docs/roadmap.md "0.3.0".
 export const GITHUB_LEDE = 'Pull requests, CI and merge work from the thread, through your own GitHub sign-in. Every write shows first and needs a click.';

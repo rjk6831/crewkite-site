@@ -23,6 +23,3 @@ export const RELEASE = {
 // Sizes in MB (decimal, one place), the way the Worker formats them.
 export const mb = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
 export const UNRELEASED_LABEL = 'Available on release day';
-
-// The known issue from the 0.3.0 release notes, word for word. It sits beside every download link.
-export const KNOWN_ISSUE = 'Quit CrewKite 0.1.0 before you open 0.3.0. If 0.1.0 is still open, 0.3.0 refuses to share its home but may not show the dialog; quit it from Activity Monitor.';

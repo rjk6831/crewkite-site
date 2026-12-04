@@ -8,9 +8,8 @@ import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 import Download from '../components/Download.astro';
 import Terminal from '../components/Terminal.astro';
-import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW, ASK } from '../data/site.js';
-import { KNOWN_ISSUE } from '../data/release.js';
-import { FEATURES, FAMILIES, PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, LINUX_LINE, GOAL_NOD, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, GITHUB_LEDE, GITHUB, API_LEDE, API } from '../data/copy.js';
+import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW, ASK, SCREEN_CREW } from '../data/site.js';
+import { FEATURES, FAMILIES, PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, LINUX_LINE, GOAL_NOD, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API } from '../data/copy.js';
 
 const faqs = [
   {
@@ -48,7 +47,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Quit 0.1.0 before you open 0.3.0. Once 0.3.0 has opened your data, 0.1.0 no longer opens it, and <a href="/download#upgrade">the upgrade notes</a> say what that means.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. <a href="/download#upgrade">The upgrade notes</a> cover moving from 0.1.0.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -72,7 +71,7 @@ const faqs = [
       </a>
       <h1 id="hero-h" class="reveal">One desktop workspace for <span class="n-g">Google</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span>.</h1>
       <p class="hero-sub reveal">{HERO_SUB}</p>
-      <ul class="rchips reveal" aria-label="The crew in the release screens, with subagents on for every role">
+      <ul class="rchips reveal" aria-label="The crew in the release clips, with subagents on for every role">
         {CREW.map((c) => (
           <li class={`rchip rchip-${c.fam}`}>
             <span class={`fam fam-${c.fam}`}>{c.fam.toUpperCase()}</span>
@@ -89,7 +88,6 @@ const faqs = [
           <Icon name="code" />View on GitHub
         </a>
       </div>
-      <p class="known reveal"><span class="known-tag mono">Known issue</span><span>{KNOWN_ISSUE}</span> <a href="/download#upgrade">Upgrading</a></p>
       <p class="hero-meta reveal">
         <span class="mono">v<span data-release="version">{VERSION_FALLBACK}</span></span>
         <span data-release="date-line" hidden></span>
@@ -193,12 +191,12 @@ const faqs = [
         <div class="blk-copy">
           <h3>The crew in these screens</h3>
           <ul class="crew-list">
-            {CREW.map((c) => (
-              <li><span class={`fam fam-${c.fam}`} aria-hidden="true">{c.fam.toUpperCase()}</span><b>{c.role}</b><span class="cl-m">{c.family} <span class="mono">{c.model}</span><span class="cl-e"><span class="cl-sep">, </span>{c.effort}</span></span></li>
+            {SCREEN_CREW.map((c) => (
+              <li><span class={`fam fam-${c.fam}`} aria-hidden="true">{c.fam.toUpperCase()}</span><b>{c.role}</b><span class="cl-m">{c.family} <span class="mono">{c.model}</span>{c.effort && <span class="cl-e"><span class="cl-sep">, </span>{c.effort}</span>}</span></li>
             ))}
           </ul>
           <p class="crew-side">Side questions: {ASK.family} <span class="mono">{ASK.model}</span>.</p>
-          <p class="crew-sub">Subagents on for every role. Flight mode Balanced.</p>
+          <p class="crew-sub">No challenger. Subagents on for every role but the local fixer, which starts none. Flight mode Balanced.</p>
         </div>
         <Shot id="crew-editor" />
       </div>
@@ -206,7 +204,7 @@ const faqs = [
       <div class="blk blk-split blk-rev reveal">
         <div class="blk-copy">
           <h3>A plan in slices</h3>
-          <p>In the Full crew preset the orchestrator reads the request and proposes up to 8 slices. The controller checks the plan and assigns each slice to the crew's builder, or to its fixer for a hard slice, and nothing runs until you press Run plan.</p>
+          <p>In the Full crew preset the orchestrator reads the request and proposes up to 8 slices. The controller checks the plan and assigns each slice to a role on a connected family, and nothing runs until you press Run plan. Here the second slice goes to the local fixer.</p>
         </div>
         <Shot id="plan" />
       </div>
@@ -216,7 +214,7 @@ const faqs = [
           <h3>Presets and effort</h3>
           <p>The built-in presets are Solo, Tandem and Full crew. Save your own crews beside them, and set each role's model and effort.</p>
         </div>
-        <Shot id="builder-effort" />
+        <div class="crew-wide"><Shot id="builder-effort" /></div>
       </div>
     </div>
   </section>
@@ -239,82 +237,48 @@ const faqs = [
             <h3>{b.title}</h3>
             {b.text.map((t) => <p set:html={t} />)}
           </div>
-          {b.vis === 'graph' && (
-            <figure class="feat-vis vis-graph">
-              <ol class="gr" aria-label="The one graph shape in this release, in order">
-                <li class="gr-step">Split the request into slices</li>
-                <li class="gr-lanes">
-                  <span class="sr">Each slice, side by side when independent:</span>
-                  {[1, 2, 3].map((n) => (
-                    <span class="gr-lane" aria-hidden="true">
-                      <span class="gr-lane-h">Slice {n}</span>
-                      <span class="gr-chips"><span>Build</span><span>Check</span><span>Review</span><span>Fix</span></span>
-                    </span>
-                  ))}
-                  <span class="sr">build, check, review, fix.</span>
-                </li>
-                <li class="gr-step">Merge, then check the merged copy</li>
-                <li class="gr-step">The challenger argues once</li>
-                <li class="gr-step gr-end">Ready for Accept</li>
-              </ol>
-              <figcaption class="vis-cap">Illustration of the one graph shape in this release, drawn for this page.</figcaption>
-            </figure>
-          )}
+          {b.vis === 'context' && <Shot id="context" />}
+          {b.vis === 'hooks' && <Shot id="hooks" />}
+          {b.vis === 'loops' && <Shot id="loops" />}
+          {b.vis === 'graph' && <Shot id="graph" />}
           {b.vis === 'recipe' && <Shot id="recipes" />}
           {b.vis === 'results' && <Shot id="results" />}
-          {b.vis === 'tokens' && (
-            <figure class="feat-vis vis-code">
-              <div class="cw" aria-hidden="true">
-                <div class="cw-bar"><i></i><i></i><i></i><span class="mono">design system, W3C tokens format</span></div>
-<pre class="cw-body mono">{'{'}
-  <span class="k">"color"</span>: {'{'}
-    <span class="k">"accent"</span>:  {'{'} <span class="k">"$type"</span>: <span class="v">"color"</span>, <span class="k">"$value"</span>: <span class="v">"#b8d86a"</span> {'}'},
-    <span class="k">"surface"</span>: {'{'} <span class="k">"$type"</span>: <span class="v">"color"</span>, <span class="k">"$value"</span>: <span class="v">"#1b1d20"</span> {'}'}
-  {'}'},
-  <span class="k">"space"</span>: {'{'}
-    <span class="k">"4"</span>: {'{'} <span class="k">"$type"</span>: <span class="v">"dimension"</span>, <span class="k">"$value"</span>: <span class="v">"16px"</span> {'}'}
-  {'}'}
-{'}'}</pre>
-              </div>
-              <div class="flag" aria-hidden="true">
-                <span class="flag-h"><span class="mono">src/components/Badge.css:14</span><span class="flag-x mono">color: #3a7bfd</span></span>
-                <span class="flag-t">A raw color outside the tokens. Sent to the fixer with its line.</span>
-              </div>
-              <figcaption class="vis-cap">Illustration of a token file and a design check finding, drawn for this page.</figcaption>
-            </figure>
-          )}
-          {b.vis === 'hooks' && (
-            <figure class="feat-vis vis-hooks">
-              <ol class="hk" aria-label="Illustration: a builder turn writes, the checks run, lint fails, the fixer fixes once, the checks pass, and Accept runs them again.">
-                <li class="hk-row"><span class="fam fam-o" aria-hidden="true">O</span><span><b>Builder</b> writes 3 files</span></li>
-                <li class="hk-row hk-checks"><span class="hk-c hk-ok mono">pnpm test</span><span class="hk-c hk-bad mono">pnpm lint</span><span class="hk-note">1 failed</span></li>
-                <li class="hk-row"><span class="fam fam-g" aria-hidden="true">G</span><span><b>Fixer</b> takes the failure, fix 1 of 2</span></li>
-                <li class="hk-row hk-checks"><span class="hk-c hk-ok mono">pnpm test</span><span class="hk-c hk-ok mono">pnpm lint</span><span class="hk-note">passed</span></li>
-                <li class="hk-row hk-end">Accept runs the required checks again on the exact tree it commits</li>
-              </ol>
-              <figcaption class="vis-cap">Illustration of the checks after a writing turn, drawn for this page.</figcaption>
-            </figure>
-          )}
-          {b.vis === 'loop' && (
-            <figure class="feat-vis vis-loop">
-              <div class="lp" aria-label="Illustration: a loop every 120 minutes with run, waiting and allowance limits. Anthropic reads above its limit, so the next start passes over." role="img">
-                <div class="lp-h"><span class="lp-trig mono">every 120 min</span><span class="lp-name">Fix the oldest failing test</span></div>
-                <div class="lp-lims">
-                  <span><b class="mono">3 / 12</b> runs</span>
-                  <span><b class="mono">0 / 3</b> waiting for you</span>
-                </div>
-                <div class="lp-m"><span class="fam fam-o">O</span><span class="lp-bar" style="--u:41%; --l:70%"><i></i><b></b></span><span class="lp-v mono">41% of 70%</span></div>
-                <div class="lp-m lp-over"><span class="fam fam-a">A</span><span class="lp-bar" style="--u:86%; --l:80%"><i></i><b></b></span><span class="lp-v mono">86% of 80%</span></div>
-                <div class="lp-m"><span class="fam fam-g">G</span><span class="lp-bar" style="--u:22%; --l:75%"><i></i><b></b></span><span class="lp-v mono">22% of 75%</span></div>
-                <p class="lp-out">Next start passes over. Anthropic reads above its limit.</p>
-              </div>
-              <figcaption class="vis-cap">Illustration of a loop's budget, drawn for this page.</figcaption>
-            </figure>
-          )}
         </div>
       ))}
       <div class="blk reveal">
         <p class="blk-note">{SETUP_OFF} <a href="/project-setup">Where each part lives</a> maps the five words to CrewKite.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design system -->
+  <section id="design" aria-labelledby="design-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Design system</span>
+        <h2 id="design-h" class="h2">Your tokens, checked on every change</h2>
+        <p class="lede">{DESIGN_LEDE}</p>
+      </div>
+      <div class="blk reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[0].title}</h3>
+          <p>{DESIGN[0].text}</p>
+        </div>
+        <Shot id="design-card" />
+      </div>
+      <div class="blk blk-split reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[1].title}</h3>
+          <p>{DESIGN[1].text}</p>
+        </div>
+        <div class="ds-narrow"><Shot id="design-findings" /></div>
+      </div>
+      <div class="blk blk-split reveal">
+        <div class="blk-copy">
+          <h3>{DESIGN[2].title}</h3>
+          <p>{DESIGN[2].text}</p>
+        </div>
+        <div class="ds-narrow"><Shot id="design-accept" /></div>
       </div>
     </div>
   </section>
@@ -365,7 +329,7 @@ const faqs = [
       <div class="blk blk-split blk-rev reveal" id="meter">
         <div class="blk-copy">
           <h3>Next message meter</h3>
-          <p>The kite meter beside Send shows what the next message will use against the model's context window, separate from your plan's allowance. Here a side question runs on gpt-oss-20b in LM Studio beside the thread, and the builder keeps working.</p>
+          <p>The kite meter beside Send shows what the next message will use against the model's context window, separate from your plan's allowance. Here a side question on gpt-oss-20b in LM Studio has its answer in the thread, and the meter reads the next message for that model.</p>
         </div>
         <Shot id="kite-meter" />
       </div>
@@ -424,19 +388,22 @@ const faqs = [
             </div>
           ))}
         </div>
-        <figure class="feat-vis vis-jr">
-          <ol class="jr" aria-label="Illustration: every GitHub write is shown first, waits for your click, is recorded, is sent, and is checked against GitHub after a crash.">
-            <li><span class="jr-n mono">1</span>Shown before it is sent</li>
-            <li><span class="jr-n mono">2</span>Waits for your click</li>
-            <li><span class="jr-n mono">3</span>Recorded before it starts</li>
-            <li><span class="jr-n mono">4</span>Sent to GitHub</li>
-            <li><span class="jr-n mono">5</span>Read back from GitHub after a crash</li>
-          </ol>
-          <ul class="jr-w" aria-label="Writes that go through it">
-            <li class="mono">push</li><li class="mono">open pull request</li><li class="mono">mark ready</li><li class="mono">review reply</li><li class="mono">re-run failed jobs</li><li class="mono">merge</li>
-          </ul>
-          <figcaption class="vis-cap">Illustration of the one journal every GitHub write goes through, drawn for this page.</figcaption>
-        </figure>
+        <div class="gh-side">
+          <Shot id="github-push" />
+          <figure class="feat-vis vis-jr">
+            <ol class="jr" aria-label="Illustration: every GitHub write is shown first, waits for your click, is recorded, is sent, and is checked against GitHub after a crash.">
+              <li><span class="jr-n mono">1</span>Shown before it is sent</li>
+              <li><span class="jr-n mono">2</span>Waits for your click</li>
+              <li><span class="jr-n mono">3</span>Recorded before it starts</li>
+              <li><span class="jr-n mono">4</span>Sent to GitHub</li>
+              <li><span class="jr-n mono">5</span>Read back from GitHub after a crash</li>
+            </ol>
+            <ul class="jr-w" aria-label="Writes that go through it">
+              <li class="mono">push</li><li class="mono">open pull request</li><li class="mono">mark ready</li><li class="mono">review reply</li><li class="mono">re-run failed jobs</li><li class="mono">merge</li>
+            </ul>
+            <figcaption class="vis-cap">Illustration of the one journal every GitHub write goes through, drawn for this page.</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
   </section>
@@ -642,7 +609,6 @@ const faqs = [
         <Kite size={56} class="final-kite" />
         <h2 id="final-h" class="h2">Download CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h2>
         <p class="lede">macOS on Apple silicon, signed and notarized. Linux x64 and arm64 preview. Windows is not supported yet.</p>
-        <p class="known known-final"><span class="known-tag mono">Known issue</span><span>{KNOWN_ISSUE}</span></p>
         <div class="hero-cta">
           <Download variant="final" />
           <a class="btn btn-ghost" href="/download">All builds and checksums</a>
@@ -962,21 +928,11 @@ const faqs = [
   }
   .crew-side { margin-top: var(--space-3); font-size: var(--text-md); color: var(--text-muted); }
 
-  /* Project setup: the product's word above each heading, and the one graph shape drawn as a list. */
+  /* Project setup: the product's word above each heading. */
   .word { font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent); }
   .blk-copy .word { margin-top: 0; margin-bottom: var(--space-2); color: var(--accent); }
   .blk-copy :global(code) { color: var(--text); }
   .blk-note a { color: var(--text-muted); text-underline-offset: 3px; }
-  .gr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-  .gr > li { position: relative; }
-  .gr > li + li::before { content: ''; position: absolute; left: 50%; top: calc(-1 * var(--space-3)); height: var(--space-3); border-left: 1px solid var(--border-strong); }
-  .gr-step { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); text-align: center; color: var(--text); }
-  .gr-end { border-color: var(--accent); color: var(--accent); font-weight: var(--weight-semibold); }
-  .gr-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-  .gr-lane { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); border: 1px dashed var(--border-strong); background: var(--surface); }
-  .gr-lane-h { font-size: var(--text-xs); color: var(--text-dim); font-family: var(--font-mono); }
-  .gr-chips { display: grid; gap: var(--space-1); }
-  .gr-chips span { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); background: var(--surface-raised); font-size: var(--text-xs); color: var(--text-muted); }
   .rcard-now { display: block; text-decoration: none; color: inherit; border-color: var(--accent); }
   .rcard-now h4 { margin-top: 0; }
   .rcard-now:hover { background: var(--surface-hover); }
@@ -1345,26 +1301,6 @@ const faqs = [
     .final-box { padding: var(--space-12) var(--space-4); }
   }
 
-  /* Known issue beside each download button. */
-  .known {
-    margin-top: var(--space-4);
-    max-width: 62ch;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--border));
-    background: color-mix(in srgb, var(--amber) 7%, var(--surface));
-    font-size: var(--text-sm);
-    line-height: var(--text-sm-lh);
-    color: var(--text-muted);
-  }
-  .known a { color: var(--text); text-underline-offset: 3px; }
-  .known-tag { font-size: var(--text-xs); color: var(--amber); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
-  .known-final { margin-top: var(--space-6); }
 
   /* Feature cards: four across on the widest screens. */
   @media (min-width: 1280px) { .fgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -1379,50 +1315,15 @@ const faqs = [
     opacity: 0.5;
   }
 
-  /* Token file */
-  .cw { border-radius: var(--radius-md); border: 1px solid var(--terminal-line); background: var(--terminal-bg); overflow: hidden; box-shadow: var(--elevation-2); }
-  .cw-bar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--terminal-line); color: var(--terminal-dim); font-size: var(--text-xs); }
-  .cw-bar i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--terminal-dot); }
-  .cw-bar span { margin-left: var(--space-2); }
-  .cw-body { margin: 0; padding: var(--space-4); font-size: var(--text-xs); line-height: var(--text-sm-lh); color: var(--terminal-text); overflow-x: auto; }
-  .cw-body .k { color: var(--terminal-accent); }
-  .cw-body .v { color: var(--terminal-green); }
-  .flag { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--red) 45%, var(--border)); background: var(--surface); }
-  .flag-h { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
-  .flag-x { color: var(--red); }
-  .flag-t { font-size: var(--text-sm); color: var(--text); }
+  /* The Crews settings page is tall, so it shows at about its own width. */
+  .crew-wide { max-width: 880px; }
 
-  /* Checks after a turn */
-  .hk { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-  .hk-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-  .hk-row + .hk-row::before { content: ''; position: absolute; left: var(--space-6); top: calc(-1 * var(--space-3)); height: var(--space-3); border-left: 1px solid var(--border-strong); }
-  .hk-row .fam { width: 18px; height: 18px; font-size: var(--text-2xs); }
-  .hk-row b { font-weight: var(--weight-semibold); }
-  .hk-checks { background: var(--sidebar); }
-  .hk-c { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-xs); border: 1px solid var(--border-strong); }
-  .hk-ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--border)); }
-  .hk-bad { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
-  .hk-note { margin-left: auto; font-size: var(--text-xs); color: var(--text-dim); }
-  .hk-end { border-color: var(--accent); color: var(--accent); font-weight: var(--weight-semibold); }
+  /* Design system: the Design tab and the Changes tab are narrow panels, shown at about their own width. */
+  .ds-narrow { max-width: 420px; min-width: 0; }
 
-  /* Loop budget */
-  .lp { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); }
-  .lp-h { display: flex; align-items: center; gap: var(--space-3); }
-  .lp-trig { padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-lg); background: var(--accent-soft); color: var(--accent); font-size: var(--text-xs); }
-  .lp-name { font-weight: var(--weight-semibold); color: var(--text); }
-  .lp-lims { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-xs); color: var(--text-muted); }
-  .lp-lims b { color: var(--text); font-weight: var(--weight-medium); }
-  .lp-m { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
-  .lp-m .fam { width: 18px; height: 18px; font-size: var(--text-2xs); }
-  .lp-bar { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--sidebar); border: 1px solid var(--border); }
-  .lp-bar i { position: absolute; inset: 0 auto 0 0; width: var(--u); border-radius: inherit; background: var(--green); }
-  .lp-bar b { position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); left: var(--l); border-left: 2px solid var(--text-muted); }
-  .lp-over .lp-bar i { background: var(--red); }
-  .lp-v { font-size: var(--text-xs); color: var(--text-muted); }
-  .lp-over .lp-v { color: var(--red); }
-  .lp-out { margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--text); }
-
-  /* GitHub write journal */
+  /* GitHub: the push sheet above the write journal. */
+  .gh-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+  .gh-side :global([data-shot='github-push']) { max-width: 420px; }
   .jr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); counter-reset: jr; }
   .jr li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
   .jr li:nth-child(2) { border-color: var(--accent); }

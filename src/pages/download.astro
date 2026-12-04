@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Kite from '../components/Kite.astro';
 import { REPO, BLOB, ASSETS, url, DL, VERSION_FALLBACK } from '../data/site.js';
-import { RELEASE, mb, UNRELEASED_LABEL, KNOWN_ISSUE } from '../data/release.js';
+import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
 
 const live = RELEASE.published;
 const A = (name) => RELEASE.assets[name];
@@ -62,9 +62,8 @@ const off = 'Checklist work for loops and report runs are in this build and swit
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading from 0.1.0</h2>
-        <p class="known-box"><span class="known-tag mono">Known issue</span>{KNOWN_ISSUE}</p>
         <p class="plat-sub">The first open of 0.3.0 upgrades the database from schema 21 to 27 and leaves a copy of the old one, <code>state.sqlite.before-v21.sqlite</code>, next to <code>state.sqlite</code> in the controller's <code>home</code> folder.</p>
-        <p class="plat-sub">If you open 0.1.0 on a home that 0.3.0 has opened, 0.1.0 exits before showing a window. The refusal appears only on stderr as <code>The database needs a newer controller.</code> Open 0.3.0 again to use that home. The pre-upgrade copy holds work through the last 0.1.0 use. <a href={RELEASE.notesUrl}>The release notes</a> and <a href={`${BLOB}/docs/releases.md#version-030`}>the release ledger</a> have the downgrade steps.</p>
+        <p class="plat-sub">Once 0.3.0 opens your data, 0.1.0 no longer opens it. <a href={RELEASE.notesUrl}>The release notes</a> and <a href={`${BLOB}/docs/releases.md#version-030`}>the release ledger</a> have the downgrade steps.</p>
       </div>
     </div>
   </section>
@@ -74,7 +73,6 @@ const off = 'Checklist work for loops and report runs are in this build and swit
       <div>
         <h2 class="plat-h">macOS</h2>
         <p class="plat-sub">For Macs with Apple silicon. Intel Macs are not built.</p>
-        <p class="known-box known-sm"><span class="known-tag mono">Known issue</span>{KNOWN_ISSUE}</p>
         <div class="dl-row">
           {live ? (
             <a class="btn btn-primary" href={url(ASSETS.mac)}><Icon name="download" />Download .dmg</a>
@@ -291,19 +289,4 @@ const off = 'Checklist work for loops and report runs are in this build and swit
     .clients > div { flex-direction: column; gap: var(--space-1); }
     .clients dd { text-align: left; }
   }
-  .known-box {
-    margin-top: var(--space-4);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--border));
-    background: color-mix(in srgb, var(--amber) 7%, var(--surface));
-    font-size: var(--text-md);
-    color: var(--text);
-  }
-  .known-sm { margin: var(--space-3) 0; font-size: var(--text-sm); color: var(--text-muted); }
-  .known-tag { font-size: var(--text-xs); color: var(--amber); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 </style>
