@@ -98,7 +98,7 @@ export const MEDIA = {
     width: 852,
     height: 472,
     alt: "A recipe's Graph section: seven fixed steps from the orchestrator's split to ready for Accept, beside the crew with a model and effort per role and the most slices a request may split into.",
-    caption: 'The graph is a crew and the fixed order its steps run in.',
+    caption: 'The Graph section in CrewKite 0.3.0.',
   },
   'github-push': {
     width: 378,
@@ -110,7 +110,7 @@ export const MEDIA = {
     width: 1080,
     height: 360,
     alt: 'The Design system card for demo-shop: version 1 saved from design-system.json, Send to writing roles on, and Open editor.',
-    caption: 'The design system card under Settings > Project > Context, after importing the project\'s tokens.css.',
+    caption: 'The CrewKite 0.3.0 design system card, after importing the project\'s tokens.css.',
   },
   'design-findings': {
     width: 378,
@@ -122,7 +122,7 @@ export const MEDIA = {
     width: 378,
     height: 558,
     alt: 'Accept to branch refused with 2 values go around the design system, and below it the Design tab asking why #c62828 may stay, with a reason typed in and Record reason.',
-    caption: 'Accept refuses while values go around the system. Allow once asks for a reason.',
+    caption: 'A design check refusing Accept in CrewKite 0.3.0.',
   },
   // Kept from the earlier 0.3.0 captures: no project name, path or account detail shows.
   'settings-app': {
@@ -147,7 +147,7 @@ export const MEDIA = {
     width: 1176,
     height: 690,
     alt: 'The Recipes page with the Money helper recipe open: version 1, its file in .crewkite/recipes, and its graph with a model and effort per role.',
-    caption: 'A recipe is one file in the project. Only a saved version runs.',
+    caption: 'A saved recipe in CrewKite 0.3.0.',
   },
   'results': {
     width: 1176,

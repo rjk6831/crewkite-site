@@ -1,6 +1,4 @@
 ---
-// The five words of a project's setup and where each lives in CrewKite, from docs/terms.md at
-// v0.3.0 (1f0bf5b0). Keep this page equal to that table when the product changes it.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Shot from '../components/Shot.astro';
@@ -10,7 +8,7 @@ const rows = [
   {
     term: 'Context',
     what: 'What a turn is given before it starts. The project notes go to every turn. The writing rules and the project\'s design system go to every turn that writes.',
-    set: 'Settings > App > Rules for the writing rules. Settings > Project > Context for the project notes and the design system.',
+    set: 'Settings > App > Rules for the writing rules. Settings > Project > Context for the project notes. The Design page for tokens.',
     kept: 'Writing rules and notes in the controller\'s database. The design system as one file in the project, in the W3C tokens format.',
   },
   {
@@ -28,7 +26,7 @@ const rows = [
   {
     term: 'Graphs',
     what: 'A crew and the order its steps run in.',
-    set: 'The Graph section of a recipe.',
+    set: 'The Graph section of a recipe. The plan card shows the selected graph and step state.',
     kept: 'In the recipe file.',
   },
   {
@@ -39,7 +37,7 @@ const rows = [
   },
 ];
 ---
-<Base title="Project setup in CrewKite" description="Context, hooks, loops, graphs and results: what each word means in CrewKite 0.3.0 and where each one lives." path="/project-setup">
+<Base title="Project setup in CrewKite" description="Context, hooks, loops, graphs and results: what each word means in CrewKite and where each one lives." path="/project-setup">
   <section class="ps-hero">
     <div class="wrap">
       <span class="eyebrow">Project setup</span>
@@ -71,10 +69,9 @@ const rows = [
   <section class="ps-sec" aria-labelledby="shape-h">
     <div class="wrap ps-cols">
       <div>
-        <h2 id="shape-h" class="ps-h2">One graph shape</h2>
-        <p class="ps-p">This release has one fixed graph shape. A run splits the request into slices, builds each slice in its own copy, runs the checks, reviews, fixes what the review found, merges, runs the checks on the merged copy, has the challenger argue against the result once, and stops at ready for Accept.</p>
-        <p class="ps-p">A recipe picks the model for each role and how many slices a request may split into. CrewKite sets the order and which role takes each step. A recipe cannot add a step, drop one or change the order. A step whose role the crew does not have is left out, so a crew with no reviewer has no review. A failing check still gets a fix, from the fixer or, in a crew with no fixer, from the slice's builder.</p>
-        <p class="ps-p">Graphs you draw yourself are not in this release. They are next on the <a href="/#roadmap">roadmap</a>.</p>
+        <h2 id="shape-h" class="ps-h2">Graphs in plans and recipes</h2>
+        <p class="ps-p">Plans choose from six graphs and explain the choice. Solo, Tandem and Balanced can run. Pipeline, Fan-out review and Long run show what the runner still needs. Settings &gt; Project &gt; Harness shows the catalog as flow charts.</p>
+        <p class="ps-p">A recipe sets who builds each slice, the review and fix rounds, the challenge and the checks for each stage. The plan card shows each step as it runs.</p>
       </div>
       <div>
         <h2 class="ps-h2">Switched off in this release</h2>

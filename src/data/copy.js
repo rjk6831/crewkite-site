@@ -61,18 +61,12 @@ export const GOOGLE_TERMS_LINK = `${BLOB}/docs/providers.md#google-and-your-acco
 export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available on Linux yet.';
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
-// The roadmap, from the README Roadmap and docs/roadmap.md at v0.3.0. 0.3.0 is the current release.
 export const ROADMAP_NOW = {
-  title: '0.3.0, this release',
-  text: 'Recipes, loops and results, a design system per project, checks after every writing turn and at Accept, GitHub in the thread, and API connections spent only where you assign them.',
-  href: '#setup',
+  title: '0.4.0, this release',
+  text: 'Recipes set the steps and checks, plans show their graphs, and threads can stop or hand off at a provider usage limit.',
+  href: '/download#new',
 };
 export const ROADMAP_NEXT = [
-  {
-    icon: 'graph',
-    title: 'Graphs you draw yourself',
-    text: 'This release has one fixed graph shape. Next, you draw the graph for a recipe yourself and set checks per stage.',
-  },
   {
     icon: 'gauge',
     title: 'A public benchmark, then proposals from results',
@@ -80,7 +74,6 @@ export const ROADMAP_NEXT = [
   },
 ];
 export const ROADMAP_LATER = [
-  'Named builders: a crew roster with a provider, model and effort per builder',
   'A Google API route inside Google\'s terms, and the full Anthropic model list',
   'Grok (xAI) for the G row, after a terms review and qualification on macOS and Linux',
   'The Windows port',
@@ -112,7 +105,7 @@ export const SETUP = [
     title: 'What a turn is given',
     text: [
       'Every turn gets the project notes. Every turn that writes also gets the writing rules you turn on under Settings > App > Rules and the project\'s design system, on every provider.',
-      'The design system is one file in the project in the W3C tokens format. Define it in Settings, import it from a token file, or have CrewKite draft it from a description in one read-only turn. A check flags raw colors, sizes and spacing outside the tokens in changed files, and the Design tab sends its findings to the fixer with their lines.',
+      'The design system is one file in the project in the W3C tokens format. Open it on the Design page, import it from a token file, or have CrewKite draft it from a description in one read-only turn. A check flags raw colors, sizes and spacing outside the tokens in changed files, and the Design tab sends its findings to the fixer with their lines.',
     ],
     vis: 'context',
   },
@@ -141,8 +134,8 @@ export const SETUP = [
     word: 'Graphs',
     title: 'A crew and the order its steps run in',
     text: [
-      'A run splits the request into slices and builds each slice in its own copy. Independent slices run side by side. Each slice is checked, reviewed and fixed, then merged, and the checks run again on the merged copy. The challenger argues against the result once, and the run stops at ready for Accept.',
-      'This release has one fixed graph shape. A recipe picks the model for each role and how many slices a request may split into. CrewKite sets the order and which role takes each step.',
+      'A plan picks a graph from the catalog and says why. You can switch to another graph the crew can run before you start. Solo, Tandem and Balanced are available. The plan card shows the state of each step.',
+      'The Recipes page controls who builds each slice, the review and fix rounds, whether a challenger runs and which checks must pass. A dry run shows the assignments without calling a model.',
     ],
     vis: 'graph',
   },
@@ -172,11 +165,11 @@ export const SETUP_OFF = 'Two parts are in this release and switched off: checkl
 
 // Design system, from the SETUP context entry, docs/testing.md on the design check and the 0.3.0 app:
 // the Design system card, the Design tab and the Accept refusal.
-export const DESIGN_LEDE = 'A project keeps one design system file in the W3C tokens format. Every writing turn gets the saved version, and a check reads each changed CSS, TSX and JSX file against it.';
+export const DESIGN_LEDE = 'A project keeps its design system in the W3C tokens format. Tokens can reference other tokens and carry modes and brand variants. Each project sets its design check to Off, Report or Refuse.';
 export const DESIGN = [
   {
     title: 'One file, from your own tokens',
-    text: 'The design system card sits under Settings > Project > Context. Import it from a token file such as src/styles/tokens.css, build it in the editor, or have CrewKite draft it from a description. Nothing is written until you review and save a version.',
+    text: 'Open the Design page for the project. Import it from a token file such as src/styles/tokens.css, build it in the editor, or have CrewKite draft it from a description. Nothing is written until you review and save a version.',
   },
   {
     title: 'Findings with their lines',
@@ -184,7 +177,7 @@ export const DESIGN = [
   },
   {
     title: 'Accept waits for the system',
-    text: 'Accept refuses while a changed file has open findings and says how many values go around the system. Allow once lets one named value stay, and only that value. It needs a reason before it records anything.',
+    text: 'In Refuse mode, Accept waits while a changed file has open findings and says how many values go around the system. Allow once lets one named value stay, and only that value. It needs a reason before it records anything.',
   },
 ];
 

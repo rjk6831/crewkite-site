@@ -1,3 +1,4 @@
+import { RELEASE } from '../src/data/release.js';
 import { CSP_SCRIPT_HASHES } from './csp.generated.js';
 import { getDownloads, fetchAllReleases, sumDownloads, downloadsMarkup, localeOf, payload } from './downloads.js';
 
@@ -5,7 +6,7 @@ const CANONICAL = 'crewkite.dev';
 const REPO = 'rjk6831/crewkite';
 const REPO_URL = `https://github.com/${REPO}`;
 const DL = `${REPO_URL}/releases/latest/download`;
-const FALLBACK_VERSION = '0.3.0';
+const FALLBACK_VERSION = RELEASE.version;
 const TTL = 600;
 
 const ASSETS = {
@@ -269,11 +270,12 @@ async function rewrite(res, request, ctx, env) {
         if (a?.sha256) e.removeAttribute('hidden');
       },
     })
-    // The page renders the signing line from the release data; a published release.json that does
-    // not say notarized takes it off.
     .on('[data-signing]', {
       element: (e) => {
-        if (!rel.fallback && !rel.notarized) e.remove();
+        const publishedDigest = byName[ASSETS.mac]?.sha256;
+        const sameDmg = rel.version === RELEASE.version && publishedDigest &&
+          publishedDigest === RELEASE.assets[ASSETS.mac].sha256;
+        if (!rel.fallback && !rel.notarized && !sameDmg) e.remove();
       },
     })
     .on('[data-min-macos]', {

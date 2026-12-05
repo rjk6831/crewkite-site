@@ -1,7 +1,9 @@
+import { RELEASE } from './release.js';
+
 export const REPO = 'https://github.com/rjk6831/crewkite';
 export const BLOB = `${REPO}/blob/main`;
 export const DL = `${REPO}/releases/latest/download`;
-export const VERSION_FALLBACK = '0.3.0';
+export const VERSION_FALLBACK = RELEASE.version;
 export const ASSETS = {
   mac: 'CrewKite-macOS-arm64.dmg',
   debX64: 'crewkite_amd64.deb',
