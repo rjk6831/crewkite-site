@@ -66,7 +66,8 @@ export default {
       return json(await downloads(request, ctx, env), 300);
     }
     if (path === '/latest') {
-      return Response.redirect(latestFor(request.headers.get('user-agent') || ''), 302);
+      const destination = RELEASE.published ? latestFor(request.headers.get('user-agent') || '') : new URL('/download', url);
+      return Response.redirect(destination, 302);
     }
 
     const res = await env.ASSETS.fetch(request);
@@ -184,8 +185,13 @@ async function releaseWithoutApi() {
   };
 }
 
+function fallbackRelease() {
+  return { version: FALLBACK_VERSION, date: null, notesUrl: RELEASE.notesUrl, notarized: false, minMacos: null, assets: [], fallback: true };
+}
+
 async function getRelease(ctx, env) {
-  const rel = await cached('release-v6', ctx, async () => {
+  // A new site build must not pick up the previous release's cached sizes and digests.
+  const rel = await cached(`release-v6-${FALLBACK_VERSION}`, ctx, async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: gh(env) });
     if (r.status === 404) return null;
     if (!r.ok) return releaseWithoutApi();
@@ -206,7 +212,7 @@ async function getRelease(ctx, env) {
         .map((a) => ({ name: a.name, size: a.size, sha256: sums[a.name] || null, url: `${DL}/${a.name}` })),
     };
   });
-  return rel || { version: FALLBACK_VERSION, date: null, notesUrl: `${REPO_URL}/releases`, notarized: false, minMacos: null, assets: [], fallback: true };
+  return rel || fallbackRelease();
 }
 
 // The download total, fresh for five minutes, with the last good value kept as a stale fallback.
@@ -238,7 +244,10 @@ const fmtDate = (iso) =>
 // Release facts and the platform button go into the HTML at the edge, so the page shows them on
 // first paint with no client request and no layout shift.
 async function rewrite(res, request, ctx, env) {
-  const [rel, dl] = await Promise.all([getRelease(ctx, env), downloads(request, ctx, env)]);
+  const [rel, dl] = await Promise.all([
+    RELEASE.published ? getRelease(ctx, env) : fallbackRelease(),
+    downloads(request, ctx, env),
+  ]);
   const locale = localeOf(request.headers.get('accept-language'));
   const byName = Object.fromEntries(rel.assets.map((a) => [a.name, a]));
   const platform = platformOf(request.headers.get('user-agent') || '');

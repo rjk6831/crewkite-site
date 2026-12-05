@@ -130,7 +130,9 @@ const whatsNew = [
     <div class="wrap plat-grid">
       <div>
         <h2 class="plat-h">Verify the download</h2>
-        <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
+        {live ? (
+          <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
+        ) : <p class="plat-sub">The checksum file will be available with the installers.</p>}
       </div>
       <div class="verify">
         <p class="v-l">macOS checksum</p>
