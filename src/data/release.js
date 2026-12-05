@@ -1,22 +1,17 @@
-// The 0.3.0 release, built from 1f0bf5b07851a2e0ed6b346b1b677626867562c2 and published on 4 December
-// 2026. Names, sizes and SHA-256 come from the published GitHub release and its SHA256SUMS. The
-// Worker still prefers what the published release reports, so a mismatch shows up on the page.
-//
-// While `published` is false every installer button renders disabled, labelled "Available on
-// release day". `npm run check:release` fails while a RELEASE-DAY or CAPTURE-NEEDED marker is left. // check-release: ignore
+// The asset sizes and checksums come from the published release and its SHA256SUMS.
 export const RELEASE = {
-  version: '0.3.0',
-  commit: '1f0bf5b07851a2e0ed6b346b1b677626867562c2',
-  date: '4 December 2026',
+  version: '0.4.0',
+  commit: 'e8829aa0493411b959521527395ac00e984392ea',
+  date: '5 December 2026',
   published: true,
   notarized: true,
-  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v0.3.0',
+  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v0.4.0',
   assets: {
-    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 225259105, sha256: '28bafe45791cd98d8a53c58ce97012a92aabaab7c9ad723319d049d714056456' },
-    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 153067082, sha256: 'db5f18b53e6753fb1f3e8518a3e30a2c256c04866d94f11f97a489fcd198c0b6' },
-    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 202583297, sha256: '1e206498e4e6b22cff6d9d560524d91b23feeb59ab83fe89aa2d51bbdae08377' },
-    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 152006982, sha256: '387942ef4293b232cd4a40520e0888ef4339c683d153dec2b240db5c691db44f' },
-    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 202352672, sha256: '51514430d3cb51e62934c156c39673259da3adaca33db56ecb9bb6e5184e2f50' },
+    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 225335796, sha256: '124bb9c66f65da18b3e224ca326b1031a7070a06ff4203abc222f3b7b9515190' },
+    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 153783368, sha256: 'f3d1d28a203a085915c271071356b9a37ea88917e213c0fa7bbc43042f68618c' },
+    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 203366521, sha256: '361ae03d9f8ccaa8782b173147a363b37e35096e8764a7f5abf1ed1de035e9f0' },
+    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 152685842, sha256: 'a72a53044985702bab1838397537f1cd7a68f7bbc9d2d6aba666bc6a645cf31b' },
+    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 203139022, sha256: 'ec278f04e05b54a02d24b1df7efbfffb2b4a04cd38cb1da5e16ea8e611fcc849' },
   },
 };
 

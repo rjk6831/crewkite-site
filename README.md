@@ -7,7 +7,7 @@ The website for [CrewKite](https://github.com/rjk6831/crewkite). It is a static 
 - `src/` holds the pages. Astro builds them to plain HTML and CSS with no framework code in the browser.
 - `public/site.js` is the only script on the page: the theme toggle, copy buttons, section reveals and the two replays. Every page works without it.
 - `worker/index.js` serves the build and adds what a static file cannot:
-  - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. It falls back to version 0.3.0 when GitHub has no release.
+  - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. It falls back to the version in `src/data/release.js` when GitHub has no release.
   - `/latest` redirects to the right download for the visitor's platform.
   - `/docs` and `/changelog` redirect to the repository.
   - crewkite.app, www.crewkite.app and www.crewkite.dev redirect to crewkite.dev with the path kept.

@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. <a href="/download#upgrade">The upgrade notes</a> cover moving from 0.1.0.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. <a href="/download#upgrade">The upgrade notes</a> cover moving from 0.3.0.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -256,7 +256,7 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Design system</span>
-        <h2 id="design-h" class="h2">Your tokens, checked on every change</h2>
+        <h2 id="design-h" class="h2">Design checks per project</h2>
         <p class="lede">{DESIGN_LEDE}</p>
       </div>
       <div class="blk reveal">
@@ -554,7 +554,7 @@ const faqs = [
         <div class="os-copy">
           <span class="eyebrow">Open source</span>
           <h2 id="open-h" class="h2">Apache 2.0, built in the open</h2>
-          <p class="lede">Version 0.3.0 is the current release, and 0.1.0 was the first public one. I build CrewKite in the open, every decision has an architecture decision record, and an extension seam lets separately licensed modules plug in.</p>
+          <p class="lede">Version <span data-release="version">{VERSION_FALLBACK}</span> is the current release, and 0.1.0 was the first public one. I build CrewKite in the open, every decision has an architecture decision record, and an extension seam lets separately licensed modules plug in.</p>
           <div class="os-links">
             <a class="arrow-link" href={REPO}>Source <Icon name="arrow" size={16} /></a>
             <a class="arrow-link" href={`${BLOB}/CONTRIBUTING.md`}>Contributing <Icon name="arrow" size={16} /></a>

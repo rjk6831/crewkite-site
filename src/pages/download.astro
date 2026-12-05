@@ -11,19 +11,14 @@ const linux = [
   { fmt: 'DEB', note: 'Ubuntu, Debian and derivatives', files: [['x64', ASSETS.debX64, `sudo apt install ./${ASSETS.debX64}`], ['arm64', ASSETS.debArm, `sudo apt install ./${ASSETS.debArm}`]] },
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
 ];
-// What's new, from the 0.3.0 release notes and CHANGELOG entry. The release notes have the full list.
 const whatsNew = [
-  'Recipes: save a crew, its checks and how it runs as one JSON file in the project, and run the saved version on a request.',
-  'Loops: a recipe can start on its own on a schedule, and it cannot be saved without a run limit, a waiting limit and an allowance limit.',
-  'Results: one record per plan step on this device, counted per recipe and per role.',
-  'Checks after every writing turn and at Accept, with a failure sent to the fixer.',
-  'A design system per project and writing rules, given to every turn that writes on every provider.',
-  'GitHub in the thread: pull requests, CI, re-runs and merge after a click, with your commit and branch policy checked at Accept.',
-  'API connections for OpenAI and Anthropic, each in a client folder of its own, spent only on the thread or role you assign it to. Your subscription stays connected.',
-  'Settings in two scopes: App for providers and app preferences, and Project for Harness, Context and Usage, picked once at the top.',
-  'Recovery from the Google hold when CrewKite can prove the process that held it is gone, and Copy buttons that write to the clipboard.',
+  'Recipes can assign two builders, choose review and fix rounds, and set which checks run before a slice merges. A dry run shows the assignments without calling a model.',
+  'Plans choose from six graphs and explain the choice. Solo, Tandem and Balanced run today. The plan card shows each step as it runs.',
+  'Design has its own page. Tokens can refer to other tokens and carry modes and brand variants. Each project chooses whether the check reports or refuses a violation.',
+  'A thread can pause, hand off or stop at a provider usage threshold. The send and plan views forecast usage from earlier turns.',
+  'Accept, pushes, GitHub writes and webhook posts record an open operation before sending it. After a restart, CrewKite checks the destination before settling the result.',
+  'Permission grants stay with the provider and sign-in that received them. Side questions stay in the thread, and a handoff brief says where each part came from.',
 ];
-const off = 'Checklist work for loops and report runs are in this build and switched off. The editor shows both as not available.';
 ---
 <Base title="Download CrewKite" description="Download CrewKite for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums." path="/download">
   <section class="dl-hero">
@@ -33,7 +28,7 @@ const off = 'Checklist work for loops and report runs are in this build and swit
       <p class="lede">Every build comes from the GitHub release, with its SHA-256 checksum beside it. Each provider still needs its own client signed in on your computer.</p>
       {!live && <p class="prerel"><Icon name="lock" size={15} />{UNRELEASED_LABEL}. The buttons turn on when the release is published.</p>}
       <p class="dl-meta mono">
-        <span data-release="date-line">Released {RELEASE.date}</span>
+        <span data-release="date-line" hidden={!RELEASE.date}>{RELEASE.date && `Released ${RELEASE.date}`}</span>
         <span class="dlc" data-downloads hidden></span>
         <a href="/changelog" data-release="notes">Release notes</a>
         <a href={`${REPO}/releases`}>All releases</a>
@@ -48,8 +43,7 @@ const off = 'Checklist work for loops and report runs are in this build and swit
     <div class="wrap plat-grid">
       <div>
         <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="plat-sub">Recipes, loops and results, checks after every writing turn, GitHub in the thread and API connections where you assign them. <a href={RELEASE.notesUrl} data-release="notes">Read the release notes</a> for the full list.</p>
-        <p class="plat-sub">{off}</p>
+        <p class="plat-sub">Set how recipes run each slice, see the graph a plan will use and choose when a provider should pause or hand off. <a href={RELEASE.notesUrl} data-release="notes">Read the release notes</a> for the full list.</p>
         <p class="plat-sub">Updates: choose Check for Updates in the app menu (Help on Linux), then download the new version from this page. CrewKite also checks once a day.</p>
       </div>
       <ul class="news">
@@ -61,9 +55,9 @@ const off = 'Checklist work for loops and report runs are in this build and swit
   <section id="upgrade" class="plat" aria-labelledby="upgrade-h">
     <div class="wrap plat-grid">
       <div>
-        <h2 id="upgrade-h" class="plat-h">Upgrading from 0.1.0</h2>
-        <p class="plat-sub">The first open of 0.3.0 upgrades the database from schema 21 to 27 and leaves a copy of the old one, <code>state.sqlite.before-v21.sqlite</code>, next to <code>state.sqlite</code> in the controller's <code>home</code> folder.</p>
-        <p class="plat-sub">Once 0.3.0 opens your data, 0.1.0 no longer opens it. <a href={RELEASE.notesUrl}>The release notes</a> and <a href={`${BLOB}/docs/releases.md#version-030`}>the release ledger</a> have the downgrade steps.</p>
+        <h2 id="upgrade-h" class="plat-h">Upgrading from 0.3.0</h2>
+        <p class="plat-sub">Quit 0.3.0 before opening 0.4.0. The first open moves the database from schema 27 to 32 and saves <code>state.sqlite.before-v27.sqlite</code> next to <code>state.sqlite</code> in the controller's <code>home</code> folder.</p>
+        <p class="plat-sub">Scripts that read the CLI's JSON lines must accept protocol version 19. <a href={RELEASE.notesUrl}>The release notes</a> cover the upgrade.</p>
       </div>
     </div>
   </section>
@@ -79,10 +73,10 @@ const off = 'Checklist work for loops and report runs are in this build and swit
           ) : (
             <button class="btn btn-primary" type="button" disabled><Icon name="download" />{UNRELEASED_LABEL}</button>
           )}
-          <span class="asset-meta mono" data-size={ASSETS.mac}>{mb(A(ASSETS.mac).bytes)}</span>
+          <span class="asset-meta mono" data-size={ASSETS.mac}>{A(ASSETS.mac).bytes && mb(A(ASSETS.mac).bytes)}</span>
         </div>
         {RELEASE.notarized && <p class="signing" data-signing><Icon name="shield" size={15} />Signed with Developer ID and notarized by Apple.</p>}
-        <div class="sha" data-sha-row={ASSETS.mac}>
+        <div class="sha" data-sha-row={ASSETS.mac} hidden={!A(ASSETS.mac).sha256}>
           <span class="sha-l">SHA-256</span><code data-sha={ASSETS.mac}>{A(ASSETS.mac).sha256}</code>
           <button class="copy" type="button" data-copy-sha={ASSETS.mac} hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button>
         </div>
@@ -112,11 +106,11 @@ const off = 'Checklist work for loops and report runs are in this build and swit
                   ) : (
                     <button class="btn btn-ghost btn-sm" type="button" disabled aria-label={`${arch}, ${UNRELEASED_LABEL}`}><Icon name="download" size={16} />{arch}</button>
                   )}
-                  <span class="asset-meta mono" data-size={file}>{mb(A(file).bytes)}</span>
+                  <span class="asset-meta mono" data-size={file}>{A(file).bytes && mb(A(file).bytes)}</span>
                   <span class="asset-name mono">{file}</span>
                 </div>
                 <div class="cmd"><code>{cmd}</code><button class="copy" type="button" data-copy={cmd} hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button></div>
-                <div class="sha sha-sm" data-sha-row={file}><span class="sha-l">SHA-256</span><code data-sha={file}>{A(file).sha256}</code></div>
+                <div class="sha sha-sm" data-sha-row={file} hidden={!A(file).sha256}><span class="sha-l">SHA-256</span><code data-sha={file}>{A(file).sha256}</code></div>
               </div>
             ))}
           </div>
@@ -136,7 +130,9 @@ const off = 'Checklist work for loops and report runs are in this build and swit
     <div class="wrap plat-grid">
       <div>
         <h2 class="plat-h">Verify the download</h2>
-        <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
+        {live ? (
+          <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
+        ) : <p class="plat-sub">The checksum file will be available with the installers.</p>}
       </div>
       <div class="verify">
         <p class="v-l">macOS checksum</p>
