@@ -12,12 +12,11 @@ const linux = [
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
 ];
 const whatsNew = [
-  'Recipes can assign two builders, choose review and fix rounds, and set which checks run before a slice merges. A dry run shows the assignments without calling a model.',
-  'Plans choose from six graphs and explain the choice. Solo, Tandem and Balanced run today. The plan card shows each step as it runs.',
-  'Design has its own page. Tokens can refer to other tokens and carry modes and brand variants. Each project chooses whether the check reports or refuses a violation.',
-  'A thread can pause, hand off or stop at a provider usage threshold. The send and plan views forecast usage from earlier turns.',
-  'Accept, pushes, GitHub writes and webhook posts record an open operation before sending it. After a restart, CrewKite checks the destination before settling the result.',
-  'Permission grants stay with the provider and sign-in that received them. Side questions stay in the thread, and a handoff brief says where each part came from.',
+  'A saved Long run loop starts one feature at a time in its own copy. Declared checks verify the candidate before you accept it. A dependent feature waits for the accepted work to reach project HEAD.',
+  'Settings draws all six graph diagrams. Solo, Tandem and Balanced are in the ordinary plan picker. Pipeline and Fan-out review are previews. Long run starts through a saved feature loop.',
+  'Design shows how many times each committed style file reads a token. Preview can capture screenshots of the local project views you configure.',
+  'Local planning uses the builder\'s reported context window to set a source budget for each slice. Local review can read a large diff or source file in pages.',
+  'Side questions get provenance headings that distinguish earlier replies from observations of the current copy.',
 ];
 ---
 <Base title="Download CrewKite" description="Download CrewKite for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums." path="/download">
@@ -43,7 +42,7 @@ const whatsNew = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="plat-sub">Set how recipes run each slice, see the graph a plan will use and choose when a provider should pause or hand off. <a href={RELEASE.notesUrl} data-release="notes">Read the release notes</a> for the full list.</p>
+        <p class="plat-sub">Run longer work through a saved feature loop, see how your project uses design tokens and fit Local plans to the reported model window. <a href={RELEASE.notesUrl} data-release="notes">Read the release notes</a> for the full list.</p>
         <p class="plat-sub">Updates: choose Check for Updates in the app menu (Help on Linux), then download the new version from this page. CrewKite also checks once a day.</p>
       </div>
       <ul class="news">
@@ -55,9 +54,9 @@ const whatsNew = [
   <section id="upgrade" class="plat" aria-labelledby="upgrade-h">
     <div class="wrap plat-grid">
       <div>
-        <h2 id="upgrade-h" class="plat-h">Upgrading from 0.3.0</h2>
-        <p class="plat-sub">Quit 0.3.0 before opening 0.4.0. The first open moves the database from schema 27 to 32 and saves <code>state.sqlite.before-v27.sqlite</code> next to <code>state.sqlite</code> in the controller's <code>home</code> folder.</p>
-        <p class="plat-sub">Scripts that read the CLI's JSON lines must accept protocol version 19. <a href={RELEASE.notesUrl}>The release notes</a> cover the upgrade.</p>
+        <h2 id="upgrade-h" class="plat-h">Upgrading from 0.4.0</h2>
+        <p class="plat-sub">Quit 0.4.0 before opening 1.0.0. The first open moves the database from schema 32 to 34 and saves a schema 32 copy beside <code>state.sqlite</code> in the controller's <code>home</code> folder. Look for <code>state.sqlite.before-v32.sqlite</code> or a numbered copy if that name already exists.</p>
+        <p class="plat-sub">Scripts that read the CLI's JSON lines must accept protocol version 20. <a href={`${BLOB}/docs/preview.md#upgrade-from-040`}>The upgrade guide</a> explains how to reopen 0.4.0 with a pre-upgrade backup.</p>
       </div>
     </div>
   </section>
