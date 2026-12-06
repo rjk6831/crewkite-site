@@ -28,10 +28,10 @@ export const MEDIA = {
     caption: 'Crew settings choose a default, assign a project crew and configure builders for each preset.',
   },
   'plan': {
-    width: 780,
-    height: 350,
-    alt: 'A plan of two slices: Add subtractMinor and export it, assigned to OpenAI gpt-5.6-luna as the builder, and Test formatMinor with negative amounts, assigned to Local gpt-oss-20b as the fixer, which runs after slice 1.',
-    caption: "The orchestrator's plan sends each slice to a provider, and the plan waits for you to run it.",
+    width: 760,
+    height: 338,
+    alt: 'A stopped plan shows one slice assigned to Local, its Balanced graph, graph choice and run controls.',
+    caption: 'A plan shows its graph, assignments and controls before work continues.',
   },
   'changes': {
     width: 379,
@@ -70,10 +70,10 @@ export const MEDIA = {
     caption: 'The kite meter shows what the next message will use before you send it.',
   },
   'control': {
-    width: 378,
-    height: 372,
-    alt: 'The Crew panel with Flight mode on Balanced and the information mark for Permissions open, explaining Ask each time and Allow for this thread.',
-    caption: 'Flight mode sets how much the crew does on its own, and Permissions which commands run without asking.',
+    width: 364,
+    height: 380,
+    alt: 'The Crew panel shows Balanced flight mode and Ask each time permissions, with explanations of both.',
+    caption: 'Flight mode and permissions control how the crew works and when it asks.',
   },
   'context': {
     width: 1080,
@@ -123,7 +123,6 @@ export const MEDIA = {
     alt: 'Design enforcement offers Off, Report and Refuse. Refuse holds Accept while a finding is open.',
     caption: 'Design enforcement can report findings or refuse Accept while one is open.',
   },
-  // Kept from the earlier 0.3.0 captures: no project name, path or account detail shows.
   'settings-app': {
     width: 1080,
     height: 430,
