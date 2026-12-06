@@ -64,9 +64,9 @@ export const MEDIA = {
     caption: 'Google reports a five-hour and a weekly window, plus windows for other models.',
   },
   'kite-meter': {
-    width: 850,
-    height: 768,
-    alt: "A side question answered on GPT-OSS 20B in the thread, and the kite meter's next message panel for openai/gpt-oss-20b: about 4,531 of 8,192 tokens, with 2,006 tokens of thread history stored.",
+    width: 273,
+    height: 235,
+    alt: 'The kite meter shows estimated context for the next message and the thread history stored.',
     caption: 'The kite meter shows what the next message will use before you send it.',
   },
   'control': {
