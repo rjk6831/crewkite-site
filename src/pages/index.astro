@@ -240,10 +240,7 @@ const faqs = [
           {b.vis === 'context' && <Shot id="context" />}
           {b.vis === 'hooks' && <Shot id="hooks" />}
           {b.vis === 'loops' && <Shot id="loops" />}
-          {b.vis === 'graph' && <figure class="graph-shot">
-            <img src="/img/graph-long-run-1-0-0.webp" width="1800" height="1146" loading="lazy" decoding="async" alt="The Long run graph in Settings, showing the feature selection, build, check and progress steps connected in a loop." />
-            <figcaption>The Long run graph in CrewKite 1.0.0.</figcaption>
-          </figure>}
+          {b.vis === 'graph' && <Shot id="graph" />}
           {b.vis === 'recipe' && <Shot id="recipes" />}
           {b.vis === 'results' && <Shot id="results" />}
         </div>
@@ -275,7 +272,7 @@ const faqs = [
           <h3>{DESIGN[1].title}</h3>
           <p>{DESIGN[1].text}</p>
         </div>
-        <div class="ds-narrow"><Shot id="design-findings" /></div>
+        <Shot id="design-findings" />
       </div>
       <div class="blk blk-split reveal">
         <div class="blk-copy">
@@ -935,10 +932,6 @@ const faqs = [
     .review-side :global([data-shot='accepted'] img) { width: 560px; max-width: none; }
   }
   .crew-side { margin-top: var(--space-3); font-size: var(--text-md); color: var(--text-muted); }
-
-  .graph-shot { margin: 0; max-width: 100%; }
-  .graph-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-  .graph-shot figcaption { margin-top: var(--rhythm-caption); font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--text-muted); }
 
   /* Project setup: the product's word above each heading. */
   .word { font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent); }
