@@ -4,6 +4,7 @@
 // pages in dist/, so run `npm run build` first.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { hasLocalDisclosure } from './local-disclosure.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const MARK = /RELEASE-DAY|CAPTURE-NEEDED/;
@@ -24,6 +25,8 @@ async function walk(dir) {
 
 await walk(join(root, 'src'));
 await walk(join(root, 'dist'));
+const page = await readFile(join(root, 'dist', 'index.html'), 'utf8').catch(() => '');
+if (!hasLocalDisclosure(page)) hits.push('dist/index.html: missing Local benchmark disclosure');
 if (hits.length) {
   console.log(hits.join('\n'));
   console.log(`release: ${hits.length} placeholder line(s) left`);

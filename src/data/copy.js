@@ -62,15 +62,15 @@ export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a previe
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
 export const ROADMAP_NOW = {
-  title: '0.4.0, this release',
-  text: 'Recipes set the steps and checks, plans show their graphs, and threads can stop or hand off at a provider usage limit.',
+  title: '1.0, this release',
+  text: 'Long run loops verify features one at a time. Design shows where tokens are used and can capture your local preview. Local plans budget source against the builder window.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [
   {
     icon: 'gauge',
-    title: 'A public benchmark, then proposals from results',
-    text: 'I will publish the benchmark with its tasks, failures and exclusions. After that, a recipe can propose a change from its results, and the change applies only once I approve it.',
+    title: 'Proposals from results',
+    text: 'I want a recipe to propose changes based on its own run results. A change would apply only after I review it.'
   },
 ];
 export const ROADMAP_LATER = [
@@ -134,7 +134,7 @@ export const SETUP = [
     word: 'Graphs',
     title: 'A crew and the order its steps run in',
     text: [
-      'A plan picks a graph from the catalog and says why. You can switch to another graph the crew can run before you start. Solo, Tandem and Balanced are available. The plan card shows the state of each step.',
+      'A plan picks a graph and says why. Solo, Tandem and Balanced are available in the plan picker. Settings > Project > Harness draws all six graphs. Pipeline and Fan-out review are previews. Long run starts from a saved feature loop.',
       'The Recipes page controls who builds each slice, the review and fix rounds, whether a challenger runs and which checks must pass. A dry run shows the assignments without calling a model.',
     ],
     vis: 'graph',
@@ -145,7 +145,7 @@ export const SETUP = [
     title: 'One file that holds a graph, its hooks and its loop',
     text: [
       'A recipe is one JSON file in the project, in .crewkite/recipes unless you pick another folder. It holds the crew with a model and effort per role, the flight mode, the permission policy, the check commands, the handoff setting, the most slices a request may split into and the loop when it has one.',
-      'Only a saved version runs, and every saved version is kept. The Recipes page shows each change before the save. Save as recipe on a finished plan thread drafts one from that thread.',
+      'Only a saved version runs. A recurring Glide change recipe can opt into Long run with a list of features and checks. Every feature starts in its own copy, and the declared checks must pass before you can accept it. A dependent feature waits for the accepted work to reach project HEAD.',
     ],
     vis: 'recipe',
   },
@@ -172,8 +172,8 @@ export const DESIGN = [
     text: 'Open the Design page for the project. Import it from a token file such as src/styles/tokens.css, build it in the editor, or have CrewKite draft it from a description. Nothing is written until you review and save a version.',
   },
   {
-    title: 'Findings with their lines',
-    text: 'The Design tab lists each value that goes around the system with its file, its line and the token to use. Send to fixer hands the picked findings to the fixer in one turn. When a saved version of the system holds a value, its finding is marked updated.',
+    title: 'Token reads and findings',
+    text: 'Open a token to see which committed style files read it and how many times each file uses it. Findings show values outside the tokens, with their file, line and the token to use.',
   },
   {
     title: 'Accept waits for the system',

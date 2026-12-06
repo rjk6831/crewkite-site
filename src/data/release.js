@@ -1,17 +1,17 @@
 // The asset sizes and checksums come from the published release and its SHA256SUMS.
 export const RELEASE = {
-  version: '0.4.0',
-  commit: 'e8829aa0493411b959521527395ac00e984392ea',
-  date: '5 December 2026',
+  version: '1.0.0',
+  commit: '810e6334fc65ade0ffb561d8194b5bdd8ae8390e',
+  date: '6 December 2026',
   published: true,
   notarized: true,
-  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v0.4.0',
+  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v1.0.0',
   assets: {
-    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 225335796, sha256: '124bb9c66f65da18b3e224ca326b1031a7070a06ff4203abc222f3b7b9515190' },
-    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 153783368, sha256: 'f3d1d28a203a085915c271071356b9a37ea88917e213c0fa7bbc43042f68618c' },
-    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 203366521, sha256: '361ae03d9f8ccaa8782b173147a363b37e35096e8764a7f5abf1ed1de035e9f0' },
-    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 152685842, sha256: 'a72a53044985702bab1838397537f1cd7a68f7bbc9d2d6aba666bc6a645cf31b' },
-    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 203139022, sha256: 'ec278f04e05b54a02d24b1df7efbfffb2b4a04cd38cb1da5e16ea8e611fcc849' },
+    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 225489497, sha256: '4749c8565a036ff9e3dc32094b6d067aae704e1a76a8054362e25490be3d1e92' },
+    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 153850580, sha256: 'a512cf22e6d9a490748b044906901ee5cd51b32926af2cd8089ac6209d5fc6bd' },
+    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 203415117, sha256: '21b5f77fa647555250921e283028f69e28598c931706cec681103bbf60aeee9c' },
+    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 152755248, sha256: '917bde42d17222ff288a110375a22f8c420458e7f5f6685bf80fb038e24f9153' },
+    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 203176588, sha256: '6ee1ba9d0976f10839409925e2b917d8c2cca5aa3fcf7bd38c802341a8f43f4c' },
   },
 };
 

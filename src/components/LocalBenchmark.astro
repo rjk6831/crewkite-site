@@ -1,0 +1,63 @@
+---
+import Clip from './Clip.astro';
+import { CLIPS } from '../data/media.js';
+
+interface Props {
+  data: {
+    setup: string;
+    scope: string;
+    reportUrl: string;
+    rows: { approach: string; context: number; passed: number; trials: number }[];
+    clip?: keyof typeof CLIPS;
+  };
+}
+
+const { data } = Astro.props;
+const count = new Intl.NumberFormat('en-US');
+---
+<section id="local-benchmark" class="benchmark" aria-labelledby="benchmark-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="benchmark-h" class="h2">Local model benchmark</h2>
+      <p class="lede">{data.setup}</p>
+    </div>
+    <div class="benchmark-result">
+      <div class="benchmark-table" role="region" aria-labelledby="benchmark-table-caption" tabindex="0">
+        <table>
+          <caption id="benchmark-table-caption">Runs that passed the acceptance checks</caption>
+          <thead>
+            <tr><th scope="col">Setup</th><th scope="col">Context window</th><th scope="col">Passed</th><th scope="col">Trials</th></tr>
+          </thead>
+          <tbody>
+            {data.rows.map((row) => (
+              <tr>
+                <th scope="row">{row.approach}</th>
+                <td>{count.format(row.context)} tokens</td>
+                <td>{row.passed}</td>
+                <td>{row.trials}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="benchmark-scope">{data.scope} <a href={data.reportUrl}>Method and all run results</a>.</p>
+      {data.clip && <Clip id={data.clip} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .benchmark { padding: var(--space-block) 0; border-bottom: 1px solid var(--border); }
+  .benchmark-result { display: grid; gap: var(--space-4); }
+  .benchmark-table {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+  caption { padding: var(--space-4); text-align: left; font-weight: var(--weight-semibold); }
+  th, td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); text-align: left; }
+  td { font-variant-numeric: tabular-nums; }
+  .benchmark-scope { max-width: var(--measure); color: var(--text-muted); }
+</style>
