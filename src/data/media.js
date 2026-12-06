@@ -10,22 +10,22 @@
 
 export const MEDIA = {
   'welcome': {
-    width: 798,
-    height: 610,
+    width: 760,
+    height: 585,
     alt: 'The welcome screen lists Google, OpenAI, Anthropic and Local, each marked Ready.',
     caption: 'Welcome lists all four providers in one place, each Ready after its one Connect.',
   },
   'crew-editor': {
     width: 760,
-    height: 731,
-    alt: 'The Edit crew dialog for Demo crew: Builder gpt-5.6-luna Low, Reviewer Haiku 5.5 Low, Challenger off, Fixer GPT-OSS 20B and Orchestrator Haiku 5.5 Low, with Allow subagents on where the provider has them, and Flight mode Balanced.',
-    caption: 'The Demo crew gives every role its own model and effort, and a local model can take a role.',
+    height: 764,
+    alt: 'The New crew dialog shows a builder, optional roles, a builder name, an option to add builders and flight mode.',
+    caption: 'A crew sets the roles and flight mode for a thread.',
   },
   'builder-effort': {
-    width: 1079,
-    height: 748,
-    alt: 'Settings, App, Crews: the default crew for new threads, demo-shop starting with Demo crew, the saved Demo crew, and the Solo, Tandem and Full crew presets with a choice and Allow subagents for each role.',
-    caption: 'Settings > App > Crews holds the presets, your saved crews and the crew each project starts with.',
+    width: 1080,
+    height: 495,
+    alt: 'Crew settings show the default crew, project crew, saved crews and the Solo preset with a builder name and an option to add builders.',
+    caption: 'Crew settings choose a default, assign a project crew and configure builders for each preset.',
   },
   'plan': {
     width: 780,
@@ -125,7 +125,7 @@ export const MEDIA = {
   },
   // Kept from the earlier 0.3.0 captures: no project name, path or account detail shows.
   'settings-app': {
-    width: 1120,
+    width: 1080,
     height: 430,
     alt: 'Settings with App and Project scopes, App picked, the Providers, Crews, Rules, Tools and General tabs, and the top of the Google card with Check again, Refresh models and Sign out.',
     caption: 'Settings splits app choices from project choices. Each provider card has the same three actions.',
