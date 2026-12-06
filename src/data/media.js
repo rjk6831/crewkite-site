@@ -2,8 +2,7 @@
 // the build and fails it when a slot is missing its dark or light file at 1x or 2x, when a file is
 // over 200 KB, or when a caption or alt text is missing.
 //
-// Sources: the signed 0.3.0 build on a capture home that holds only the demo-shop project, with the
-// cheapest models on each provider and gpt-oss-20b as the local model. Each still is cropped at
+// Sources: signed 0.3.0 and 1.0.0 builds using isolated capture homes. Each still is cropped at
 // component edges and exported as WebP at x1 and x2:
 //   public/img/shots/<id>-<dark|light>-1x.webp and -2x.webp
 // No "@" in any asset path: the static asset server redirects it to %40 and the browser loops.
@@ -77,9 +76,9 @@ export const MEDIA = {
     caption: 'Flight mode sets how much the crew does on its own, and Permissions which commands run without asking.',
   },
   'context': {
-    width: 1082,
-    height: 576,
-    alt: 'Settings, Project, Context for demo-shop: three project notes on integer cents, running npm test and taking style values from src/styles/tokens.css, and a field for a new note.',
+    width: 1080,
+    height: 420,
+    alt: 'Project Context for demo-shop shows notes about money calculations, tests and design tokens.',
     caption: 'Project notes go to every turn on every provider.',
   },
   'hooks': {
@@ -89,16 +88,16 @@ export const MEDIA = {
     caption: 'A check card shows each run with its result, its time and its output.',
   },
   'loops': {
-    width: 1176,
-    height: 282,
-    alt: 'The Loops view: the Money helper recipe on demo-shop starts every day, has no result yet, has used 0 of 5 runs and is paused, with Resume.',
-    caption: 'Each loop shows its schedule, its run limit and its state. This one is paused.',
+    width: 1320,
+    height: 160,
+    alt: 'The Loops view shows a scheduled feature loop, its accepted last result, run count and paused state.',
+    caption: 'Loops show their schedule, last result, run count and state.',
   },
   'graph': {
-    width: 852,
-    height: 472,
-    alt: "A recipe's Graph section: seven fixed steps from the orchestrator's split to ready for Accept, beside the crew with a model and effort per role and the most slices a request may split into.",
-    caption: 'The Graph section in CrewKite 0.3.0.',
+    width: 1040,
+    height: 240,
+    alt: 'The Solo graph connects plan, build, checks, fix, merge, checks and accept, with a loop back from fix.',
+    caption: 'The Solo graph in CrewKite 1.0.0.',
   },
   'github-push': {
     width: 378,
@@ -107,22 +106,22 @@ export const MEDIA = {
     caption: 'Push asks first and leases the branch. The merge check fetches the base and pushes nothing.',
   },
   'design-card': {
-    width: 1080,
-    height: 360,
-    alt: 'The Design system card for demo-shop: version 1 saved from design-system.json, Send to writing roles on, and Open editor.',
-    caption: 'The CrewKite 0.3.0 design system card, after importing the project\'s tokens.css.',
+    width: 1320,
+    height: 700,
+    alt: 'The Design system page for demo-shop shows its imported tokens, usage counts, enforcement mode and project scan.',
+    caption: 'The Design system page in CrewKite 1.0.0.',
   },
   'design-findings': {
-    width: 378,
-    height: 336,
-    alt: 'The Design tab for src/styles/cart.css with two open findings: a raw color #c62828 with color.danger to use, and spacing off the scale at 6px with spacing.2 to use.',
-    caption: 'The Design tab lists each value outside the tokens with its line and the token to use.',
+    width: 1320,
+    height: 280,
+    alt: 'Design findings list a spacing value and a raw color, with the nearest token for each.',
+    caption: 'The project scan lists values outside the design system and their nearest tokens.',
   },
   'design-accept': {
-    width: 378,
-    height: 558,
-    alt: 'Accept to branch refused with 2 values go around the design system, and below it the Design tab asking why #c62828 may stay, with a reason typed in and Record reason.',
-    caption: 'A design check refusing Accept in CrewKite 0.3.0.',
+    width: 380,
+    height: 241,
+    alt: 'Design enforcement offers Off, Report and Refuse. Refuse holds Accept while a finding is open.',
+    caption: 'Design enforcement can report findings or refuse Accept while one is open.',
   },
   // Kept from the earlier 0.3.0 captures: no project name, path or account detail shows.
   'settings-app': {
@@ -138,16 +137,16 @@ export const MEDIA = {
     caption: 'Each API connection signs in through its provider\'s own client. The label is a name you pick, never the key.',
   },
   'harness': {
-    width: 1100,
-    height: 594,
-    alt: 'Settings, Project scope, Harness for demo-shop: one row each for Context, Hooks, Loops, Graphs and Results with its state and an Open button.',
-    caption: 'Harness shows all five parts for the project you pick, each with a button to the place that changes it.',
+    width: 1080,
+    height: 488,
+    alt: 'The project Harness lists context, hooks, loops, recipes, graphs and results with their current state.',
+    caption: 'Harness shows the setup and recorded results for the selected project.',
   },
   'recipes': {
-    width: 1176,
-    height: 690,
-    alt: 'The Recipes page with the Money helper recipe open: version 1, its file in .crewkite/recipes, and its graph with a model and effort per role.',
-    caption: 'A saved recipe in CrewKite 0.3.0.',
+    width: 1320,
+    height: 675,
+    alt: 'The Recipes page shows the saved Money helper recipe, its crew and its steps.',
+    caption: 'A saved recipe in CrewKite 1.0.0.',
   },
   'results': {
     width: 1176,
