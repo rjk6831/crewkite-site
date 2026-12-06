@@ -131,8 +131,8 @@ export const MEDIA = {
   },
   'api-connections': {
     width: 1080,
-    height: 545,
-    alt: 'The API connections card with an OpenAI and an Anthropic connection, each Ready with Check sign-in, Disconnect and Forget, and a form to add another.',
+    height: 390,
+    alt: 'The API connections card shows OpenAI and Anthropic connections ready, with their connection controls.',
     caption: 'Each API connection signs in through its provider\'s own client. The label is a name you pick, never the key.',
   },
   'harness': {
@@ -155,8 +155,8 @@ export const MEDIA = {
   },
   'crew-api': {
     width: 380,
-    height: 1010,
-    alt: 'The Crew tab on a new thread: billing for the whole thread on Subscription, and the builder assigned to an Anthropic API connection with Provider charges apply and Remove.',
+    height: 700,
+    alt: 'The Crew tab on a new thread shows subscription billing for the thread and an OpenAI API connection assigned to the builder, with a provider charges notice and builder naming controls.',
     caption: 'Before the first send, the Crew tab assigns API billing to the whole thread or to one role.',
   },
 };
