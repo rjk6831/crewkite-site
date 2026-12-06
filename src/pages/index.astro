@@ -8,8 +8,6 @@ import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 import Download from '../components/Download.astro';
 import Terminal from '../components/Terminal.astro';
-import LocalBenchmark from '../components/LocalBenchmark.astro';
-import { LOCAL_BENCHMARK } from '../data/benchmark.js';
 import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW, ASK, SCREEN_CREW } from '../data/site.js';
 import { FEATURES, FAMILIES, PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, LINUX_LINE, GOAL_NOD, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API } from '../data/copy.js';
 
@@ -464,7 +462,14 @@ const faqs = [
     </div>
   </section>
 
-  {LOCAL_BENCHMARK && <LocalBenchmark data={LOCAL_BENCHMARK} />}
+  <section id="local-benchmark" aria-labelledby="local-benchmark-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="local-benchmark-h" class="h2">Local model benchmark</h2>
+        <p class="lede">Local model benchmarking is ongoing. On our multi-file coding task, CrewKite has not yet demonstrated repeatable end-to-end completion with the tested 20B model at 8K context.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- Why I built it -->
   <section id="why-built" class="built" aria-labelledby="built-h">
