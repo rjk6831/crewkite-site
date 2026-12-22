@@ -32,7 +32,7 @@ Color tokens carry the same names and values as `apps/desktop/src/renderer/style
 | `--family-openai`, `-anthropic`, `-google`, `-local` | | | Family text, 4.5:1 on every surface |
 | `--family-*-fill` | | | Family fills, the kite panels |
 
-Site-only colors are `--diff-add-bg`, `--diff-del-bg`, `--glow` and `--mask-ink`. The terminal demo is a dark terminal in both themes, so its colors live in a fixed `--terminal-*` set.
+Site-only colors are `--diff-add-bg`, `--diff-del-bg`, `--glow`, `--mask-ink`, `--wordmark`, `--persistent` for the Persistent effort loop, `--stage-dot` for the dotted stage and `--scrim` behind the larger picture. `--aurora` and `--aurora-live` set how strong the light behind the hero window is at rest and for the provider that is working. The terminal demo is a dark terminal in both themes, so its colors live in a fixed `--terminal-*` set.
 
 ## Type
 
@@ -71,15 +71,17 @@ Rhythm, as the tokens set it:
 | Lede to content | 40 px | 40 px | `--rhythm-content` |
 | Figure to caption | 12 px | 12 px | `--rhythm-caption` |
 
-The header is 72 px tall on desktop and 60 px on phones (`--header-height`), with the wordmark at 32 and 26 px (`--wordmark-height`).
+The header is 72 px tall on desktop and 60 px on phones (`--header-height`), with the wordmark at 40 and 34 px (`--wordmark-height`), 34 px in the footer. It is an inline vector, so it takes its color from `--wordmark` and has no image to load. Below 1280 px the section links sit in a second row of 44 px (`--subnav-height`).
 
 ## Shape, depth, layers and motion
 
 - Radius: `--radius-sm` 6, `--radius-md` 10, `--radius-lg` 16 and `--radius-full`.
 - Borders: `--border-hairline` 1 px, `--border-thick` 2 px. Focus: `--focus-ring` with `--focus-offset`.
 - Elevation: `--elevation-1` for screenshots and resting cards, `--elevation-2` for floating labels, `--elevation-3` for the app window and the terminal. Light theme has its own softer values.
-- Layers: `--z-raised`, `--z-header`, `--z-skip`.
-- Motion: `--duration-instant` 120, `--duration-fast` 160, `--duration-base` 200, `--duration-moderate` 300, `--duration-slow` 500 and `--duration-slower` 900 ms, with `--ease-out`, `--ease-out-quint` and `--ease-in-out`. Every animation has a still state under `prefers-reduced-motion`.
+- Layers: `--z-raised`, `--z-subnav`, `--z-header`, `--z-skip`.
+- Motion: `--duration-instant` 120, `--duration-fast` 160, `--duration-base` 200, `--duration-moderate` 300, `--duration-slow` 500 and `--duration-slower` 900 ms, with `--ease-out`, `--ease-out-quint` and `--ease-in-out`. `--duration-glide` with `--ease-glide` is the kite's launch and matches the app. Every animation has a still state under `prefers-reduced-motion`.
+- Scroll-driven animations use the longhand properties. The build folds `animation-timeline` into the `animation` shorthand, and browsers reject that.
+- A demo that moves by itself runs once, when it first comes into view, and stops as soon as someone uses it. The hero replay has a pause button.
 
 ## Components
 
@@ -88,8 +90,14 @@ The header is 72 px tall on desktop and 60 px on phones (`--header-height`), wit
 | Button | `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-sm` in global.css | 48 px tall, 36 px small. Primary uses the accent. |
 | Nav link | `.nav-link` in Base.astro | 15 px text on a 40 px hit target; the theme toggle is the same size and reports its state with aria-pressed. |
 | Chip | `.rchip` (role chips), `.chips li` (feature chips), `.fam` (family mark) | Labels, never controls. |
+| Tag | `.tag` in global.css | A state such as Preview, beside a heading. |
+| Lit card | `.spot` in global.css | A card whose surface follows the pointer. Set `--spot` for its color. Fine pointers only. |
 | Card | `.fcard`, `.scard`, `.mf`, `.feat-vis` | Surface, hairline border, `--radius-lg`. |
-| Screenshot frame | `Shot.astro`, fed by `src/data/media.js` | One frame for every app picture, a dark and a light file at 1x and 2x switched by the theme, and a one-sentence caption. `scripts/check-media.mjs` fails the build on a missing theme, density or caption. |
+| Rail | `RailGauges.astro`, fed by `src/data/rail.js` | The app's rail drawn in code: six gauges and a Local line. The hero replay and the New section share it. |
+| Kite | `KiteLive.astro`, fed by `src/data/kite.js` | One slice per provider, with the app's geometry. `Kite.astro` stays for the small mark. |
+| Section links | `SectionNav.astro` | In the header from 1280 px, a scrolling strip below that. Shown once the hero has passed. |
+| Tabs | `[data-tabs]` in index.astro | Every panel is in the page, so links to a panel, find in page and no-JavaScript all work. |
+| Screenshot frame | `Shot.astro`, fed by `src/data/media.js` | One frame for every app picture, a dark and a light file at 1x and 2x switched by the theme, and a caption. A picture under 1200 px wide sits on a dotted stage at its own size. A picture shown smaller than its own size has a button that opens it larger. `scripts/check-media.mjs` fails the build on a missing theme, density or caption. |
 | Code block | `.cmd` in global.css | Mono text with a copy button that confirms in place. |
 | Table | `.mtx` in download.astro | Scrolls sideways inside its own box on phones. |
 | Callout | `.fcard-note`, `.limits` | Notes that need a second look, such as Google's terms. |

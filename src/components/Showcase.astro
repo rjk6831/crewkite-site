@@ -1,0 +1,45 @@
+---
+// The lead picture under the hero. When src/data/media.js has a clip named "showcase", it plays here
+// at full width. Until then the full window stands in, with the same frame and size.
+import Clip from './Clip.astro';
+import Shot from './Shot.astro';
+import { CLIPS } from '../data/media.js';
+const clip = 'showcase' in CLIPS;
+const text = clip
+  ? 'The crew plans CrewKite\'s own Windows port here. When Anthropic account 1 reaches its usage stop, the work moves to Google, and Local stays connected the whole time.'
+  : 'Threads sit on the left, over the allowances of every account you connected. Commands wait for your answer in the thread. The account set and the model are beside the message you are about to send.';
+---
+<section id="workspace" class="showcase" aria-labelledby="ws-h">
+  <div class="wrap">
+    <div class="sc-head reveal">
+      <h2 id="ws-h" class="h2">{clip ? 'A full crew at work on CrewKite' : 'Everything in one window'}</h2>
+      <p class="lede">{text}</p>
+    </div>
+    <div class="sc-frame reveal">
+      {clip ? <Clip id={'showcase' as any} /> : <Shot id="full-window" />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .sc-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6) var(--space-12); align-items: end; margin-bottom: var(--rhythm-content); }
+  .sc-head .h2, .sc-head .lede { margin-top: 0; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sc-frame > :global(figure) {
+        animation-name: settle;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      @keyframes settle {
+        from { transform: scale(0.955); }
+        to { transform: none; }
+      }
+    }
+  }
+  @media (max-width: 1023px) {
+    .sc-head { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  }
+</style>

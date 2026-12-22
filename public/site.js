@@ -139,9 +139,21 @@
   } catch (e) {}
   toggle?.addEventListener('click', () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    sync();
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    };
+    if (still || !d.startViewTransition) { apply(); return; }
+    // The new theme grows from the button. global.css draws the circle from these three values.
+    const r = toggle.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    root.style.setProperty('--tx', `${x}px`);
+    root.style.setProperty('--ty', `${y}px`);
+    root.style.setProperty('--tr', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.classList.add('theme-switch');
+    d.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-switch'));
   });
 
   // Download count. The Worker renders it on the page only at or above its threshold, so a hidden
@@ -199,15 +211,259 @@
     arm();
   }
 
-  // GOAL nod: the four provider badges light in order once, the first time the cards come into view.
-  const goal = d.querySelector('[data-goal]');
-  if (goal && !still && 'IntersectionObserver' in window) {
+  // Runs once, the first time an element is on screen.
+  const once = (el, fn, threshold = 0.4) => {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { fn(); return; }
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      goal.classList.add('lit');
-    }, { threshold: 0.4 });
-    io.observe(goal);
+      fn();
+    }, { threshold });
+    io.observe(el);
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // The kite's slices glide in with the reveal below. After the launch their transform transition is
+  // dropped, so a later change of light is immediate.
+  d.querySelectorAll('.klive').forEach((k) => once(k, () => setTimeout(() => k.classList.add('landed'), 1300), 0.12));
+
+  // Providers. Pointing at a row, focusing it or opening it lights its slice of the kite and dims the
+  // rest. On first view the slices light once in order: Google, Grok, OpenAI, Anthropic, Local.
+  const prov = d.querySelector('[data-prov]');
+  if (prov) {
+    const rows = [...prov.querySelectorAll('[data-prov-row]')];
+    const slices = [...prov.querySelectorAll('[data-slice]')];
+    const light = (key) => {
+      slices.forEach((p) => p.classList.toggle('lit', !key || p.dataset.slice === key));
+      const row = rows.find((r) => r.dataset.provRow === key);
+      if (row) prov.style.setProperty('--lit', getComputedStyle(row).getPropertyValue('--c'));
+      else prov.style.removeProperty('--lit');
+    };
+    let touched = false;
+    const rest = () => light(prov.querySelector('[data-prov-row]:focus-within')?.dataset.provRow || prov.querySelector('[data-prov-row][open]')?.dataset.provRow || '');
+    rows.forEach((r) => {
+      r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { touched = true; light(r.dataset.provRow); } });
+      r.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(); });
+      r.addEventListener('focusin', () => { touched = true; light(r.dataset.provRow); });
+      r.addEventListener('focusout', () => setTimeout(rest));
+      r.addEventListener('toggle', () => { touched = true; if (r.open) light(r.dataset.provRow); else rest(); });
+    });
+    if (!still) {
+      once(prov.querySelector('.klive'), async () => {
+        await sleep(1500);
+        for (const r of rows) {
+          if (touched) return;
+          light(r.dataset.provRow);
+          await sleep(320);
+        }
+        if (!touched) light('');
+      }, 0.5);
+    }
+  }
+
+  // Account sets. On first view set 1 runs down and the thread pauses on the app's own card. Continue
+  // on set 2 is a real button; it is the only thing that moves the work, as in the app.
+  const sets = d.querySelector('[data-sets]');
+  if (sets) {
+    const go = sets.querySelector('[data-sets-go]');
+    const again = sets.querySelector('[data-sets-again]');
+    const line = sets.querySelector('[data-sets-line]');
+    const bars = [...sets.querySelectorAll('[data-k]')].filter((b) => b.dataset.k.startsWith('s1'));
+    const set = (b, v) => {
+      b.style.setProperty('--v', v);
+      sets.querySelector(`[data-kt="${b.dataset.k}"]`).textContent = Math.round(v);
+    };
+    sets.querySelector('[data-sets-static]').hidden = true;
+    go.hidden = false;
+    const paused = () => { bars.forEach((b) => set(b, 0)); sets.dataset.step = 'paused'; };
+    const run = async () => {
+      sets.dataset.step = 'run';
+      bars.forEach((b) => set(b, +b.dataset.from));
+      await sleep(500);
+      const t0 = performance.now();
+      const ms = 2200;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        bars.forEach((b, i) => set(b, +b.dataset.from * (1 - Math.min(1, p * (i ? 1 : 1.35)))));
+        if (p < 1) requestAnimationFrame(tick); else setTimeout(paused, 350);
+      };
+      requestAnimationFrame(tick);
+    };
+    go.addEventListener('click', () => {
+      line.textContent = 'You chose set 2 after set 1 reached its limits.';
+      sets.dataset.step = 'two';
+      again.hidden = false;
+      again.focus({ preventScroll: true });
+    });
+    again.addEventListener('click', () => { line.textContent = ''; if (still) paused(); else run(); go.focus({ preventScroll: true }); });
+    if (!still) { sets.dataset.step = 'run'; bars.forEach((b) => set(b, +b.dataset.from)); once(sets, run, 0.6); }
+  }
+
+  // The API budget. The slider is the month's spend, and the message follows the app's rules: amber
+  // from 80%, and at the budget the next turn is refused before it is sent.
+  const bud = d.querySelector('[data-bud]');
+  if (bud) {
+    const input = bud.querySelector('[data-bud-input]');
+    const LIMIT = 50;
+    const money = (n) => `$${n.toFixed(2)}`;
+    const show = (cents) => {
+      const v = cents / 100;
+      const pct = (v / LIMIT) * 100;
+      const state = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'under';
+      bud.dataset.state = state;
+      bud.querySelector('[data-bud-fill]').style.setProperty('--v', pct);
+      bud.querySelector('[data-bud-n]').textContent = money(v);
+      bud.querySelector('[data-bud-msg]').textContent = state === 'over'
+        ? `${money(v)} spent this month. The next turn on this connection is refused before it is sent.`
+        : `${money(v)} spent this month${state === 'warn' ? `, ${Math.floor(pct)}% of the $50 budget` : ''}. The next turn is sent.`;
+      input.setAttribute('aria-valuetext', `${money(v)} of $50`);
+    };
+    bud.querySelector('[data-bud-control]').hidden = false;
+    let held = false;
+    input.addEventListener('input', () => { held = true; show(+input.value); });
+    if (!still) {
+      input.value = 1240;
+      show(1240);
+      once(bud, () => {
+        const t0 = performance.now() + 400;
+        const step = (now) => {
+          if (held) return;
+          const p = Math.min(1, Math.max(0, (now - t0) / 2200));
+          const v = Math.round(1240 + (4210 - 1240) * (1 - Math.pow(1 - p, 3)));
+          input.value = v;
+          show(p === 1 ? 4210 : v);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, 0.6);
+    }
+  }
+
+  // Pointing at a gauge in the large rail reads it out under the figure.
+  d.querySelectorAll('[data-tips]').forEach((fig) => {
+    const out = fig.querySelector('[data-tip-out]');
+    const base = out.textContent;
+    fig.addEventListener('pointerover', (e) => { out.textContent = e.target.closest('[data-tip]')?.dataset.tip || base; });
+    fig.addEventListener('pointerleave', () => { out.textContent = base; });
+  });
+
+  // Card light. The position is written at most once a frame, for the card under a real pointer.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let card = null;
+    let x = 0;
+    let y = 0;
+    let queued = false;
+    d.addEventListener('pointermove', (e) => {
+      card = e.target.closest?.('.spot');
+      if (!card) return;
+      x = e.clientX;
+      y = e.clientY;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${x - r.left}px`);
+        card.style.setProperty('--my', `${y - r.top}px`);
+      });
+    }, { passive: true });
+  }
+
+  // Section links. They come in once the hero has passed, and the section across the upper third of
+  // the window is marked.
+  const secnav = d.querySelector('[data-secnav]');
+  const hero = d.querySelector('[data-hero]');
+  if (secnav && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => secnav.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-120px 0px 0px' }).observe(hero);
+    const links = [...secnav.querySelectorAll('[data-spy]')];
+    const sections = [...d.querySelectorAll('main > section')];
+    const mark = (id) => links.forEach((a) => {
+      const on = a.dataset.spy === id;
+      if (on === a.hasAttribute('aria-current')) return;
+      if (on) {
+        a.setAttribute('aria-current', 'true');
+        if (secnav.scrollWidth > secnav.clientWidth) secnav.scrollTo({ left: a.offsetLeft - secnav.clientWidth / 2 + a.offsetWidth / 2, behavior: still ? 'auto' : 'smooth' });
+      } else a.removeAttribute('aria-current');
+    });
+    const spy = new IntersectionObserver((entries) => {
+      const hit = entries.find((e) => e.isIntersecting);
+      if (!hit) return;
+      // A section with no link of its own belongs to the last linked one above it.
+      let n = sections.indexOf(hit.target);
+      while (n > 0 && !links.some((a) => a.dataset.spy === sections[n].id)) n -= 1;
+      mark(sections[n]?.id);
+    }, { rootMargin: '-33% 0px -66% 0px' });
+    sections.forEach((x) => spy.observe(x));
+  }
+
+  // Tabs. The panels are all in the page, so a link to #hooks opens its tab and the browser's own find
+  // opens the panel that holds a match.
+  d.querySelectorAll('[data-tabs]').forEach((box) => {
+    const list = box.querySelector('[role="tablist"]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((t) => d.getElementById(t.getAttribute('aria-controls')));
+    const pick = (n, focus) => {
+      tabs.forEach((t, i) => {
+        t.setAttribute('aria-selected', String(i === n));
+        t.tabIndex = i === n ? 0 : -1;
+        if (i === n) panels[i].removeAttribute('hidden'); else panels[i].setAttribute('hidden', 'until-found');
+        panels[i].classList.toggle('enter', i === n);
+      });
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: tabs[n].offsetLeft - list.clientWidth / 2 + tabs[n].offsetWidth / 2, behavior: still ? 'auto' : 'smooth' });
+      if (focus) tabs[n].focus({ preventScroll: true });
+    };
+    list.hidden = false;
+    panels.forEach((p, i) => {
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', tabs[i].id);
+      p.addEventListener('beforematch', () => pick(i));
+      tabs[i].addEventListener('click', () => pick(i));
+    });
+    list.addEventListener('keydown', (e) => {
+      const at = tabs.indexOf(d.activeElement);
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined || at < 0) return;
+      e.preventDefault();
+      pick((to + tabs.length) % tabs.length, true);
+    });
+    const fromHash = () => {
+      const n = panels.findIndex((p) => p.id === location.hash.slice(1));
+      if (n < 0) return false;
+      pick(n);
+      box.scrollIntoView();
+      return true;
+    };
+    if (!fromHash()) pick(0);
+    addEventListener('hashchange', fromHash);
+  });
+
+  // A picture opens larger in a dialog. The button appears only on a picture shown below its own size.
+  const zoom = d.querySelector('[data-zoom-dialog]');
+  if (zoom?.showModal) {
+    const big = zoom.querySelector('img');
+    const text = zoom.querySelector('figcaption');
+    const buttons = [...d.querySelectorAll('[data-zoom]')];
+    const shown = (b) => [...b.closest('.shot-frame').querySelectorAll('img')].find((i) => i.getClientRects().length);
+    const fit = () => buttons.forEach((b) => {
+      const img = shown(b);
+      if (img) b.hidden = img.clientWidth >= +img.getAttribute('width') * 0.96;
+    });
+    fit();
+    let timer = 0;
+    addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(fit, 150); });
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const img = shown(b);
+      big.src = img.srcset.split(',').pop().trim().split(' ')[0];
+      big.width = +img.getAttribute('width');
+      big.height = +img.getAttribute('height');
+      big.alt = img.alt;
+      text.textContent = b.closest('figure').querySelector('figcaption').textContent;
+      zoom.showModal();
+    }));
+    zoom.addEventListener('click', (e) => { if (e.target === zoom || e.target === big) zoom.close(); });
+    zoom.addEventListener('close', () => big.removeAttribute('src'));
   }
 
   // Release clips. Each plays muted and looped while it is on screen and pauses when it leaves;
@@ -286,8 +542,6 @@
     reveals.forEach((el) => io.observe(el));
   }
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
   // Stream a paragraph in word by word. Every word is laid out from the start and only its opacity
   // changes, so the text never reflows while it types.
   const prep = (el) => {
@@ -346,8 +600,12 @@
       rp.querySelectorAll(`[data-g="${key}"]`).forEach((el) => el.style.setProperty('--v', v));
       rp.querySelectorAll(`[data-gt="${key}"]`).forEach((el) => { el.textContent = v; });
     };
-    const live = (fam) => {
+    // Marks the running account on the rail, the role above the window and the light behind it.
+    const roles = [...d.querySelectorAll('.crewbar [data-role]')];
+    const live = (fam, role) => {
       rp.querySelectorAll('[data-row]').forEach((el) => el.classList.toggle('on', el.dataset.row === fam));
+      roles.forEach((el) => el.classList.toggle('on', el.dataset.role === role));
+      if (hero) hero.dataset.live = fam || '';
       if (cur && fam) {
         cur.textContent = fam.toUpperCase();
         cur.className = `fam fam-${fam}`;
@@ -412,22 +670,22 @@
       if (subCount) subCount.textContent = '0';
       if (inner) inner.style.transform = 'translateY(0)';
       rp.querySelectorAll('[data-type]').forEach((el) => prep(el).forEach((w) => w.classList.add('off')));
-      setG('g5', 88); setG('gw', 66); setG('ow', 81); setG('a5', 12);
+      setG('g', 88); setG('o', 81); setG('a', 12);
       live(null);
       if (cur) { cur.textContent = 'A'; cur.className = 'fam fam-a'; }
       const steps = [
         async () => { await setCap('You ask once.'); show(0); return 1300; },
-        async () => { await setCap('The Anthropic orchestrator plans the change.'); rp.classList.add('running'); live('a'); show(1); await typeIn(1, id); return 400; },
-        async () => { await setCap('Anthropic starts subagents. Each one shows under its step.'); show(2); count('a5', 12, 6, 1400, id); await spawn(id); return 500; },
-        async () => { await setCap('Anthropic reaches its limit.'); await count('a5', 6, 0, 1100, id); return 400; },
-        async () => { await setCap('The thread moves to the OpenAI builder with its messages and files.'); live('o'); show(3); return 1500; },
+        async () => { await setCap('The Anthropic orchestrator plans the change.'); rp.classList.add('running'); live('a', 'orchestrator'); show(1); await typeIn(1, id); return 400; },
+        async () => { await setCap('Anthropic starts subagents. Each one shows under its step.'); show(2); count('a', 12, 6, 1400, id); await spawn(id); return 500; },
+        async () => { await setCap('Anthropic reaches its limit.'); await count('a', 6, 0, 1100, id); return 400; },
+        async () => { await setCap('The thread moves to the OpenAI builder with its messages and files.'); live('o', 'builder'); show(3); return 1500; },
         async () => { await setCap('OpenAI edits a scratch copy of the repository.'); show(4); await typeIn(4, id); return 300; },
-        async () => { show(6); count('ow', 81, 80, 900, id); return 1500; },
+        async () => { show(6); count('o', 81, 80, 900, id); return 1500; },
         async () => { await setCap('Commands wait for your approval.'); show(7); return 1400; },
         async () => { await press(8, id); return 600; },
-        async () => { await setCap('A side question runs on the local model beside the builder.'); live('l'); show(9); await typeIn(9, id); return 700; },
-        async () => { await setCap('The OpenAI reviewer finds a gap.'); live('o'); show(10); await typeIn(10, id); return 600; },
-        async () => { await setCap('The Google fixer closes it.'); live('g'); show(13); count('g5', 88, 85, 1400, id); count('gw', 66, 65, 1400, id); await typeIn(13, id); return 800; },
+        async () => { await setCap('A side question runs on the local model beside the builder.'); live('l', 'ask'); show(9); await typeIn(9, id); return 700; },
+        async () => { await setCap('The OpenAI reviewer finds a gap.'); live('o', 'reviewer'); show(10); await typeIn(10, id); return 600; },
+        async () => { await setCap('The Google fixer closes it.'); live('g', 'fixer'); show(13); count('g', 88, 85, 1400, id); await typeIn(13, id); return 800; },
         async () => { await setCap('Accept makes a new local branch.'); live(null); show(11); return 1300; },
         async () => { await press(12, id); show(12); rp.classList.remove('running'); return 4200; },
       ];

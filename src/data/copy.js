@@ -1,72 +1,98 @@
-// Copy that must match CrewKite 0.3.0. The blocks carried from 0.1.0 were checked against a89cf34;
-// the 0.3.0 blocks come from CHANGELOG.md, docs/terms.md, docs/roadmap.md, docs/releases.md and the
-// release notes at v0.3.0 (1f0bf5b0). Each block says where its words come from.
-// Provider wording is from internal/site-provider-copy.md, "Today (0.1.0)", with the go-live
-// corrections of 7 November on top: the card sublines name each provider's own client as a plain
-// factual reference, the intro opens on the clients, and the Linux line drops the spec wording. GOAL
-// is display order, never routing priority.
+// Copy that must match CrewKite 1.1.0, checked against 95dd568b: CHANGELOG.md, docs/terms.md,
+// docs/providers.md, docs/routing.md, docs/roadmap.md and docs/preview.md. Each block says where its
+// words come from when that is not obvious. Providers appear in one order everywhere: Google, Grok,
+// OpenAI, Anthropic, Local. It is display order and never decides which provider runs.
 import { BLOB } from './site.js';
 
-// The feature cards, in order: the twelve from the go-live prompt v5, section 9a, then four for
-// 0.3.0. Titles of two to four words, one plain sentence each.
+// The feature cards. The first three are drawn wider, each with a small figure (see Features.astro).
+// Titles of two to four words, one or two plain sentences each.
+export const FEATURE_LEADS = [
+  { fig: 'crew', title: 'One crew, five providers', text: 'Plan with one model, build with another and have a third review it, each on your own subscription and all in one thread.', href: '#crew' },
+  { fig: 'relay', title: 'Work moves at a limit', text: 'When a provider runs out of included allowance, the next connected one takes over with the messages and the edited files.', href: '#allowances' },
+  { fig: 'branch', title: 'Safe by default', text: 'Every thread works in its own copy of your repository. Your checkout stays as it is until you accept a change.', href: '#review' },
+];
 export const FEATURES = [
-  { icon: 'crew', title: 'One crew, four providers', text: 'Plan with Opus, build with Sol, fix with Argon and review with Astra in one thread, each on your own subscription.', href: '#crew' },
-  { icon: 'relay', title: 'Keeps going at the limit', text: 'When a provider runs out of included allowance, the work moves to the next connected one with its messages and edited files.', href: '#allowances' },
-  { icon: 'gauge', title: 'Every allowance in view', text: 'The rail shows each provider\'s usage windows and when they reset, read on a timer from your own plans.', href: '#allowances' },
-  { icon: 'meter', title: 'Next message meter', text: 'The kite meter shows what the next message will cost against each window before you send it.', href: '#meter' },
-  { icon: 'coin-off', title: 'Credits you control', text: 'Allow credit spending starts off for OpenAI and Anthropic, so once a plan runs out, the next turn moves to another provider before it spends a credit.', href: '#credits' },
+  { icon: 'meter', title: 'Next message meter', text: 'The kite meter shows what the next message will use before you send it.', href: '#meter' },
+  { icon: 'coin-off', title: 'Credits you control', text: 'Allow credit spending starts off, so work moves to another provider before it spends a credit.', href: '#credits' },
   { icon: 'ask', title: 'Side questions', text: 'Ask a quick question on a local model while the builder keeps working.', href: '#meter' },
-  { icon: 'branch', title: 'Safe by default', text: 'Every thread works in its own copy of your repository. Your checkout stays as it is until you accept a change.', href: '#review' },
-  { icon: 'sliders', title: 'You set the pace', text: 'Flight mode decides how much the crew does on its own, and Permissions decides which commands it may run without asking.', href: '#control' },
-  { icon: 'flask', title: 'Run tests on demand', text: 'Run tests runs your project\'s test command in the thread\'s copy and shows the exit status and output, with no model involved and no credits spent.', href: '#run-tests' },
-  { icon: 'key', title: 'Your keys stay yours', text: 'CrewKite runs each provider\'s own client on your own plan and adds no markup. An API key signs in through the provider\'s own client and never passes through CrewKite. Its OpenAI client has its own home, so nothing shows up in your own OpenAI app.', href: '#providers' },
-  { icon: 'chip', title: 'Any local model', text: 'Load Qwen, gpt-oss, Gemma or any chat model your hardware can run in LM Studio, and it joins the crew with no usage limits. CrewKite runs the agent loop for it and sizes every prompt to the model\'s context.', href: '#providers' },
-  { icon: 'terminal', title: 'Terminal too', text: 'The same crews and threads from a CLI.', href: '#terminal' },
-  { icon: 'loop', title: 'Recipes and loops', text: 'Save a crew, its checks and its run settings as one file in the project, and let a loop start it on a schedule inside a budget you set.', href: '#setup' },
-  { icon: 'shield', title: 'Checks after every turn', text: 'Your project\'s checks run after each writing turn and again at Accept, and a failure goes to the fixer.', href: '#hooks' },
+  { icon: 'sliders', title: 'You set the pace', text: 'Flight mode decides how much the crew does on its own. Permissions decides which commands it may run without asking.', href: '#control' },
+  { icon: 'shield', title: 'Checks after every turn', text: 'Your project\'s checks run after each writing turn and again at Accept. A failure goes to the fixer.', href: '#hooks' },
+  { icon: 'flask', title: 'Run tests on demand', text: 'Run your test command in the thread\'s copy, with no model involved and no credits spent.', href: '#run-tests' },
+  { icon: 'loop', title: 'Recipes and loops', text: 'Save a crew, its checks and its settings as one file, and let a loop start it inside a budget.', href: '#recipes' },
   { icon: 'pr', title: 'GitHub in the thread', text: 'Follow a pull request\'s CI, send a failed job to the fixer and merge after a click.', href: '#github' },
-  { icon: 'key', title: 'API keys where you assign them', text: 'An OpenAI or Anthropic API connection spends only on the thread or crew role you assign it to. Your subscription stays connected beside it.', href: '#api' },
+  { icon: 'key', title: 'API keys where you assign them', text: 'An API connection spends only on the thread or crew role you give it, up to the budget you set.', href: '#api' },
+  { icon: 'chip', title: 'Any local model', text: 'Load Qwen, gpt-oss, Gemma or any chat model your hardware can run, and it joins the crew.', href: '#providers' },
+  { icon: 'lock', title: 'Your sign-ins stay yours', text: 'Each provider\'s own client runs on your own plan, with no markup and no CrewKite account.', href: '#safety' },
+  { icon: 'terminal', title: 'Terminal too', text: 'The same crews and threads from a CLI.', href: '#terminal' },
 ];
 
-// Providers in GOAL order (Google, OpenAI, Anthropic, Local). GOAL is display order only; it never
-// decides which provider runs. Plan lines follow the main README at a89cf34 and the v5 plan rules.
+// Google's terms, read on 12 December 2026 (docs/terms.md, ADR 0079). Google has not approved
+// CrewKite, and the copy says so wherever it mentions the terms.
+export const GOOGLE_TERMS = 'I read Google\'s terms on 12 December 2026. They allow a third-party interface over its unmodified agent, and I read that as covering CrewKite. Google has not approved CrewKite.';
+export const GOOGLE_TERMS_LINK = `${BLOB}/docs/providers.md#google-and-your-account`;
+export const TRUST_LINK = `${BLOB}/docs/terms.md`;
+
+// The provider rows. Plan lines follow docs/providers.md "Plans per family", read on 31 October 2026.
 export const FAMILIES = [
   {
-    key: 'g', name: 'Google', client: "Antigravity, Google's coding client, on your Google account",
-    plan: 'As of 31 October 2026, Google gives accounts without a paid plan a quota that refreshes weekly. Google AI Pro refreshes every five hours until a weekly limit, and Google AI Ultra has the highest quota. Limits follow available capacity.',
-    linux: 'Not on Linux',
-    note: true,
+    key: 'g', fam: 'g', tile: 'G', color: 'google', name: 'Google', tag: 'macOS only',
+    client: 'Antigravity, Google\'s coding client, on your Google account',
+    notes: [
+      'As of 31 October 2026, Google gives accounts without a paid plan a quota that refreshes weekly. Google AI Pro refreshes every five hours until a weekly limit, and Google AI Ultra has the highest quota. Limits follow available capacity.',
+      `${GOOGLE_TERMS} <a href="${GOOGLE_TERMS_LINK}">The dated links</a> are in the docs.`,
+      'A Google project key can also run text turns you assign by hand. The key stays in the Mac Keychain. I tested it on a free project and have not tested a paid one.',
+    ],
   },
   {
-    key: 'o', name: 'OpenAI', client: "Codex, OpenAI's coding client, on your OpenAI plan",
-    plan: 'As of 31 October 2026, OpenAI says its coding client is included in its Free, Go, Plus, Pro, Business, Edu and Enterprise plans. Usage limits depend on the plan, the model and the task.',
-    aside: 'CrewKite runs this client in its own home with its own sign-in, so nothing it does shows in your own OpenAI app.',
+    key: 'x', fam: 'g', tile: 'G', sub: 'x', color: 'google', name: 'Grok', tag: 'Optional',
+    client: 'Grok Build, xAI\'s coding client, on your Grok sign-in',
+    notes: [
+      'Grok is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
+      'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok on macOS and have not checked it on Linux.',
+    ],
   },
   {
-    key: 'a', name: 'Anthropic', client: "Claude Code, Anthropic's coding client, on your Anthropic plan",
-    plan: 'As of 31 October 2026, Anthropic includes its coding client in its Pro, Max, Team and Enterprise plans and leaves it out of Free. Pro and Max have a five-hour and a weekly limit. Ultra (formerly Max 20x) has a weekly limit only for verified accounts, as of November 2026; a newly opened Ultra account keeps a five-hour limit until Anthropic verifies it.',
+    key: 'o', fam: 'o', tile: 'O', color: 'openai', name: 'OpenAI', tag: 'Second account in Preview',
+    client: 'Codex, OpenAI\'s coding client, on your OpenAI plan',
+    notes: [
+      'As of 31 October 2026, OpenAI says its coding client is included in its Free, Go, Plus, Pro, Business, Edu and Enterprise plans. Usage limits depend on the plan, the model and the task.',
+      'CrewKite runs this client in its own home with its own sign-in, so nothing it does shows in your own OpenAI app. A second account gets a folder of its own.',
+    ],
   },
   {
-    key: 'l', name: 'Local', client: 'LM Studio, on this computer',
-    plan: 'As of 31 October 2026, LM Studio is free to use at home and at work. Speed and context follow your hardware.',
-    aside: 'Load any chat model LM Studio can run on your machine, such as Qwen, gpt-oss or Gemma, and pick it in CrewKite. CrewKite runs the agent loop itself. It gives the model tools to read, search, edit and run commands in the thread\'s copy, and fits every prompt to the context the model reports. Models without native tool calling work too. Connect works with LM Studio\'s authentication on or off, and Local reconnects by itself when LM Studio restarts.',
+    key: 'a', fam: 'a', tile: 'A', color: 'anthropic', name: 'Anthropic', tag: 'Second account in Preview',
+    client: 'Claude Code, Anthropic\'s coding client, on your Anthropic plan',
+    notes: [
+      'As of 31 October 2026, Anthropic includes its coding client in its Pro, Max, Team and Enterprise plans and leaves it out of Free. Pro and Max have a five-hour and a weekly limit. Ultra (formerly Max 20x) has a weekly limit only for verified accounts, as of November 2026; a newly opened Ultra account keeps a five-hour limit until Anthropic verifies it.',
+      'A second account signs in from a terminal line CrewKite shows you, into a folder of its own.',
+    ],
+  },
+  {
+    key: 'l', fam: 'l', tile: 'L', color: 'local', name: 'Local',
+    client: 'LM Studio or another OpenAI-compatible server, on your own hardware',
+    notes: [
+      'As of 31 October 2026, LM Studio is free to use at home and at work. Speed and context follow your hardware.',
+      'CrewKite runs the agent loop itself. It gives the model tools to read, search, edit and run commands in the thread\'s copy, and fits every prompt to the context the model reports. Models without native tool calling work too. Local connects with no token when the server has authentication off, and reconnects by itself when LM Studio restarts.',
+    ],
   },
 ];
 
-export const PROVIDERS_LEDE = 'Each provider runs through its own client, signed in with your own plan. CrewKite reads each plan\'s allowance and shows it in the sidebar. A thread can move between providers and keep its messages and edited files.';
+export const PROVIDERS_LEDE = 'Each provider runs through its own client, signed in with your own plan. CrewKite reads the allowance that client reports and shows it on the rail. Open a provider for its plans and limits.';
 
-export const GOOGLE_TERMS = 'Google\'s published FAQ says third-party access through its coding client login breaks its terms. CrewKite has no exception. Google stays off until you read a short summary in Settings and accept the risk. Use it only if that trade is yours to make.';
-export const GOOGLE_TERMS_LINK = `${BLOB}/docs/providers.md#google-and-your-account`;
-
-export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available on Linux yet.';
+export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available there, and I have not checked Grok there.';
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
 export const ROADMAP_NOW = {
-  title: '1.0, this release',
-  text: 'Long run loops verify features one at a time. Design shows where tokens are used and can capture your local preview. Local plans budget source against the builder window.',
+  title: '1.1, this release',
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [
+  {
+    icon: 'terminal',
+    title: 'The Windows port',
+    text: 'I start this after 1.1. Process groups, the control socket and the file trust checks all need a Windows version first.'
+  },
   {
     icon: 'gauge',
     title: 'Proposals from results',
@@ -74,28 +100,37 @@ export const ROADMAP_NEXT = [
   },
 ];
 export const ROADMAP_LATER = [
-  'A Google API route inside Google\'s terms, and the full Anthropic model list',
-  'Grok (xAI) for the G row, after a terms review and qualification on macOS and Linux',
-  'The Windows port',
+  'The Google project key checked on a paid project, and the full Anthropic model list',
+  'Grok checked on Linux',
   'Google, task writers, formatting and verification on Linux',
   'Large repository work off the main thread',
-  'Project notes on demand, and context-aware routing',
+  'Project notes on demand, and routing that weighs context size beside allowance',
+  'Published benchmark results for each provider',
 ];
 export const ROADMAP_LINK = `${BLOB}/docs/roadmap.md`;
 
+// The roles, from docs/crew-and-permissions.md and docs/terms.md "Graph steps".
+export const ROLES = [
+  { role: 'Orchestrator', text: 'Reads the request and splits it into slices.' },
+  { role: 'Builder', text: 'Writes each slice in its own copy. A crew can name two more builders.' },
+  { role: 'Reviewer', text: 'Reads each slice, then the merged plan as a whole.' },
+  { role: 'Fixer', text: 'Repairs what a check or a review found.' },
+  { role: 'Challenger', text: 'Argues against the finished change.' },
+];
+
 export const RUN_TESTS_FACTS = ['Asks before the first run', 'Shows the exact command', 'Keeps the exit status and output, with no model and no credits'];
 
-// From internal/site-run-tests-copy.md, word for word. Run tests reports failures and never fixes
-// them, and it runs as a local process with your permissions, so the site never calls it a sandbox.
+// Run tests reports failures and never fixes them, and it runs as a local process with your
+// permissions, so the site never calls it a sandbox.
 export const RUN_TESTS = 'Run tests runs your project\'s test command in the thread\'s copy and shows the exit status and output, with no model involved and no credits spent.';
-export const RUN_TESTS_LONG = 'Every thread works in its own copy of your repository. Run tests runs the test command CrewKite found in your project, such as the <code>test</code> script in package.json, pytest or <code>cargo test</code>, in that copy whenever you like. It asks before the first run unless you have allowed the command for the thread, shows exactly which command runs, and keeps the exit status and the output beside the thread. It never starts a model, so it costs nothing against any plan. Crews also run the project\'s checks on their own after each writing turn and at Accept.';
+export const RUN_TESTS_LONG = 'CrewKite uses the test command it found in your project, such as the <code>test</code> script in package.json, pytest or <code>cargo test</code>. It asks before the first run unless you have allowed the command for the thread, and keeps the output beside the thread. Crews also run the project\'s checks on their own after each writing turn and at Accept.';
 
-// Credits, from the polish pass of 7 November, checked against docs/providers.md "Credit spending".
-export const CREDITS = 'Allow credit spending is a switch for OpenAI and for Anthropic, and it starts off. With it off, once a plan\'s included usage runs out, CrewKite starts no new turn on that provider: a crew step runs on the next provider, and a thread moves to the next one with allowance left. The rail shows "Credits paused" so you can see why. OpenAI spends purchased credits on its own once a plan\'s included usage runs out, and as of November 2026 I found no setting in its own apps or CLI that turns that off. A turn that is already running finishes, and the switch can never turn credits on. The provider\'s own setting still decides that.';
+// Credits, from docs/providers.md "Credit spending".
+export const CREDITS = 'Allow credit spending is a switch on each OpenAI and Anthropic account, and it starts off. With it off, once a plan\'s included usage runs out, CrewKite starts no new turn on that account: a crew step runs on the next provider, and a thread moves to the next one with allowance left. The rail shows "Credits paused" so you can see why. OpenAI spends purchased credits on its own once a plan\'s included usage runs out, and as of November 2026 I found no setting in its own apps or CLI that turns that off. A turn that is already running finishes, and the switch can never turn credits on. The provider\'s own setting still decides that.';
 
-// Project setup, from docs/terms.md and the 0.3.0 CHANGELOG entry. The five words are the product's
-// own: Context, Hooks, Loops, Graphs and Results, plus Recipe, the file that holds a graph with its
-// hooks and its loop. Each block names the screen that sits beside it.
+// Project setup, from docs/terms.md. The five words are the product's own: Context, Hooks, Loops,
+// Graphs and Results, plus Recipe, the file that holds a graph with its hooks and its loop. Each
+// block names the screen that sits beside it.
 export const SETUP_LEDE = 'CrewKite names the parts of a project\'s setup with five words: context, hooks, loops, graphs and results. A recipe saves a graph with its hooks and its loop as one file in the project. Settings > Project > Harness shows all five for the project you pick, with a line on whether each is set up and a button to the place that changes it.';
 
 export const SETUP = [
@@ -134,7 +169,7 @@ export const SETUP = [
     word: 'Graphs',
     title: 'A crew and the order its steps run in',
     text: [
-      'A plan picks a graph and says why. Solo, Tandem and Balanced are available in the plan picker. Settings > Project > Harness draws all six graphs. Pipeline and Fan-out review are previews. Long run starts from a saved feature loop.',
+      'A plan picks a graph and says why. Solo, Tandem and Balanced are available in the plan picker, and each ends with one review of the merged plan. Settings > Project > Harness draws all six graphs. Pipeline and Fan-out review are previews. Long run starts from a saved feature loop.',
       'The Recipes page controls who builds each slice, the review and fix rounds, whether a challenger runs and which checks must pass. A dry run shows the assignments without calling a model.',
     ],
     vis: 'graph',
@@ -198,20 +233,20 @@ export const GITHUB = [
   },
 ];
 
-// API connections, from the 0.3.0 CHANGELOG entry, Proposed ADR 0056 and the release notes. The
-// composer's crew button opens the Crew tab, and API billing is chosen there.
-export const API_LEDE = 'Your subscriptions stay the default. An OpenAI or Anthropic API connection spends only on the thread or the crew role you assign it to.';
+// API connections and budgets, from docs/providers.md "Billing connections" and "API budgets".
+export const API_LEDE = 'Your subscriptions stay the default. An API connection spends only on the thread or the crew role you assign it to, and a monthly budget holds the next turn once you reach it.';
 export const API = [
   {
     title: 'A connection of its own',
-    text: 'Each connection signs in through the provider\'s own client in a folder of its own, and the key never passes through CrewKite. The OpenAI sign-in command reads the key from <code>OPENAI_API_KEY</code>. Anthropic accepts the key source a Console login reports. Google has no API connection.',
+    text: 'An OpenAI or Anthropic connection signs in through the provider\'s own client in a folder of its own, and the key never passes through CrewKite. A Google project key runs text turns on macOS and is saved in the Mac Keychain.',
   },
   {
     title: 'Spent only where you assign it',
-    text: 'On a new thread, the Crew tab offers API billing for the whole thread or for one role before the first send, and CrewKite saves the assignment before it sends. Ranking, defaults, handoff and plan moves never reach a connection.',
+    text: 'On a new thread, the Crew tab offers API billing for the whole thread or for one role before the first send. Ranking, defaults, handoff and plan moves never reach a connection.',
   },
   {
-    title: 'The same status everywhere',
-    text: 'After a sign-in check, Settings and the rail read the same connection status, and a late read cannot bring back an older one. The rail shows the spend each connection reports and the turns that reported none.',
+    title: 'A budget that holds the next turn',
+    text: 'Set a monthly amount on a connection, and one cap over all of them. The rail turns amber at 80%. At the limit you can raise the budget, wait for next month or choose a provider by hand.',
   },
 ];
+export const API_LIMIT = 'CrewKite counts what each client reports. A running turn finishes, so spend can pass the budget, and a turn with no reported cost counts as nothing. It never reads or sets a limit at the provider, so set one there too if you need a hard stop.';

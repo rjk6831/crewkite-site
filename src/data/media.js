@@ -2,18 +2,68 @@
 // the build and fails it when a slot is missing its dark or light file at 1x or 2x, when a file is
 // over 200 KB, or when a caption or alt text is missing.
 //
-// Sources: signed 0.3.0 and 1.0.0 builds using isolated capture homes. Each still is cropped at
-// component edges and exported as WebP at x1 and x2:
+// Sources: signed 0.3.0 and 1.0.0 builds using isolated capture homes, and the 1.1.0 interface
+// preview at 95dd568b, which draws the app from scripted data with no account, model or controller.
+// A still from the preview says "Preview data" or "sample" in its caption, and never stands for a
+// live run. Each still is cropped at component edges and exported as WebP at x1 and x2:
 //   public/img/shots/<id>-<dark|light>-1x.webp and -2x.webp
 // No "@" in any asset path: the static asset server redirects it to %40 and the browser loops.
 // Gauge readings in these stills are samples, never plan facts.
 
 export const MEDIA = {
-  'welcome': {
+  'graph-balanced': {
+    width: 1038,
+    height: 236,
+    alt: 'The Balanced graph: plan, then build, checks, review, fix, merge and checks for each slice, then final review, challenge, last fix and Accept.',
+    caption: 'Balanced ends with a review of the merged plan, a challenge and one last fix.',
+  },
+  'api-spend': {
+    width: 1080,
+    height: 482,
+    alt: 'The API spend card lists two connections at $50.60 each and a monthly cap of $100, with a red line: $101.20 spent this month, the $100 cap is reached.',
+    caption: 'API spend lists every connection, and one cap can cover them all. Preview data.',
+  },
+  'budget-setting': {
+    width: 952,
+    height: 212,
+    alt: 'The Team key connection with a monthly budget of $50 and an amber line: $42.10 spent this month, 84% of the $50 budget.',
+    caption: 'A budget sits on the connection it limits and turns amber at 80%. Preview data.',
+  },
+  'budget-limit': {
     width: 760,
-    height: 585,
-    alt: 'The welcome screen lists Google, OpenAI, Anthropic and Local, each marked Ready.',
-    caption: 'Welcome lists all four providers in one place, each Ready after its one Connect.',
+    height: 112,
+    alt: 'A card in the thread: Client work reached its monthly budget of $50, with $50.30 spent this month. It offers Raise budget, Wait for next month and Choose a provider by hand.',
+    caption: 'At the budget, the next message is held before it is sent. Preview data.',
+  },
+  'handoff-card': {
+    width: 800,
+    height: 337,
+    alt: 'OpenAI stopped this turn at its five-hour limit. The thread offers to send the last message again on Google, Anthropic or Local, or to start when OpenAI resets.',
+    caption: 'In Manual, the thread shows who has allowance left and waits for you. Preview data.',
+  },
+  'limit-set': {
+    width: 760,
+    height: 146,
+    alt: 'A card in the thread: Every provider on set 1 reached its limit. The thread paused with its checkpoint. It lists when each account resets and offers Continue on set 2, Wait for reset and Choose a provider by hand.',
+    caption: 'The other account starts only after you choose it. Preview data.',
+  },
+  'account-two': {
+    width: 952,
+    height: 303,
+    alt: 'The OpenAI account 2 card, labeled Preview: a weekly window at 72% left, Allow credit spending off, Show on rail set to Auto and Keep connected on.',
+    caption: 'A second OpenAI account has its own sign-in, usage and credit switch. Preview data.',
+  },
+  'full-window': {
+    width: 1240,
+    height: 800,
+    alt: 'The CrewKite window on demo-shop. The builder on Anthropic has three subagents and waits for permission to run the tests. The rail shows gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line with no gauge.',
+    caption: 'A thread waiting for permission, with six allowances and Local on the rail. Preview data.',
+  },
+  'welcome': {
+    width: 1240,
+    height: 800,
+    alt: 'The welcome screen lists Google, Grok, OpenAI, Anthropic and Local. Grok shows Set up, and the other four are Ready.',
+    caption: 'Welcome lists every provider in one place. Grok stays off until you set it up. Preview data.',
   },
   'crew-editor': {
     width: 760,
@@ -29,9 +79,9 @@ export const MEDIA = {
   },
   'plan': {
     width: 760,
-    height: 338,
-    alt: 'A stopped plan shows one slice assigned to Local, its Balanced graph, graph choice and run controls.',
-    caption: 'A plan shows its graph, assignments and controls before work continues.',
+    height: 519,
+    alt: 'A plan of four slices. Set 1 and Set 2 sit beside each OpenAI and Anthropic slice, with slice 1 on Set 2 and slices 2 and 3 on Set 1. Slice 4 goes to Google.',
+    caption: 'Before Run, each lane can take its own account set. Preview data.',
   },
   'changes': {
     width: 379,
@@ -44,12 +94,6 @@ export const MEDIA = {
     height: 44,
     alt: 'The thread line after Accept: Accepted 3 files to branch feat/subtract-minor.',
     caption: 'After Accept, the thread records the branch the files went to.',
-  },
-  'anthropic-rail': {
-    width: 1440,
-    height: 1052,
-    alt: 'Anthropic settings with its weekly and Fable weekly allowance gauges and Allow credit spending off, and the rail listing Google, OpenAI, Anthropic and Local usage with reset times.',
-    caption: "Anthropic's card shows the windows its plan reports, and the rail keeps every provider in view.",
   },
   'openai-allowance': {
     width: 529,
@@ -94,10 +138,10 @@ export const MEDIA = {
     caption: 'Loops show their schedule, last result, run count and state.',
   },
   'graph': {
-    width: 1040,
-    height: 240,
-    alt: 'The Solo graph connects plan, build, checks, fix, merge, checks and accept, with a loop back from fix.',
-    caption: 'The Solo graph in CrewKite 1.0.0.',
+    width: 1038,
+    height: 237,
+    alt: 'The Solo graph: plan, then build, checks, fix, merge and checks for each slice, then final review, last fix and Accept.',
+    caption: 'Harness draws every built-in graph. This one is Solo.',
   },
   'github-push': {
     width: 378,
@@ -106,16 +150,16 @@ export const MEDIA = {
     caption: 'Push asks first and leases the branch. The merge check fetches the base and pushes nothing.',
   },
   'design-card': {
-    width: 1320,
-    height: 700,
-    alt: 'The Design system page for demo-shop shows its imported tokens, usage counts, enforcement mode and project scan.',
-    caption: 'The Design system page in CrewKite 1.0.0.',
+    width: 1240,
+    height: 800,
+    alt: 'The Design system page for demo-shop shows where the tokens come from, that they go to agents, the Refuse mode, a project scan, and color and type tokens with their use counts.',
+    caption: 'Each token shows how often your style files read it. Preview data.',
   },
   'design-findings': {
-    width: 1320,
-    height: 280,
-    alt: 'Design findings list a spacing value and a raw color, with the nearest token for each.',
-    caption: 'The project scan lists values outside the design system and their nearest tokens.',
+    width: 1240,
+    height: 800,
+    alt: 'The Findings tab lists a raw color, spacing and radius off the scale and an unknown font, each with its count and the nearest token.',
+    caption: 'Findings name the value, where it is and the nearest token. Preview data.',
   },
   'design-accept': {
     width: 380,
@@ -124,28 +168,22 @@ export const MEDIA = {
     caption: 'Design enforcement can report findings or refuse Accept while one is open.',
   },
   'settings-app': {
-    width: 1080,
-    height: 430,
-    alt: 'Settings with App and Project scopes, App picked, the Providers, Crews, Rules, Tools and General tabs, and the top of the Google card with Check again, Refresh models and Sign out.',
-    caption: 'Settings splits app choices from project choices. Each provider card has the same three actions.',
-  },
-  'api-connections': {
-    width: 1080,
-    height: 390,
-    alt: 'The API connections card shows OpenAI and Anthropic connections ready, with their connection controls.',
-    caption: 'Each API connection signs in through its provider\'s own client. The label is a name you pick, never the key.',
+    width: 1240,
+    height: 800,
+    alt: 'Settings on the App scope and the General tab: provider and model, permissions, default handoff mode, theme, chat text size and the welcome.',
+    caption: 'General holds the defaults for new threads and the three chat text sizes. Preview data.',
   },
   'harness': {
-    width: 1080,
-    height: 488,
-    alt: 'The project Harness lists context, hooks, loops, recipes, graphs and results with their current state.',
-    caption: 'Harness shows the setup and recorded results for the selected project.',
+    width: 954,
+    height: 486,
+    alt: 'The Harness card lists context, hooks, loops, recipes, graphs and results for one project, each with a line on its state and an Open button.',
+    caption: 'Harness shows all the parts for the project you pick. Preview data.',
   },
   'recipes': {
-    width: 1320,
-    height: 675,
-    alt: 'The Recipes page shows the saved Money helper recipe, its crew and its steps.',
-    caption: 'A saved recipe in CrewKite 1.0.0.',
+    width: 1240,
+    height: 800,
+    alt: 'The Recipes page with the saved Build and review recipe: its crew, its graph steps, a version menu, Run and Review changes.',
+    caption: 'A saved recipe with its crew and steps. Preview data.',
   },
   'results': {
     width: 1176,

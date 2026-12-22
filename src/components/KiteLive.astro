@@ -1,0 +1,46 @@
+---
+// The kite as 1.1.0 draws it, one slice per provider. A slice named in `lit` is at full strength and
+// the rest are dimmed; site.js moves the light on the providers section. The slices glide in once
+// when the kite comes into view, with the app's own timing. Without JavaScript or with reduced motion
+// it stands still.
+import { SLICES, SPARS, TAIL } from '../data/kite.js';
+interface Props { lit?: string[]; tail?: boolean; class?: string }
+const { lit = SLICES.map((s) => s.id), tail = false, class: cls = '' } = Astro.props;
+---
+<svg class:list={['klive reveal', cls]} viewBox={tail ? '-4 -4 90 140' : '-4 -4 90 108'} aria-hidden="true">
+  {tail && <path class="k-tail" d={TAIL} />}
+  {SLICES.map((s) => (
+    <polygon
+      class:list={['k-slice', lit.includes(s.id) && 'lit']}
+      data-slice={s.id}
+      points={s.points}
+      style={`--c:var(--family-${s.fam}-fill); --dx:${s.dx}px; --dy:${s.dy}px; --o:${s.order}`}
+    />
+  ))}
+  <path class="k-spars" d={SPARS} />
+</svg>
+
+<style>
+  .klive { display: block; overflow: visible; }
+  .k-slice {
+    fill: var(--c);
+    opacity: 0.32;
+    transition: opacity var(--duration-moderate) var(--ease-out), filter var(--duration-moderate) var(--ease-out);
+  }
+  .k-slice.lit { opacity: 1; }
+  .k-spars { stroke: var(--kite-gap, var(--background)); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+  .k-tail { fill: none; stroke: var(--border-strong); stroke-width: 1.6; stroke-linecap: round; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .klive.reveal { opacity: 1; transform: none; }
+    :global(.js) .klive:not(.in) .k-slice { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+    :global(.js) .klive:not(.in) .k-spars,
+    :global(.js) .klive:not(.in) .k-tail { opacity: 0; }
+    :global(.js) .klive.in .k-slice {
+      transition:
+        transform var(--duration-glide) var(--ease-glide) calc(var(--o) * 80ms),
+        opacity var(--duration-moderate) var(--ease-out) calc(var(--o) * 80ms);
+    }
+    :global(.js) .klive.in.landed .k-slice { transition: opacity var(--duration-moderate) var(--ease-out); }
+    .k-spars, .k-tail { transition: opacity var(--duration-moderate) var(--ease-out) 700ms; }
+  }
+</style>

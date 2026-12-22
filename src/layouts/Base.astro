@@ -1,7 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
-import Kite from '../components/Kite.astro';
+import Wordmark from '../components/Wordmark.astro';
 import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 import { REPO, BLOB, VERSION_FALLBACK, ONE_LINER } from '../data/site.js';
@@ -48,6 +48,7 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
   <meta property="og:image" content="https://crewkite.dev/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The CrewKite kite above its usage rail, with gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://crewkite.dev/og.png" />
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
@@ -59,11 +60,10 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
   <header class="top" id="top">
     <div class="wrap top-row">
       <a class="brand" href="/" aria-label="CrewKite home">
-        <span class="wordmark wordmark-base" aria-hidden="true">
-          <span class="kite-x"><span class="kite-glow"></span><span class="kite-y"><Kite size={20} /></span><span class="kite-string"></span></span>
-        </span>
+        <Wordmark intro />
       </a>
-      <nav aria-label="Main">
+      <slot name="sections" />
+      <nav class="top-nav" aria-label="Main">
         <a href="/download" class="nav-link" aria-current={here === '/download' ? 'page' : undefined}>Download</a>
         <a href="/safety" class="nav-link" aria-current={here === '/safety' ? 'page' : undefined}>Safety</a>
         <a href={REPO} class="nav-link nav-gh" aria-label="CrewKite on GitHub">
@@ -76,6 +76,7 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
         </button>
       </nav>
     </div>
+    <span class="progress" aria-hidden="true"></span>
   </header>
 
   <main id="main">
@@ -85,7 +86,7 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
   <footer class="foot">
     <div class="wrap foot-grid">
       <div class="foot-brand">
-        <a class="brand brand-foot" href="/" aria-label="CrewKite home"><span class="wordmark wordmark-full" aria-hidden="true"></span></a>
+        <a class="brand brand-foot" href="/" aria-label="CrewKite home"><Wordmark /></a>
         <p class="foot-note">CrewKite by Roots No Limits LLC, created by Raymond J. Kraft, <Email /></p>
         <p class="foot-note">This site sets no cookies and counts page views without identifying you.</p>
       </div>
@@ -116,6 +117,10 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
       </div>
     </div>
   </footer>
+  <dialog class="zoom" data-zoom-dialog aria-label="Larger picture">
+    <figure><img alt="" /><figcaption></figcaption></figure>
+    <form method="dialog"><button class="zoom-x" aria-label="Close"><Icon name="close" size={18} /></button></form>
+  </dialog>
   <script src="/site.js" defer></script>
 </body>
 </html>
@@ -128,7 +133,6 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     /* Near-solid, so nothing behind it is legible at any scroll position, with a hairline under it. */
     background: color-mix(in srgb, var(--background) 94%, transparent);
     backdrop-filter: saturate(150%) blur(16px);
-    -webkit-backdrop-filter: saturate(150%) blur(16px);
     border-bottom: var(--border-hairline) solid var(--border);
   }
   .top.scrolled {
@@ -142,9 +146,6 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     height: var(--header-height);
   }
 
-  /* The wordmark is a background image per theme, so only the active theme's file loads and the
-     theme switch never flashes. The header copy has its kite cut out; the kite is an SVG layer drawn
-     in the wordmark's own coordinates and placed over the gap, so it can fly in on its own. */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -156,31 +157,22 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     position: relative;
     display: block;
     height: var(--wordmark-height);
-    aspect-ratio: 998 / 322;
-    background: no-repeat center / contain;
+    aspect-ratio: 140 / 50;
+    color: var(--wordmark);
   }
-  .wordmark-base { background-image: image-set(url('/img/brand/wordmark-base-dark-1x.webp') 1x, url('/img/brand/wordmark-base-dark-2x.webp') 2x); }
-  .wordmark-full { background-image: image-set(url('/img/brand/wordmark-full-dark-1x.webp') 1x, url('/img/brand/wordmark-full-dark-2x.webp') 2x); }
-  :root[data-theme='light'] .wordmark-base { background-image: image-set(url('/img/brand/wordmark-base-light-1x.webp') 1x, url('/img/brand/wordmark-base-light-2x.webp') 2x); }
-  :root[data-theme='light'] .wordmark-full { background-image: image-set(url('/img/brand/wordmark-full-light-1x.webp') 1x, url('/img/brand/wordmark-full-light-2x.webp') 2x); }
+  .wm-word { width: 100%; height: 100%; }
   .brand-foot .wordmark { height: var(--wordmark-height-small); }
 
   /* Kite entrance, once per visit. The head script sets .kite-intro before first paint; site.js
      flies the kite layer with transform and opacity only, 300 ms after first paint. Its box sits
      inside the wordmark, so the header never shifts. If the script never runs, the kite fades in
      where it belongs. */
-  /* The kite is drawn larger than its slot in the raster, by --kite-mark-scale, so it reads as a
-     mark beside the word. It grows from its anchor, the point where the string meets the kite
-     (34% across, at the bottom of its box), so it stays on the wordmark baseline and keeps the same
-     ratio to the word at every breakpoint. */
   .kite-x {
-    --kx: calc(85.57% + 0.34 * 14.03%);
-    --ky: calc(0.93% + 52.8%);
     position: absolute;
-    left: calc(var(--kx) - 0.34 * 14.03% * var(--kite-mark-scale));
-    top: calc(var(--ky) - 52.8% * var(--kite-mark-scale));
-    width: calc(14.03% * var(--kite-mark-scale));
-    height: calc(52.8% * var(--kite-mark-scale));
+    left: calc(100% * 120 / 140);
+    top: calc(100% * 3 / 50);
+    width: calc(100% * 20 / 140);
+    height: calc(100% * 24 / 50);
   }
   .kite-y,
   .kite-x .kite {
@@ -215,7 +207,54 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     to { opacity: 1; }
   }
 
-  .top nav {
+  /* A four-color line that fills as the page scrolls. It needs scroll timelines, so other browsers
+     keep the plain hairline. */
+  .progress { display: none; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--family-google-fill), var(--family-openai-fill), var(--family-anthropic-fill), var(--family-local-fill));
+        transform-origin: 0 50%;
+        animation-name: progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes progress { from { transform: scaleX(0); } to { transform: none; } }
+    }
+  }
+
+  /* The larger picture. Native dialog, so Escape, focus and the backdrop come with it. */
+  .zoom {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    background: transparent;
+    color: var(--text);
+  }
+  .zoom[open] { display: grid; place-items: center; }
+  .zoom::backdrop { background: var(--scrim); }
+  .zoom figure { margin: 0; display: grid; gap: var(--space-3); justify-items: center; }
+  .zoom img { width: auto; height: auto; max-width: min(100%, 1680px); max-height: calc(100dvh - 120px); border-radius: var(--radius-md); box-shadow: var(--elevation-3); }
+  .zoom figcaption { font-size: var(--text-sm); color: var(--text-muted); text-align: center; }
+  .zoom form { position: fixed; top: var(--space-4); right: var(--space-4); }
+  .zoom-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) {
+    .zoom[open] figure { animation: zoom-in var(--duration-moderate) var(--ease-out-quint); }
+    .zoom[open]::backdrop { animation: fade-in var(--duration-base) var(--ease-out); }
+  }
+  @keyframes zoom-in { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  .top-nav {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -239,6 +278,8 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     transition: color var(--duration-fast), background var(--duration-fast);
   }
   .theme { padding: 0; width: 40px; }
+  /* The button needs the script, so it is not there without it. */
+  html:not(.js) .theme { display: none; }
   .nav-link:hover,
   .theme:hover {
     color: var(--text);

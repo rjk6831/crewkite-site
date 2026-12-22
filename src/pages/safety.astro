@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { REPO, BLOB } from '../data/site.js';
+import { BLOB } from '../data/site.js';
+import { GOOGLE_TERMS, TRUST_LINK } from '../data/copy.js';
 
 const parts = [
   {
@@ -24,12 +25,22 @@ const parts = [
   },
   {
     icon: 'key', h: 'Credentials and billing',
-    p: ['Cloud sign-in stays with each provider\'s own client. CrewKite never reads or stores a provider credential and never falls back to paid API billing. An OpenAI or Anthropic API connection signs in through the provider\'s own client in a folder of its own, the key never passes through CrewKite, and the connection spends only on the thread or crew role you assign it to. The one secret it can keep is the token of a model runtime on this device, and only when you turn on Remember on this device.'],
+    p: ['Cloud sign-in stays with each provider\'s own client. CrewKite never reads a client\'s credential files and never falls back to paid API billing. An OpenAI or Anthropic API connection signs in through the provider\'s own client in a folder of its own, so that key never passes through CrewKite.', 'CrewKite saves a secret in two cases, and both need you to add it. A Google project key goes in the Mac Keychain, and that turn\'s text goes straight to Google\'s API. The token of a local model server is saved only when you turn on Remember the token on this device.'],
+  },
+  {
+    icon: 'gauge', h: 'API spend',
+    p: ['An API connection spends only on the thread or crew role you assign it to, and no automatic move reaches one. You can set a monthly budget on each connection and one cap over all of them.', 'At the budget the next turn is refused before it is sent. A turn already running finishes, and a turn that reports no cost counts as nothing, so spend can pass the number you set. Set a limit at the provider too if you need a hard stop.'],
+    link: [`${BLOB}/docs/providers.md#api-budgets`, 'API budgets'],
+  },
+  {
+    icon: 'crew', h: 'Second accounts',
+    p: ['A second OpenAI or Anthropic account signs in to a folder of its own. It is a Preview. A limit, a credit pause or a handoff rule never moves a thread to the other account of the same provider. You move it, with Continue on set 2 or by choosing the set.', 'As of 9 December 2026, neither provider had ruled on software that moves a job between one person\'s two accounts. If you hold two paid accounts, that risk is yours.'],
+    link: [`${BLOB}/docs/routing.md#account-sets`, 'Account sets'],
   },
   {
     icon: 'code', h: 'Provider terms',
-    p: ['OpenAI, Anthropic and Local run through their own clients on their supported subscription paths.', 'Google\'s third-party access FAQ says that third-party access through its coding client login violates its terms. Google does not name CrewKite, and CrewKite has no exception from Google. Using the Google route is your own choice and your own risk. The app keeps Connect Google off until you tick a box that says you have read Google\'s terms, accept the risk, and that Roots No Limits LLC is not liable for Google\'s actions against your account.'],
-    link: [`${BLOB}/docs/providers.md#google-and-your-account`, 'Google and your account'],
+    p: ['CrewKite runs each provider\'s own client on your own sign-in and does not modify it. The terms page says what I read for each provider and when. I am not a lawyer, and a provider can change its terms after that date.', GOOGLE_TERMS],
+    link: [TRUST_LINK, 'Terms, provider by provider'],
   },
 ];
 ---
@@ -45,7 +56,7 @@ const parts = [
   <section class="s-body">
     <div class="wrap s-grid">
       {parts.map((x, i) => (
-        <article class="s-card reveal" style={`--d:${(i % 2) * 70}ms`}>
+        <article class="s-card spot reveal" style={`--d:${(i % 2) * 70}ms`}>
           <span class="s-ico"><Icon name={x.icon as any} size={20} /></span>
           <h2>{x.h}</h2>
           {x.p.map((t) => <p>{t}</p>)}
@@ -60,7 +71,7 @@ const parts = [
       <div class="limits reveal">
         <h2>What it does not claim</h2>
         <ul>
-          <li>Containment of a compromised official client. The first release trusts each client's own permission system.</li>
+          <li>Containment of a compromised official client. CrewKite trusts each client's own permission system.</li>
           <li>Protection against malware running as the same user.</li>
           <li>Safety guarantees for routes that have not passed qualification. Unsupported or unsafe routes fail closed.</li>
         </ul>
@@ -96,6 +107,8 @@ const parts = [
     color: var(--accent);
     margin-bottom: var(--space-2);
   }
+  .s-card { position: relative; }
+  .s-card > * { position: relative; z-index: 1; }
   .s-card h2 { font-size: var(--text-xl); }
   .s-card p { color: var(--text-muted); }
   .s-link { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--accent); font-weight: var(--weight-semibold); text-decoration: none; font-size: var(--text-md); }

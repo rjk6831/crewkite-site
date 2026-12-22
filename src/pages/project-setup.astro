@@ -71,7 +71,7 @@ const rows = [
       <div>
         <h2 id="shape-h" class="ps-h2">Graphs in plans and recipes</h2>
         <p class="ps-p">Settings &gt; Project &gt; Harness draws six graphs. Solo, Tandem and Balanced are available in the ordinary plan picker. Pipeline and Fan-out review are previews. Long run starts from a saved feature loop.</p>
-        <p class="ps-p">A recipe sets who builds each slice, the review and fix rounds, the challenge and the checks for each stage. A Long run loop checks each feature in its own copy and leaves Accept to you. A dependent feature waits until the accepted work reaches project HEAD.</p>
+        <p class="ps-p">A recipe sets who builds each slice, the review and fix rounds, the challenge and the checks for each stage. After the slices merge, one reader checks the whole plan, and its findings go to the last builder for one fix. A Long run loop checks each feature in its own copy and leaves Accept to you. A dependent feature waits until the accepted work reaches project HEAD.</p>
       </div>
       <div>
         <h2 class="ps-h2">Switched off in this release</h2>

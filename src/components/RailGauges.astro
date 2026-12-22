@@ -1,0 +1,72 @@
+---
+// The rail's gauges, drawn from src/data/rail.js. The hero replay changes readings through data-g and
+// data-gt and marks the running account through data-row. The large form is the figure in the 1.1.0
+// section, where the bars fill on first view.
+import { RAIL, LOCAL_TIP } from '../data/rail.js';
+interface Props { values?: Record<string, number>; large?: boolean; tips?: boolean }
+const { values = {}, large = false, tips = false } = Astro.props;
+const fill = { g: 'google', o: 'openai', a: 'anthropic' } as Record<string, string>;
+const at = (c: { key: string; v: number }) => values[c.key] ?? c.v;
+---
+<div class:list={['rg', large && 'rg-large']}>
+  {RAIL.map((line) => (
+    <div class="rg-line">
+      {line.map((c) => (
+        <div class="rg-cell" data-row={c.key} data-tip={tips ? c.tip : undefined} style={`--c:var(--family-${fill[c.fam]}-fill)`}>
+          <span class={`fam fam-${c.fam}`}><span>{c.tile}{c.sub && <sub>{c.sub}</sub>}</span></span>
+          <span class="rg-mid"><em>{c.window}</em><span class="rg-bar"><i data-g={c.key} style={`--v:${at(c)}`}></i></span></span>
+          <b><span data-gt={c.key}>{at(c)}</span>%</b>
+        </div>
+      ))}
+    </div>
+  ))}
+  <div class="rg-line">
+    <div class="rg-cell rg-local" data-row="l" data-tip={tips ? LOCAL_TIP : undefined}>
+      <span class="fam fam-l">L</span><span class="rg-inf">Local <span>∞</span></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rg { display: grid; gap: var(--space-1); font-size: var(--text-xs); color: var(--text); }
+  .rg-line { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+  .rg-cell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 4ch;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-0-5) var(--space-1);
+    border-radius: var(--radius-sm);
+    transition: background var(--duration-moderate) var(--ease-out);
+  }
+  .rg-cell.on { background: var(--surface-raised); }
+  .rg-local { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); }
+  .rg-inf span { display: inline-block; }
+  .rg-local.on .rg-inf span { animation: inf 1.6s var(--ease-out) infinite; }
+  @keyframes inf { 50% { transform: scale(1.3); } }
+  .rg .fam { width: 16px; height: 16px; font-size: var(--text-2xs); }
+  .rg-mid { display: grid; gap: var(--space-0-5); min-width: 0; text-align: center; }
+  .rg-mid em { font-style: normal; font-size: var(--text-2xs); line-height: 1; color: var(--text-muted); }
+  .rg-bar { display: block; height: 3px; border-radius: var(--radius-sm); background: var(--border-strong); overflow: hidden; }
+  .rg-bar i { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: inherit; background: var(--c); transition: width var(--duration-glide) var(--ease-out); }
+  .rg-cell b { font-weight: var(--weight-medium); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .rg-large { gap: var(--space-3); font-size: var(--text-lg); }
+  .rg-large .rg-line { gap: var(--space-4); }
+  .rg-large .rg-cell { gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius-md); }
+  .rg-large .fam { width: 30px; height: 30px; font-size: var(--text-md); border-radius: var(--radius-sm); }
+  .rg-large .rg-mid { gap: var(--space-2); }
+  .rg-large .rg-mid em { font-size: var(--text-sm); }
+  .rg-large .rg-bar { height: 5px; }
+  .rg-large [data-tip]:hover { background: var(--surface-raised); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js .reveal:not(.in)) .rg-large .rg-bar i { width: 0; }
+    :global(.js .reveal.in) .rg-large .rg-bar i { transition: width var(--duration-slower) var(--ease-out-quint) var(--duration-base); }
+  }
+  @media (max-width: 479px) {
+    .rg-large { font-size: var(--text-md); }
+    .rg-large .rg-line { gap: var(--space-2); }
+    .rg-large .rg-cell { gap: var(--space-2); padding: var(--space-1); }
+    .rg-large .fam { width: 26px; height: 26px; font-size: var(--text-sm); }
+  }
+</style>

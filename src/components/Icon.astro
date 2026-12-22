@@ -1,5 +1,5 @@
 ---
-interface Props { name: 'download' | 'arrow' | 'star' | 'code' | 'sun' | 'moon' | 'copy' | 'check' | 'shield' | 'branch' | 'terminal' | 'lock' | 'eye' | 'key' | 'plus' | 'pause' | 'play' | 'crew' | 'relay' | 'gauge' | 'meter' | 'coin-off' | 'ask' | 'sliders' | 'flask' | 'chip' | 'palette' | 'pr' | 'loop' | 'graph'; size?: number }
+interface Props { name: 'download' | 'arrow' | 'star' | 'code' | 'sun' | 'moon' | 'copy' | 'check' | 'shield' | 'branch' | 'terminal' | 'lock' | 'eye' | 'key' | 'plus' | 'pause' | 'play' | 'crew' | 'relay' | 'gauge' | 'meter' | 'coin-off' | 'ask' | 'sliders' | 'flask' | 'chip' | 'palette' | 'pr' | 'loop' | 'graph' | 'expand' | 'close'; size?: number }
 const { name, size = 18 } = Astro.props;
 const paths: Record<string, string> = {
   download: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/>',
@@ -31,6 +31,8 @@ const paths: Record<string, string> = {
   'pr': '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/><path d="M6.5 7.5v9M17.5 16.5V10a3 3 0 0 0-3-3H11m0 0 2.5-2.5M11 7l2.5 2.5"/>',
   'loop': '<path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.5 3.5v3.5H14M6.5 20.5V17H10"/>',
   'graph': '<circle cx="5.5" cy="12" r="2"/><circle cx="18.5" cy="6.5" r="2"/><circle cx="18.5" cy="17.5" r="2"/><path d="M7.5 12h4m0 0c2 0 2-5.5 5-5.5M11.5 12c2 0 2 5.5 5 5.5"/>',
+  'expand': '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6"/>',
+  'close': '<path d="M6 6l12 12M18 6 6 18"/>',
   'chip': '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3.5v3m5-3v3m-5 11v3m5-3v3M3.5 9.5h3m-3 5h3m11-5h3m-3 5h3"/>',
 };
 ---

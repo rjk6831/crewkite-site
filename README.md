@@ -5,7 +5,8 @@ The website for [CrewKite](https://github.com/rjk6831/crewkite). It is a static 
 ## What runs where
 
 - `src/` holds the pages. Astro builds them to plain HTML and CSS with no framework code in the browser.
-- `public/site.js` is the only script on the page: the theme toggle, copy buttons, section reveals and the two replays. Every page works without it.
+- `public/site.js` is the only script on the page: the theme toggle, copy buttons, section links, setup tabs, the small demos, the larger-picture dialog, section reveals and the two replays. Every page works without it.
+- `src/data/` holds the copy, the release facts and the picture list, so a release changes data files before it changes a page.
 - `worker/index.js` serves the build and adds what a static file cannot:
   - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. It falls back to the version in `src/data/release.js` when GitHub has no release.
   - `/latest` redirects to the right download for the visitor's platform.
@@ -26,7 +27,7 @@ npm run build
 npx wrangler dev
 ```
 
-`npm run check` runs the copy rules over the built pages.
+`npm run check` runs the copy, token and picture rules over the built pages. `npm test` runs the Worker tests, and the page tests too when Playwright is installed.
 
 ## Deploy
 
@@ -37,6 +38,8 @@ npm run deploy
 `wrangler.jsonc` routes crewkite.dev, www.crewkite.dev, crewkite.app and www.crewkite.app to the Worker as custom domains. Both zones are in the same Cloudflare account.
 
 For a new release, set `src/data/release.js` from the published GitHub release and its `SHA256SUMS`, then run `npm run check:release` before you deploy. It fails while a release fact or a picture slot is still a placeholder.
+
+The lead picture under the hero is a slot. Add a clip named `showcase` to `CLIPS` in `src/data/media.js` and it plays there. Until then the full window picture stands in.
 
 ## License
 

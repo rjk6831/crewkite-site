@@ -47,6 +47,14 @@
   --diff-del-bg: #3a2222;
   --glow: #d0e7a10f;
   --mask-ink: #000;
+  /* Persistent effort, the app's own purple. */
+  --persistent: #bea1ed;
+  /* The hero light behind the window: how strong each provider's color is. */
+  --aurora: 34%;
+  --aurora-live: 58%;
+  --wordmark: #fff;
+  --stage-dot: #ffffff12;
+  --scrim: #0b0d0ee6;
 
   /* The terminal demo is a dark terminal in both themes, so its palette does not switch. */
   --terminal-bg: #0d0f10;
@@ -131,11 +139,10 @@
   --rhythm-content: var(--space-10);
   --rhythm-caption: var(--space-3);
   --header-height: 72px;
-  --wordmark-height: 32px;
-  --wordmark-height-small: 26px;
-  /* The header kite against its slot in the wordmark raster: about 32 px tall, the height of the
-     hero provider badges, beside a 32 px word. */
-  --kite-mark-scale: 1.9;
+  /* The section links: a row inside the header on wide screens, a strip under it below 1280 px. */
+  --subnav-height: 44px;
+  --wordmark-height: 40px;
+  --wordmark-height-small: 34px;
 
   /* Radius and borders. */
   --radius-sm: 6px;
@@ -154,6 +161,7 @@
 
   /* Layers. */
   --z-raised: 10;
+  --z-subnav: 40;
   --z-header: 50;
   --z-skip: 100;
 
@@ -167,6 +175,9 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  /* The logo's launch in the app: each slice glides in for 700 ms with a small overshoot. */
+  --duration-glide: 700ms;
+  --ease-glide: cubic-bezier(0.34, 1.36, 0.64, 1);
 
   /* Breakpoints. Media queries cannot read custom properties, so check-tokens allows raw px in
      @media only at these values (and one below each, for max-width queries). */
@@ -206,6 +217,12 @@
   --diff-add-bg: #e3f3e6;
   --diff-del-bg: #fbe6e4;
   --glow: #42632610;
+  --persistent: #71449c;
+  --aurora: 22%;
+  --aurora-live: 38%;
+  --wordmark: #152e5a;
+  --stage-dot: #1d2a201a;
+  --scrim: #eff1edeb;
   --elevation-1: 0 18px 40px -24px #2a3a2c40;
   --elevation-2: 0 10px 30px -12px #2a3a2c33;
   --elevation-3: 0 30px 70px -24px #2a3a2c40, 0 0 0 1px #1d2a2014;
@@ -214,7 +231,7 @@
 @media (max-width: 767px) {
   :root {
     --header-height: 60px;
-    --wordmark-height: 26px;
+    --wordmark-height: 34px;
     --space-gutter: var(--space-4);
     --space-section: var(--space-8);
     --space-block: var(--space-6);

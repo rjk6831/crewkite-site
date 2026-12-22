@@ -1,0 +1,52 @@
+---
+// Links to the homepage's sections. On wide screens they sit in the header; below 1280 px they are a
+// strip under it that scrolls sideways. site.js shows them once the hero has passed and marks the
+// section in view. Without JavaScript the wide form is always there and the strip is not.
+const links = [
+  ['new', 'New'], ['features', 'Features'], ['providers', 'Providers'], ['allowances', 'Allowances'], ['crew', 'Crew'],
+  ['setup', 'Setup'], ['review', 'Review'], ['api', 'API'], ['control', 'Control'], ['faq', 'FAQ'],
+];
+---
+<nav class="secnav" aria-label="On this page" data-secnav>
+  <ul>{links.map(([id, t]) => <li><a href={`#${id}`} data-spy={id}>{t}</a></li>)}</ul>
+</nav>
+
+<style>
+  .secnav { min-width: 0; }
+  ul { position: relative; list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-0-5); }
+  a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    font: var(--weight-medium) var(--text-sm) / 1.2 var(--font-sans);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+  }
+  a:hover { color: var(--text); }
+  a[aria-current] { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  @media (min-width: 1280px) {
+    .secnav { transition: opacity var(--duration-moderate) var(--ease-out), visibility var(--duration-moderate), transform var(--duration-moderate) var(--ease-out); }
+    :global(.js) .secnav:not(.on) { opacity: 0; visibility: hidden; transform: translateY(-4px); }
+  }
+  @media (max-width: 1279px) {
+    :global(html:not(.js)) .secnav { display: none; }
+    .secnav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: var(--subnav-height);
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition: opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
+    }
+    .secnav::-webkit-scrollbar { display: none; }
+    .secnav:not(.on) { opacity: 0; visibility: hidden; }
+    ul { width: max-content; min-width: 100%; height: 100%; align-items: center; justify-content: center; padding: 0 var(--space-gutter); }
+  }
+  @media (max-width: 767px) { ul { justify-content: flex-start; } }
+</style>
