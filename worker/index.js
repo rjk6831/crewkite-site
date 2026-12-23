@@ -1,4 +1,5 @@
 import { RELEASE } from '../src/data/release.js';
+import { ranged } from './range.js';
 import { CSP_SCRIPT_HASHES } from './csp.generated.js';
 import { getDownloads, fetchAllReleases, sumDownloads, downloadsMarkup, localeOf, payload } from './downloads.js';
 
@@ -70,13 +71,15 @@ export default {
       return Response.redirect(destination, 302);
     }
 
-    const res = await env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request);
+    if (path.endsWith('.mp4')) res = await ranged(res, request.headers);
     const type = res.headers.get('content-type') || '';
     const out = type.includes('text/html') ? await rewrite(res, request, ctx, env) : new Response(res.body, res);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
     // The workers.dev preview stays out of search results; only crewkite.dev gets indexed.
     if (host.endsWith('.workers.dev')) out.headers.set('X-Robots-Tag', 'noindex');
-    if (/\.(woff2|webp|png|svg)$/.test(path)) out.headers.set('Cache-Control', 'public, max-age=2592000');
+    if (path.endsWith('.mp4')) out.headers.set('Accept-Ranges', 'bytes');
+    if (res.status < 400 && /\.(woff2|webp|png|svg|mp4)$/.test(path)) out.headers.set('Cache-Control', 'public, max-age=2592000');
     else if (path.endsWith('.js')) out.headers.set('Cache-Control', 'public, max-age=3600');
     return out;
   },

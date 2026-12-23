@@ -153,7 +153,7 @@ test('a picture opens larger and closes with Escape', { skip: !chromium }, async
     await page.locator('#providers [data-zoom]').first().click();
     const dialog = page.locator('[data-zoom-dialog]');
     assert.equal(await dialog.evaluate((d) => d.open), true);
-    assert.match(await dialog.locator('img').getAttribute('src'), /-dark-2x\.webp$/);
+    assert.match(await dialog.locator('img').getAttribute('src'), /-dark-2x\.webp\?v=[0-9a-f]{8}$/);
     assert.notEqual(await dialog.locator('img').getAttribute('alt'), '');
     await page.keyboard.press('Escape');
     assert.equal(await dialog.evaluate((d) => d.open), false);
@@ -192,7 +192,7 @@ test('the lead clip plays its longer cut in place and goes back to the loop', { 
   const { page, errors, close } = await open({});
   try {
     const clip = page.locator('[data-clip="showcase"]');
-    const state = () => clip.locator('video').evaluate((v) => [v.getAttribute('src'), v.loop, v.controls]);
+    const state = () => clip.locator('video').evaluate((v) => [v.getAttribute('src').split('?')[0], v.loop, v.controls]);
     await clip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(400);
     assert.deepEqual(await state(), ['/media/showcase-dark.mp4', true, false]);
