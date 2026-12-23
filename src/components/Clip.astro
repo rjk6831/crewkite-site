@@ -39,7 +39,7 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
       <span class="on-play"><Icon name="pause" size={14} />Pause</span>
       <span class="on-pause"><Icon name="play" size={14} />Play</span>
     </button>
-    {c.long && <button type="button" data-clip-long={c.long} aria-pressed="false"><span class="to-long"><Icon name="play" size={14} />Watch the longer cut</span><span class="to-loop"><Icon name="loop" size={14} />Back to the loop</span></button>}
+    {c.long && <button type="button" data-clip-long={c.long} data-label={c.longLabel} aria-pressed="false"><span class="to-long"><Icon name="play" size={14} />Watch the longer cut</span><span class="to-loop"><Icon name="loop" size={14} />Back to the loop</span></button>}
     {c.full && <button type="button" data-clip-full><Icon name="expand" size={14} />Full screen</button>}
   </div>
   <figcaption>{c.caption}</figcaption>

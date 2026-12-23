@@ -779,6 +779,8 @@
         const v = current();
         const on = v.loop;
         v.dataset.loop ||= v.getAttribute('src');
+        v.dataset.label ||= v.getAttribute('aria-label');
+        v.setAttribute('aria-label', on ? long.dataset.label : v.dataset.label);
         long.setAttribute('aria-pressed', String(on));
         v.loop = !on;
         v.controls = on;

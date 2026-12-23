@@ -188,6 +188,23 @@ test('a paused clip stays paused after it leaves the screen and comes back', { s
   } finally { await close(); }
 });
 
+test('the lead clip plays its longer cut in place and goes back to the loop', { skip: !chromium }, async () => {
+  const { page, errors, close } = await open({});
+  try {
+    const clip = page.locator('[data-clip="showcase"]');
+    const state = () => clip.locator('video').evaluate((v) => [v.getAttribute('src'), v.loop, v.controls]);
+    await clip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    assert.deepEqual(await state(), ['/media/showcase-dark.mp4', true, false]);
+    await clip.getByRole('button', { name: 'Watch the longer cut' }).click();
+    assert.deepEqual(await state(), ['/media/showcase-full-dark.mp4', false, true]);
+    assert.equal(await clip.getByRole('button', { name: 'Pause' }).count(), 0);
+    await clip.getByRole('button', { name: 'Back to the loop' }).click();
+    assert.deepEqual(await state(), ['/media/showcase-dark.mp4', true, false]);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('with reduced motion a clip keeps its own controls and does not start', { skip: !chromium }, async () => {
   const { page, close } = await open({ reducedMotion: 'reduce' });
   try {
