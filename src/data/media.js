@@ -216,6 +216,17 @@ export const sources = (id) => ({
 // Release clips, cropped below the title bar to the part that makes their point. A clip that exists in one theme only
 // sets `only` and shows only in that theme, labelled.
 export const CLIPS = {
+  // The lead clip under the hero, a loop of the handoff. When the longer cut is ready, name it here as
+  // `long` and a button plays it in the same place.
+  showcase: {
+    width: 1920,
+    height: 1240,
+    only: 'dark',
+    full: true,
+    dark: '/media/showcase-dark.mp4',
+    label: 'CrewKite hands slice 1 of its own Windows port from Opus 5.6 to Gemini Neon High. Anthropic 1 is at its 1% stop. Gemini takes over as the fixer and corrects the problem its review found.',
+    caption: 'CrewKite working on its own Windows port, live on my accounts. Anthropic 1 is at its 1% stop, so Gemini Neon High takes over slice 1 as fixer. Waits are sped up or cut, and the run ended before slices 2 and 3. Dark theme only.',
+  },
   'permission-gate': {
     width: 800,
     height: 416,
