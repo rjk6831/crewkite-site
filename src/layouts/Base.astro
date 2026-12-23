@@ -157,11 +157,12 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     position: relative;
     display: block;
     height: var(--wordmark-height);
-    aspect-ratio: 140 / 50;
+    /* A set width. With aspect-ratio alone, Safari on iPhone sized the link by the drawing's default 300 px. */
+    width: calc(var(--wordmark-height) * 140 / 50);
     color: var(--wordmark);
   }
   .wm-word { width: 100%; height: 100%; }
-  .brand-foot .wordmark { height: var(--wordmark-height-small); }
+  .brand-foot .wordmark { height: var(--wordmark-height-small); width: calc(var(--wordmark-height-small) * 140 / 50); }
 
   /* Kite entrance, once per visit. The head script sets .kite-intro before first paint; site.js
      flies the kite layer with transform and opacity only, 300 ms after first paint. Its box sits
