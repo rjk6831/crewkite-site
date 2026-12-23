@@ -468,15 +468,41 @@
 
   // Release clips. Each plays muted and looped while it is on screen and pauses when it leaves;
   // only the video for the current theme plays. With reduced motion nothing starts on its own.
+  // A clip the reader paused stays paused until they press Play.
   const clips = [...d.querySelectorAll('[data-clip] video')];
   if (clips.length && 'IntersectionObserver' in window && !still) {
     const shown = (v) => v.getClientRects().length > 0;
+    const held = new WeakSet();
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const v = e.target;
-      if (e.isIntersecting && shown(v)) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+      if (d.fullscreenElement === v) return;
+      if (e.isIntersecting && shown(v)) { if (!held.has(v)) { v.preload = 'auto'; v.play().catch(() => {}); } } else v.pause();
     }), { threshold: 0.5 });
-    // The markup carries controls for no-script and reduced motion; a clip that plays itself drops them.
-    clips.forEach((v) => { v.controls = false; io.observe(v); });
+    // The markup carries controls for no-script and reduced motion; a clip that plays itself drops them
+    // for the buttons under it, and gets them back in full screen.
+    clips.forEach((v) => {
+      v.controls = false;
+      v.addEventListener('fullscreenchange', () => { v.controls = d.fullscreenElement === v; });
+      io.observe(v);
+    });
+    d.querySelectorAll('[data-clip]').forEach((fig) => {
+      const own = clips.filter((v) => fig.contains(v));
+      const current = () => own.find(shown) || own[0];
+      const toggle = fig.querySelector('[data-clip-toggle]');
+      const sync = () => toggle.classList.toggle('paused', current().paused);
+      own.forEach((v) => ['play', 'pause'].forEach((n) => v.addEventListener(n, sync)));
+      sync();
+      toggle.addEventListener('click', () => {
+        const v = current();
+        if (v.paused) { own.forEach((o) => held.delete(o)); v.play().catch(() => {}); } else { own.forEach((o) => held.add(o)); v.pause(); }
+      });
+      const full = fig.querySelector('[data-clip-full]');
+      full?.addEventListener('click', () => {
+        const v = current();
+        if (v.requestFullscreen) v.requestFullscreen().catch(() => {}); else v.webkitEnterFullscreen?.();
+      });
+      fig.querySelector('[data-clip-ctl]').hidden = false;
+    });
     new MutationObserver(() => clips.forEach((v) => { if (!shown(v)) v.pause(); }))
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }

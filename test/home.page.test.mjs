@@ -103,3 +103,33 @@ test('without JavaScript every setup part shows and no dead control does', { ski
     assert.equal(await page.locator('[data-sets]').getAttribute('data-step'), 'paused');
   } finally { await close(); }
 });
+
+test('a paused clip stays paused after it leaves the screen and comes back', { skip: !chromium }, async () => {
+  const { page, errors, close } = await open({});
+  try {
+    const clip = page.locator('[data-clip="permission-gate"]');
+    const paused = () => clip.locator('video:visible').evaluate((v) => v.paused);
+    const inView = async () => { await clip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(400); };
+    await inView();
+    assert.equal(await paused(), false);
+    await clip.getByRole('button', { name: 'Pause' }).click();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    await inView();
+    assert.equal(await paused(), true);
+    await clip.getByRole('button', { name: 'Play' }).click();
+    assert.equal(await paused(), false);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('with reduced motion a clip keeps its own controls and does not start', { skip: !chromium }, async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  try {
+    const clip = page.locator('[data-clip="permission-gate"]');
+    await clip.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await clip.locator('video:visible').evaluate((v) => [v.paused, v.controls]), [true, true]);
+    assert.equal(await clip.locator('[data-clip-ctl]').isVisible(), false);
+  } finally { await close(); }
+});

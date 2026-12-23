@@ -2,7 +2,10 @@
 // A release clip in the same frame as Shot. Videos load nothing until they come into view; site.js
 // plays the one for the current theme while it is on screen, muted and looped. With reduced motion
 // nothing plays on its own, and the controls are there to start it. A clip that exists in one theme
-// shows in both, labelled with its theme, and never pairs with a still from the other theme.
+// shows in both, labelled in the light theme, and never pairs with a still from the other theme.
+// Pause and Full screen stay hidden until site.js runs the clip. `full` adds the second button, for a
+// clip with text too small to read at page width.
+import Icon from './Icon.astro';
 import { CLIPS } from '../data/media.js';
 interface Props { id: keyof typeof CLIPS }
 const { id } = Astro.props;
@@ -12,7 +15,7 @@ const poster = (src: string) => src.replace(/\.mp4$/, '-poster.webp');
 const themes = c.only ? [c.only] : ['dark', 'light'];
 ---
 <figure class="clip" data-clip={id}>
-  <div class="clip-frame">
+  <div class="clip-frame" style={`--ratio:${c.width}/${c.height}`}>
     {themes.map((t) => (
       <video
         class:list={['clip-v', !c.only && `clip-${t}`]}
@@ -30,12 +33,22 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
     ))}
     {c.only && <span class="clip-tag">Dark theme only</span>}
   </div>
+  <div class="clip-ctl" data-clip-ctl hidden>
+    <button type="button" data-clip-toggle>
+      <span class="on-play"><Icon name="pause" size={14} />Pause</span>
+      <span class="on-pause"><Icon name="play" size={14} />Play</span>
+    </button>
+    {c.full && <button type="button" data-clip-full><Icon name="expand" size={14} />Full screen</button>}
+  </div>
   <figcaption>{c.caption}</figcaption>
 </figure>
 
 <style>
-  .clip { margin: 0; }
+  .clip { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); align-items: start; }
+  /* The ratio holds the space while the video is in full screen, so the page does not jump. */
   .clip-frame {
+    grid-column: 1 / -1;
+    aspect-ratio: var(--ratio);
     position: relative;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-strong);
@@ -48,6 +61,7 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
   :global(:root[data-theme='light']) .clip-dark { display: none; }
   :global(:root[data-theme='light']) .clip-light { display: block; }
   .clip-tag {
+    display: none;
     position: absolute;
     top: var(--space-3);
     right: var(--space-3);
@@ -57,11 +71,36 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
     color: var(--terminal-text);
     font: var(--weight-medium) var(--text-xs) / 1.2 var(--font-mono);
   }
+  :global(:root[data-theme='light']) .clip-tag { display: block; }
+  .clip-ctl { grid-column: 2; grid-row: 2; display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+  .clip-ctl[hidden] { display: none; }
+  .clip-ctl button, .clip-ctl span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .clip-ctl button {
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font: var(--weight-medium) var(--text-sm) / 1 var(--font-sans);
+    cursor: pointer;
+    transition: color 150ms, border-color 150ms;
+  }
+  .clip-ctl button:hover { color: var(--text); border-color: var(--border-strong); }
+  .clip-ctl .on-pause, .clip-ctl .paused .on-play { display: none; }
+  .clip-ctl .paused .on-pause { display: inline-flex; }
   figcaption {
+    grid-column: 1;
+    grid-row: 2;
     margin-top: var(--rhythm-caption);
     max-width: var(--measure);
     font-size: var(--text-sm);
     line-height: var(--text-sm-lh);
     color: var(--text-muted);
+  }
+  @media (max-width: 767px) {
+    figcaption { grid-column: 1 / -1; }
+    .clip-ctl { grid-column: 1 / -1; grid-row: 3; margin-top: var(--space-3); }
+    .clip-ctl button { min-height: 40px; }
   }
 </style>
