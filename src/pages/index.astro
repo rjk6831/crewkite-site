@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Can I connect two accounts from the same provider?',
-    a: `<p>Yes, for OpenAI and Anthropic, and it is a Preview. Each account signs in through the provider's own client in its own folder and keeps its own usage, limits and credit switch. You choose which account each lane of a plan runs on. At a limit, a lane goes to another provider and never to your other account at the same one. A thread keeps the account it has used at each provider, and you start a new thread to use the other one.</p><p>Read your provider's terms on multiple accounts first. I read OpenAI's and Anthropic's on 9 December 2026. Both bar getting around a rate limit, and neither names CrewKite. If you hold two paid accounts, that risk is yours.</p>`,
+    a: `<p>Yes, for OpenAI and Anthropic, and it is a Preview. Each account signs in through the provider's own client in its own folder and keeps its own usage, limits and credit switch. Before Run you choose which account each lane of a plan uses, so one thread can use both. At a limit, a lane goes to another provider and never to your other account at the same one.</p><p>Read your provider's terms on multiple accounts first. I read OpenAI's and Anthropic's on 9 December 2026. Both bar getting around a rate limit, and neither names CrewKite. If you hold two paid accounts, that risk is yours.</p>`,
   },
   {
     q: 'Do I sign in every time?',
@@ -48,7 +48,7 @@ const faqs = [
   {
     id: 'google-terms',
     q: 'Does CrewKite follow each provider\'s terms?',
-    a: `<p>I designed it to stay within them. It runs each provider's own client on your own sign-in, changes nothing in that client and never reads its credential files. Once a thread has used a provider, it keeps that account, so neither a limit nor you can move it to your second one.</p><p>No provider has approved CrewKite. ${GOOGLE_TERMS.replace(' Google has not approved CrewKite.', '')} None of the other providers' terms names CrewKite. <a href="${TRUST_LINK}">The terms page</a> says what I read for each provider and when.</p>`,
+    a: `<p>I designed it to stay within them. It runs each provider's own client on your own sign-in, changes nothing in that client and never reads its credential files. Once work has started on one account, neither a limit nor you can move it to your other account at the same provider.</p><p>No provider has approved CrewKite. ${GOOGLE_TERMS.replace(' Google has not approved CrewKite.', '')} None of the other providers' terms names CrewKite. <a href="${TRUST_LINK}">The terms page</a> says what I read for each provider and when.</p>`,
   },
   {
     id: 'terms-risk',
