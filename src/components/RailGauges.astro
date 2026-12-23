@@ -2,10 +2,12 @@
 // The rail's gauges, drawn from src/data/rail.js. The hero replay changes readings through data-g and
 // data-gt and marks the running account through data-row. The large form is the figure in the 1.1.0
 // section, where the bars fill on first view.
-import { RAIL, LOCAL_TIP } from '../data/rail.js';
+import { RAIL, LOCAL_MODEL, LOCAL_TIP } from '../data/rail.js';
 interface Props { values?: Record<string, number>; large?: boolean; tips?: boolean }
 const { values = {}, large = false, tips = false } = Astro.props;
 const fill = { g: 'google', o: 'openai', a: 'anthropic' } as Record<string, string>;
+// The app's own sign: the bar is as thick as its two strands together, so it opens into the loop.
+const strands = 'M0 6C5 6 7.5 2.5 11.6 2.5C13.6 2.5 15 3.5 18 7C21 10.5 22.4 11.5 24.4 11.5a4.5 4.5 0 0 0 0-9C20 2.5 16 11.5 11.6 11.5C7.5 11.5 5 8 0 8';
 const at = (c: { key: string; v: number }) => values[c.key] ?? c.v;
 ---
 <div class:list={['rg', large && 'rg-large']}>
@@ -22,7 +24,8 @@ const at = (c: { key: string; v: number }) => values[c.key] ?? c.v;
   ))}
   <div class="rg-line">
     <div class="rg-cell rg-local" data-row="l" data-tip={tips ? LOCAL_TIP : undefined}>
-      <span class="fam fam-l">L</span><span class="rg-inf">Local <span>∞</span></span>
+      <span class="fam fam-l">L</span>
+      <span class="rg-model"><i></i><span>{LOCAL_MODEL.name}<em> · {LOCAL_MODEL.context}</em></span><i></i><svg viewBox="0 0 30 14" fill="none" aria-hidden="true"><path d={strands} /><path class="rg-light" d={strands} pathLength="100" /></svg></span>
     </div>
   </div>
 </div>
@@ -40,10 +43,20 @@ const at = (c: { key: string; v: number }) => values[c.key] ?? c.v;
     transition: background var(--duration-moderate) var(--ease-out);
   }
   .rg-cell.on { background: var(--surface-raised); }
-  .rg-local { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); }
-  .rg-inf span { display: inline-block; }
-  .rg-local.on .rg-inf span { animation: inf 1.6s var(--ease-out) infinite; }
-  @keyframes inf { 50% { transform: scale(1.3); } }
+  .rg-local { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); }
+  .rg-model { --line: 3px; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+  .rg-model span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rg-model em { font-style: normal; }
+  :global(.strip) .rg-model em { display: none; }
+  .rg-model i { flex: 1 0 var(--space-2); height: var(--line); border-radius: var(--radius-sm); background: var(--family-local-fill); }
+  .rg-model span + i { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-right: calc(-1 * var(--space-2)); }
+  .rg-model svg { flex: none; width: calc(var(--line) * 7.5); height: calc(var(--line) * 3.5); stroke: var(--family-local-fill); stroke-width: 2; }
+  .rg-light { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rg-local.on path:first-child, :global(.reveal.in) .rg-large .rg-local path:first-child { opacity: 0.4; }
+    .rg-local.on .rg-light, :global(.reveal.in) .rg-large .rg-light { display: inline; stroke-linecap: round; stroke-dasharray: 22 78; animation: rg-run 1.8s linear infinite; }
+  }
+  @keyframes rg-run { to { stroke-dashoffset: -100; } }
   .rg .fam { width: 16px; height: 16px; font-size: var(--text-2xs); }
   .rg-mid { display: grid; gap: var(--space-0-5); min-width: 0; text-align: center; }
   .rg-mid em { font-style: normal; font-size: var(--text-2xs); line-height: 1; color: var(--text-muted); }
@@ -58,6 +71,8 @@ const at = (c: { key: string; v: number }) => values[c.key] ?? c.v;
   .rg-large .rg-mid { gap: var(--space-2); }
   .rg-large .rg-mid em { font-size: var(--text-sm); }
   .rg-large .rg-bar { height: 5px; }
+  .rg-large .rg-model { --line: 5px; gap: var(--space-3); }
+  .rg-large .rg-model span + i { margin-right: calc(-1 * var(--space-3)); }
   .rg-large [data-tip]:hover { background: var(--surface-raised); }
   @media (prefers-reduced-motion: no-preference) {
     :global(.js .reveal:not(.in)) .rg-large .rg-bar i { width: 0; }
