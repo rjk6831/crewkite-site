@@ -1,6 +1,7 @@
 ---
 // The default is the macOS build. The Worker rewrites this button from the request's user agent:
-// Linux gets the preview, Windows gets a plain line with no button. No client script is involved.
+// Linux and Windows go to their section of the download page, where the steps and checksums are.
+// No client script is involved.
 // Until the release is published the button is disabled and says so; the Worker leaves it alone.
 import Icon from './Icon.astro';
 import { ASSETS, url } from '../data/site.js';
@@ -19,14 +20,4 @@ const { variant = 'hero' } = Astro.props;
 )}
 <style>
   .dl { min-width: 220px; }
-  :global(.dl-note) {
-    display: inline-flex;
-    align-items: center;
-    height: 48px;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px dashed var(--border-strong);
-    color: var(--text-muted);
-    font-size: var(--text-md);
-  }
 </style>

@@ -54,7 +54,7 @@ export const FAMILIES = [
     notes: [
       'Antigravity is Google\'s coding client. As of 31 October 2026, Google gives accounts without a paid plan a quota that refreshes weekly. Google AI Pro refreshes every five hours until a weekly limit, and Google AI Ultra has the highest quota. Limits follow available capacity.',
       `${GOOGLE_TERMS} <a href="${GOOGLE_TERMS_LINK}">The dated links</a> are in the docs.`,
-      'A Google project key can also run text turns you assign by hand. It works with free and paid projects, and CrewKite does not check which one you have. What Google may do with your text depends on that tier, so read its terms first. The key stays in the Mac Keychain. My recorded test was on a free project.',
+      'On a Mac, a Google project key can also run text turns you assign by hand. It works with free and paid projects, and CrewKite does not check which one you have. What Google may do with your text depends on that tier, so read its terms first. The key stays in the Keychain. My recorded test was on a free project.',
     ],
   },
   {
@@ -62,7 +62,7 @@ export const FAMILIES = [
     client: 'Grok Build, on your Grok sign-in', nod: 'is Grok. It Grok\'d itself into CrewKite.',
     notes: [
       'Grok Build is xAI\'s coding client, and Grok integrated itself into CrewKite. It is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
-      'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok on macOS and have not checked it on Linux.',
+      'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok on macOS and have not checked it on Linux. It does not run on Windows yet.',
     ],
   },
   {
@@ -93,6 +93,7 @@ export const FAMILIES = [
 
 export const PROVIDERS_LEDE = 'Each provider runs through its own client, signed in with your own plan. CrewKite reads the allowance that client reports and shows it on the rail. Open a provider for its plans and limits.';
 
+export const WINDOWS_LINE = '<mark data-needs="PC-TEST">On Windows, OpenAI and Anthropic run.</mark> Google, Grok and Local are not available there.';
 export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available there, and I have not checked Grok there.';
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
@@ -103,9 +104,9 @@ export const ROADMAP_NOW = {
 };
 export const ROADMAP_NEXT = [
   {
-    icon: 'terminal',
-    title: 'The Windows port',
-    text: 'I start this after 1.1. Process groups, the control socket and the file trust checks all need a Windows version first.'
+    icon: 'shield',
+    title: 'A signed Windows installer',
+    text: 'The first Windows release is not signed, so Windows cannot say who published it. I plan to sign the installer next.'
   },
   {
     icon: 'captain',
@@ -121,6 +122,7 @@ export const ROADMAP_NEXT = [
 ];
 export const ROADMAP_LATER = [
   'The full Anthropic model list, checked model by model',
+  'Local and Grok on Windows',
   'Grok checked on Linux',
   'Google, task writers, formatting and verification on Linux',
   'Large repository work off the main thread',

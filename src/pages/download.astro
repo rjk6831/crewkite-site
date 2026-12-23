@@ -7,6 +7,8 @@ import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
 
 const live = RELEASE.published;
 const A = (name) => RELEASE.assets[name];
+const WIN_HASH = `Get-FileHash .\\${ASSETS.winX64}`;
+const WIN_STATE = '%LOCALAPPDATA%\\CrewKite';
 const linux = [
   { fmt: 'DEB', note: 'Ubuntu, Debian and derivatives', files: [['x64', ASSETS.debX64, `sudo apt install ./${ASSETS.debX64}`], ['arm64', ASSETS.debArm, `sudo apt install ./${ASSETS.debArm}`]] },
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
@@ -39,7 +41,7 @@ const whatsNew = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description="Download CrewKite 1.1.0 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
+<Base title="Download CrewKite" description="Download CrewKite 1.1.0 for macOS on Apple silicon, Windows x64 or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -53,7 +55,7 @@ const whatsNew = [
         <a href={`${REPO}/releases`}>All releases</a>
       </p>
       <nav class="jump" aria-label="Platforms">
-        <a href="#new">What's new</a><a href="#upgrade">Upgrading</a><a href="#macos">macOS</a><a href="#linux">Linux</a><a href="#windows">Windows</a><a href="#verify">Verify</a><a href="#matrix">Platform matrix</a>
+        <a href="#new">What's new</a><a href="#upgrade">Upgrading</a><a href="#macos">macOS</a><a href="#windows">Windows</a><a href="#linux">Linux</a><a href="#verify">Verify</a><a href="#matrix">Platform matrix</a>
       </nav>
     </div>
   </section>
@@ -117,6 +119,40 @@ const whatsNew = [
     </div>
   </section>
 
+  <section id="windows" class="plat" data-asset={ASSETS.winX64}>
+    <div class="wrap plat-grid win">
+      <div>
+        <h2 class="plat-h">Windows</h2>
+        <p class="plat-sub">For <mark data-needs="PC-TEST">64-bit Windows 10 and 11</mark> on an Intel or AMD processor. Windows on Arm is not built. CrewKite installs for your account and <mark data-needs="PC-TEST">needs no administrator</mark>. It uses Git, so install Git for Windows first if you don't have it.</p>
+        <p class="plat-sub"><mark data-needs="PC-TEST">OpenAI and Anthropic run on Windows.</mark> Google is Mac only, and Grok and Local do not run on Windows yet.</p>
+        <p class="plat-sub">This installer is not signed yet, so Windows cannot tell you who published it. Check the file yourself before you open it. I plan to sign a later release.</p>
+        <div class="dl-row">
+          {live ? (
+            <a class="btn btn-primary" href={url(ASSETS.winX64)}><Icon name="download" />Download .exe</a>
+          ) : (
+            <button class="btn btn-primary" type="button" disabled><Icon name="download" />{UNRELEASED_LABEL}</button>
+          )}
+          <span class="asset-meta mono" data-size={ASSETS.winX64}>{A(ASSETS.winX64).bytes && mb(A(ASSETS.winX64).bytes)}</span>
+        </div>
+        <div class="sha" data-sha-row={ASSETS.winX64} hidden={!A(ASSETS.winX64).sha256}>
+          <span class="sha-l">SHA-256</span><code data-sha={ASSETS.winX64}>{A(ASSETS.winX64).sha256}</code>
+          <button class="copy" type="button" data-copy-sha={ASSETS.winX64} hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button>
+        </div>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><span>Open PowerShell in your download folder and run <code>{WIN_HASH}</code>. Compare the hash with the SHA-256 on this page. Letter case does not matter. If they differ, delete the file.</span></li>
+          <li><span>Open the installer. <mark data-needs="PC-TEST">Windows shows "Windows protected your PC". Choose More info, then Run anyway.</mark></span></li>
+          <li><span><mark data-needs="PC-TEST">On first launch, connect OpenAI, Anthropic or both. After that CrewKite reconnects on its own.</mark></span></li>
+        </ol>
+        <h3>If Windows blocks it with no way to continue</h3>
+        <p class="plat-sub">Some Windows 11 PCs have Smart App Control on. It can block an unsigned app, and <a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">Microsoft offers no way around it for a single app</a>. The setting is in Windows Security, under App &amp; browser control. If it is on, I suggest waiting for the signed release, because turning it off lowers protection for every app on the PC. A PC that a company or school manages can block unsigned apps too, so ask whoever manages it.</p>
+        <h3>Update and remove</h3>
+        <p class="plat-sub">To update, quit CrewKite and run the newer installer. To remove it, open Settings, then Apps. Either way your threads and settings stay in <code>{WIN_STATE}</code>. Delete that folder if you want them gone too.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="linux" class="plat">
     <div class="wrap">
       <h2 class="plat-h">Linux preview</h2>
@@ -147,19 +183,12 @@ const whatsNew = [
     </div>
   </section>
 
-  <section id="windows" class="plat">
-    <div class="wrap">
-      <h2 class="plat-h">Windows</h2>
-      <p class="plat-sub win-note">Not supported yet. WSL2 is untested.</p>
-    </div>
-  </section>
-
   <section id="verify" class="plat">
     <div class="wrap plat-grid">
       <div>
         <h2 class="plat-h">Verify the download</h2>
         {live ? (
-          <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
+          <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications. On Windows, compare the hash PowerShell prints with the line in SHA256SUMS.</p>
         ) : <p class="plat-sub">The checksum file will be available with the installers.</p>}
       </div>
       <div class="verify">
@@ -167,6 +196,8 @@ const whatsNew = [
         <div class="cmd"><code>shasum -a 256 -c SHA256SUMS --ignore-missing</code><button class="copy" type="button" data-copy="shasum -a 256 -c SHA256SUMS --ignore-missing" hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button></div>
         <p class="v-l">macOS signature</p>
         <div class="cmd"><code>spctl -a -vv /Applications/CrewKite.app</code><button class="copy" type="button" data-copy="spctl -a -vv /Applications/CrewKite.app" hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button></div>
+        <p class="v-l">Windows checksum, in PowerShell</p>
+        <div class="cmd"><code>{WIN_HASH}</code><button class="copy" type="button" data-copy={WIN_HASH} hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button></div>
         <p class="v-l">Linux checksum</p>
         <div class="cmd"><code>sha256sum -c SHA256SUMS --ignore-missing</code><button class="copy" type="button" data-copy="sha256sum -c SHA256SUMS --ignore-missing" hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button></div>
       </div>
@@ -183,8 +214,8 @@ const whatsNew = [
           </thead>
           <tbody>
             <tr><th scope="row">macOS, Apple silicon</th><td>DMG</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr data-asset={ASSETS.winX64}><th scope="row">Windows x64</th><td>EXE, unsigned</td><td class="n">Not on Windows</td><td class="n">Not yet</td><td class="y"><mark data-needs="PC-TEST">Yes</mark></td><td class="y"><mark data-needs="PC-TEST">Yes</mark></td><td class="n">Not yet</td></tr>
             <tr><th scope="row">Linux x64 and arm64 (preview)</th><td>DEB, RPM</td><td class="n">Not on Linux</td><td class="n">Not checked yet</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-            <tr><th scope="row">Windows</th><td>Not supported yet</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
             <tr><th scope="row">macOS Intel</th><td>Not built</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
           </tbody>
         </table>
@@ -239,7 +270,8 @@ const whatsNew = [
   .plat-sub { margin-top: var(--space-3); color: var(--text-muted); max-width: var(--measure); }
   .plat-sub a { color: var(--text); }
   .plat-sub code { font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
-  .win-note { font-size: var(--text-lg); }
+  .win > div { min-width: 0; }
+  .win h3 { margin-top: var(--space-8); font-size: var(--text-lg); }
   .dl-row { margin-top: var(--space-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
   .asset-meta { display: inline-flex; gap: var(--space-3); font-size: var(--text-xs); color: var(--text-dim); }
   .sha {

@@ -1,5 +1,5 @@
-// The public download count. It sums GitHub's download_count over the installer assets (.dmg, .deb
-// and .rpm) of every published release, drafts and prereleases left out. Nothing shows until the
+// The public download count. It sums GitHub's download_count over the installer assets (.dmg, .exe,
+// .deb and .rpm) of every published release, drafts and prereleases left out. Nothing shows until the
 // total reaches THRESHOLD, so the site never shows a small number as if it were proof of anything.
 //
 // Pure functions are exported for the tests in test/downloads.test.mjs; the Worker calls
@@ -10,7 +10,7 @@ export const FRESH_SECONDS = 300;
 // The last good total is kept for a week, so a GitHub outage shows a slightly old number marked
 // stale instead of making the count disappear and the row reflow.
 export const STALE_SECONDS = 7 * 24 * 3600;
-const INSTALLER = /\.(dmg|deb|rpm)$/i;
+const INSTALLER = /\.(dmg|exe|deb|rpm)$/i;
 const PER_PAGE = 100;
 const MAX_PAGES = 20;
 

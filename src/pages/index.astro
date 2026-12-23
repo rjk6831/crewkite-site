@@ -15,6 +15,8 @@ import Providers from '../components/Providers.astro';
 import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
 import { PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
+const WIN_CLI = String.raw`& "$env:LOCALAPPDATA\Programs\CrewKite\resources\bin\crewkite.cmd" thread list --json`;
+
 const faqs = [
   {
     q: 'What is CrewKite?',
@@ -55,16 +57,16 @@ const faqs = [
     a: `<p>Yes. Terms and usage guidelines are broad, and providers change them often. Roots No Limits LLC does its best to keep CrewKite within them. It can't guarantee that CrewKite always is, or how a provider will apply its terms to your account.</p><p>You agree to a provider's terms when you connect it. Read the current version for your own account and plan before you use it with CrewKite, and check it again when it changes. To the extent the law allows, Roots No Limits LLC is not responsible for a limited or closed account, a charge or any other loss that comes from a provider's terms or how the provider applies them. CrewKite comes as is, with no warranty, under the Apache License 2.0.</p>`,
   },
   {
-    q: 'Does it run on Linux or Windows?',
-    a: `<p>The Linux preview runs on x64 and arm64 as DEB and RPM, with OpenAI, Anthropic and Local. Google is not on Linux, and I have not checked Grok there. Windows is not supported yet. WSL2 is untested, so I cannot say whether the Linux preview runs there.</p>`,
+    q: 'Does it run on Windows or Linux?',
+    a: `<p>Yes, with fewer providers than on a Mac. <mark data-needs="PC-TEST">On Windows, OpenAI and Anthropic run.</mark> Google is Mac only, and Grok and Local do not run on Windows yet. The installer is for <mark data-needs="PC-TEST">64-bit Windows 10 and 11</mark> on an Intel or AMD processor. It is not signed yet, so <a href="/download#windows">check the file</a> before you open it.</p><p>The Linux preview runs on x64 and arm64 as DEB and RPM, with OpenAI, Anthropic and Local. Google is not on Linux, and I have not checked Grok there. WSL2 is untested, so I cannot say whether the Linux preview runs there.</p>`,
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Back up before you open 1.1.0 on an existing home: <a href="/download#upgrade">the upgrade notes</a> cover moving from 1.0.0.</p>`,
+    a: `<p>Choose Check for Updates in the app menu on a Mac, or under Help on Windows and Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. On Windows, quit CrewKite before you run the newer installer. Back up before you open 1.1.0 on an existing home: <a href="/download#upgrade">the upgrade notes</a> cover moving from 1.0.0.</p>`,
   },
   {
     q: 'How do I uninstall it?',
-    a: `<p>Quit the app, then remove the app, its data folder and its desktop profile. Thread refs in your repositories go with Delete in each thread's menu or one git command. <a href="${BLOB}/docs/preview.md#uninstall">The uninstall steps</a> list every location.</p>`,
+    a: `<p>Quit the app, then remove the app, its data folder and its desktop profile. On Windows, remove CrewKite in Settings, under Apps. Your threads and settings stay in <code>%LOCALAPPDATA%\\CrewKite</code> until you delete that folder. Thread refs in your repositories go with Delete in each thread's menu or one git command. <a href="${BLOB}/docs/preview.md#uninstall">The uninstall steps</a> list every location.</p>`,
   },
   {
     q: 'What license is it under?',
@@ -98,6 +100,7 @@ const faqs = [
         <span data-release="date-line" hidden></span>
         <span class="dlc" data-downloads hidden></span>
         <span>macOS on Apple silicon</span>
+        <span><mark data-needs="PC-TEST">Windows 10 and 11</mark>, unsigned</span>
         <span>Linux preview</span>
         <a href="#terminal">CLI included</a>
         <a href="/download#verify">SHA-256 checksums</a>
@@ -508,7 +511,7 @@ const faqs = [
         <article class="scard spot reveal"><Icon name="branch" size={22} /><h3>Your checkout stays as it is</h3><p>Every thread works in its own copy. Results land as new local branches, and only when you accept them.</p></article>
         <article class="scard spot reveal" style="--d:70ms"><Icon name="eye" size={22} /><h3>Only your providers get what you send</h3><p>No telemetry, no account and no CrewKite server. A turn goes to the provider that runs it.</p></article>
         <article class="scard spot reveal" style="--d:140ms"><Icon name="key" size={22} /><h3>Secrets are redacted</h3><p>Tool output, exports and diagnostics go through redaction before they are shown or saved.</p></article>
-        <article class="scard spot reveal" style="--d:210ms"><Icon name="lock" size={22} /><h3>Your sign-ins stay with each provider's client</h3><p>CrewKite never reads a client's credential files and never falls back to paid API billing. It saves a key only when you add one: a Google project key in the Mac Keychain, or a token for your local server.</p></article>
+        <article class="scard spot reveal" style="--d:210ms"><Icon name="lock" size={22} /><h3>Your sign-ins stay with each provider's client</h3><p>CrewKite never reads a client's credential files and never falls back to paid API billing. It saves a key only when you add one: a Google project key, which is a Mac feature and goes in the Keychain, or a token for your local server.</p></article>
       </div>
       <p class="reveal more"><a class="arrow-link" href="/safety">How CrewKite handles authority <Icon name="arrow" size={16} /></a></p>
     </div>
@@ -525,6 +528,8 @@ const faqs = [
         <div class="cmd term-cmd"><code>crewkite thread list --json</code><button class="copy" type="button" data-copy="crewkite thread list --json" hidden><Icon name="copy" size={13} />Copy</button></div>
         <p class="cmd-l">macOS</p>
         <div class="cmd term-cmd cmd-line"><code>/Applications/CrewKite.app/Contents/Resources/bin/crewkite thread list --json</code><button class="copy" type="button" data-copy="/Applications/CrewKite.app/Contents/Resources/bin/crewkite thread list --json" hidden><Icon name="copy" size={13} />Copy</button></div>
+        <p class="cmd-l"><mark data-needs="PC-TEST">Windows, in PowerShell</mark></p>
+        <div class="cmd term-cmd cmd-line"><code>{WIN_CLI}</code><button class="copy" type="button" data-copy={WIN_CLI} hidden><Icon name="copy" size={13} />Copy</button></div>
         <p class="small"><a href={`${BLOB}/docs/preview.md#try-the-cli`}>Try the CLI</a> walks through it, and <a href={`${BLOB}/apps/cli/README.md`}>the CLI guide</a> lists every key and command.</p>
       </div>
       <div class="reveal">
@@ -623,7 +628,7 @@ const faqs = [
       <div class="final-box reveal">
         <Kite size={56} class="final-kite" />
         <h2 id="final-h" class="h2">Download CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="lede">macOS on Apple silicon, signed and notarized. Linux x64 and arm64 preview. Windows is not supported yet.</p>
+        <p class="lede">macOS on Apple silicon, signed and notarized. <mark data-needs="PC-TEST">64-bit Windows 10 and 11</mark>, not signed yet. Linux x64 and arm64 preview.</p>
         <div class="hero-cta">
           <Download variant="final" />
           <a class="btn btn-ghost" href="/download">All builds and checksums</a>

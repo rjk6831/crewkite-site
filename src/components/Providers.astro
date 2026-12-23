@@ -7,7 +7,7 @@
 // under the kite says which one is lit, and site.js draws a kite line from Gx to the Grok half.
 import KiteLive from './KiteLive.astro';
 import Icon from './Icon.astro';
-import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
+import { FAMILIES, GOAL_NOD, LINUX_LINE, WINDOWS_LINE } from '../data/copy.js';
 const rows = [...new Set(FAMILIES.map((f) => f.fam))].map((fam) => FAMILIES.filter((f) => f.fam === fam));
 ---
 <div class="prov" data-prov>
@@ -36,7 +36,7 @@ const rows = [...new Set(FAMILIES.map((f) => f.fam))].map((fam) => FAMILIES.filt
         ))}
       </div>
     ))}
-    <p class="prov-note">{LINUX_LINE}</p>
+    <p class="prov-note"><Fragment set:html={WINDOWS_LINE} /> {LINUX_LINE}</p>
   </div>
   <svg class="prov-line" aria-hidden="true"><path class="l-glow" /><path class="l-line" /><circle class="l-knot" /><circle class="l-knot" /><circle class="l-bead" /></svg>
 </div>

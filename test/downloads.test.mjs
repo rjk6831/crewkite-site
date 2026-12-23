@@ -5,14 +5,14 @@ import { sumDownloads, payload, fetchAllReleases, getDownloads, formatCount, dow
 const rel = (assets, extra = {}) => ({ draft: false, prerelease: false, assets, ...extra });
 const asset = (name, download_count) => ({ name, download_count });
 
-test('sums .dmg, .deb and .rpm across published releases only', () => {
+test('sums .dmg, .exe, .deb and .rpm across published releases only', () => {
   const total = sumDownloads([
     rel([asset('CrewKite-macOS-arm64.dmg', 100), asset('crewkite_amd64.deb', 20), asset('crewkite.aarch64.rpm', 5), asset('SHA256SUMS', 900), asset('release.json', 900)]),
     rel([asset('CrewKite-macOS-arm64.dmg', 1000)], { draft: true }),
     rel([asset('CrewKite-macOS-arm64.dmg', 1000)], { prerelease: true }),
-    rel([asset('crewkite_arm64.deb', 7), asset('crewkite.x86_64.rpm', 3)]),
+    rel([asset('crewkite_arm64.deb', 7), asset('crewkite.x86_64.rpm', 3), asset('CrewKite-windows-x64-setup.exe', 11)]),
   ]);
-  assert.equal(total, 135);
+  assert.equal(total, 146);
 });
 
 test('the threshold edge: 249 is hidden, 250 is visible', () => {

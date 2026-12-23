@@ -108,6 +108,7 @@ function latestFor(ua) {
   const p = platformOf(ua);
   if (p === 'mac') return `${DL}/${ASSETS.mac}`;
   if (p === 'linux' || p === 'linux-arm') return `https://${CANONICAL}/download#linux`;
+  if (p === 'windows') return `https://${CANONICAL}/download#windows`;
   return `https://${CANONICAL}/download`;
 }
 
@@ -320,9 +321,10 @@ async function rewrite(res, request, ctx, env) {
       .on('a[data-dl]', { element: (e) => e.setAttribute('href', '/download#linux') })
       .on('[data-dl-label]', { element: (e) => e.setInnerContent('Download Linux preview') });
   } else if (platform === 'windows') {
-    r = r.on('a[data-dl]', {
-      element: (e) => e.replace('<span class="dl-note">Not supported yet. WSL2 is untested.</span>', { html: true }),
-    });
+    // The installer is unsigned, so the button opens the steps and the checksum before the file.
+    r = r
+      .on('a[data-dl]', { element: (e) => e.setAttribute('href', '/download#windows') })
+      .on('[data-dl-label]', { element: (e) => e.setInnerContent('Download for Windows') });
   }
 
   const out = r.transform(res);

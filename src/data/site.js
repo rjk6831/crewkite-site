@@ -6,6 +6,7 @@ export const DL = `${REPO}/releases/latest/download`;
 export const VERSION_FALLBACK = RELEASE.version;
 export const ASSETS = {
   mac: 'CrewKite-macOS-arm64.dmg',
+  winX64: 'CrewKite-windows-x64-setup.exe',
   debX64: 'crewkite_amd64.deb',
   debArm: 'crewkite_arm64.deb',
   rpmX64: 'crewkite.x86_64.rpm',
