@@ -19,15 +19,15 @@ export const ONE_LINER =
 export const HERO_SUB =
   'CrewKite runs the coding agents you already pay for as one crew on your own computer, and keeps the work going when one of them reaches its limit.';
 
-// The crew in the hero and the release clips, in the order the hero replay reaches each role, with
-// effort written as the app writes it. Model names are exactly as the clips show them. `step` matches
+// The crew in the hero, in the order the hero replay reaches each role, with effort written as the app
+// writes it. Model names are written as the app shows them. `step` matches
 // data-role in the replay, so the hero lights the role that is working.
 // Side questions sit outside the crew, as in the app, so Ask is marked as a side question.
 export const CREW = [
-  { step: 'orchestrator', role: 'Orchestrator', fam: 'a', family: 'Anthropic', model: 'Opus 5.5', effort: 'Medium' },
+  { step: 'orchestrator', role: 'Orchestrator', fam: 'a', family: 'Anthropic', model: 'Opus 5.6', effort: 'Medium' },
   { step: 'builder', role: 'Builder', fam: 'o', family: 'OpenAI', model: 'gpt-6.1-sol', effort: 'High' },
   { step: 'ask', role: 'Side questions', fam: 'l', family: 'Local', model: 'gpt-oss-20b', effort: '' },
   { step: 'reviewer', role: 'Reviewer', fam: 'o', family: 'OpenAI', model: 'gpt-6-astra', effort: 'Extra high' },
-  { step: 'fixer', role: 'Fixer', fam: 'g', family: 'Google', model: 'gemini-4-argon', effort: 'Medium' },
-  { step: 'challenger', role: 'Challenger', fam: 'a', family: 'Anthropic', model: 'Opus 5.5', effort: 'Medium' },
+  { step: 'fixer', role: 'Fixer', fam: 'g', family: 'Google', model: 'gemini-4-neon', effort: 'High' },
+  { step: 'challenger', role: 'Challenger', fam: 'a', family: 'Anthropic', model: 'Opus 5.6', effort: 'Medium' },
 ];
