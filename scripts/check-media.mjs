@@ -1,7 +1,8 @@
 // Fails the build when an app picture is incomplete. Every slot in src/data/media.js needs its dark
 // and light files at 1x and 2x, each under 200 KB, plus a caption, alt text and size. Every clip needs
 // its file and poster for each theme it claims, and a clip without both themes must say which one it
-// has. It also fails on any shot file in public/img/shots that exists in one theme only.
+// has. It also fails on any shot file in public/img/shots that exists in one theme only, unless its
+// slot sets `only`.
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MEDIA, CLIPS, sources } from '../src/data/media.js';
@@ -15,7 +16,8 @@ for (const [id, m] of Object.entries(MEDIA)) {
   if (!m.caption) problems.push(`${id}: no caption`);
   if (!m.alt) problems.push(`${id}: no alt text`);
   if (!m.width || !m.height) problems.push(`${id}: no width and height`);
-  for (const f of [...sources(id).dark, ...sources(id).light]) {
+  if (m.only && !/theme only/i.test(m.caption)) problems.push(`${id}: a one-theme picture must say so in its caption`);
+  for (const f of Object.values(sources(id)).flat()) {
     const n = await size(f);
     if (n < 0) problems.push(`${id}: missing ${f}`);
     else if (n > LIMIT) problems.push(`${id}: ${f} is ${Math.round(n / 1024)} KB, over 200 KB`);
@@ -40,7 +42,7 @@ for (const n of names) {
   const m = n.match(/^(.+)-(dark|light)-([12])x\.webp$/);
   if (!m) { problems.push(`img/shots/${n} is not a themed shot`); continue; }
   const other = `${m[1]}-${m[2] === 'dark' ? 'light' : 'dark'}-${m[3]}x.webp`;
-  if (!names.includes(other)) problems.push(`${n} has no ${other}`);
+  if (!MEDIA[m[1]]?.only && !names.includes(other)) problems.push(`${n} has no ${other}`);
 }
 
 if (problems.length) {

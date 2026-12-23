@@ -172,7 +172,7 @@ test('without JavaScript every setup part shows and no dead control does', { ski
 test('a paused clip stays paused after it leaves the screen and comes back', { skip: !chromium }, async () => {
   const { page, errors, close } = await open({});
   try {
-    const clip = page.locator('[data-clip="permission-gate"]');
+    const clip = page.locator('[data-clip="showcase"]');
     const paused = () => clip.locator('video:visible').evaluate((v) => v.paused);
     const inView = async () => { await clip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(400); };
     await inView();
@@ -208,7 +208,7 @@ test('the lead clip plays its longer cut in place and goes back to the loop', { 
 test('with reduced motion a clip keeps its own controls and does not start', { skip: !chromium }, async () => {
   const { page, close } = await open({ reducedMotion: 'reduce' });
   try {
-    const clip = page.locator('[data-clip="permission-gate"]');
+    const clip = page.locator('[data-clip="showcase"]');
     await clip.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     assert.deepEqual(await clip.locator('video:visible').evaluate((v) => [v.paused, v.controls]), [true, true]);
