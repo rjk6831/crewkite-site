@@ -58,7 +58,7 @@ export const FAMILIES = [
     ],
   },
   {
-    key: 'x', fam: 'g', tile: 'G', sub: 'x', color: 'google', name: 'Grok', tag: 'Optional',
+    key: 'x', fam: 'g', tile: 'G', sub: 'x', color: 'google', name: 'Grok',
     client: 'Grok Build, on your Grok sign-in', nod: 'is Grok. It Grok\'d itself into CrewKite.',
     notes: [
       'Grok Build is xAI\'s coding client, and Grok integrated itself into CrewKite. It is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
