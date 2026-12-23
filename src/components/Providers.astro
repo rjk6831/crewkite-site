@@ -103,7 +103,8 @@ const rows = [...new Set(FAMILIES.map((f) => f.fam))].map((fam) => FAMILIES.filt
     .pv-pair { align-items: stretch; }
     .pv-pair details { display: contents; }
     .pv-pair summary { grid-row: 1; }
-    .pv-pair details::details-content { grid-column: 1 / -1; min-width: 0; }
+    /* clip, because Safari on iOS 27.2 crashes on a scroll container inside details with display: contents. */
+    .pv-pair details::details-content { grid-column: 1 / -1; min-width: 0; overflow: clip; }
     .pv-pair .pv-more { padding-top: var(--space-4); border-top: 1px solid var(--border); }
   }
   .prov-note { margin-top: var(--space-2); font-size: var(--text-ui); color: var(--text-muted); }
