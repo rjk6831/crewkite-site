@@ -1,22 +1,21 @@
 ---
 // The lead picture under the hero. When src/data/media.js has a clip named "showcase", it plays here
-// at full width. Until then the full window stands in, with the same frame and size.
+// at full width. Until then a still from the same run stands in, with the same frame and size.
+// The words fit both: Anthropic had not run out. The work moved at a stop set on the thread.
 import Clip from './Clip.astro';
 import Shot from './Shot.astro';
 import { CLIPS } from '../data/media.js';
 const clip = 'showcase' in CLIPS;
-const text = clip
-  ? 'The crew plans CrewKite\'s own Windows port here. When Anthropic account 1 reaches its usage stop, the work moves to Google, and Local stays connected the whole time.'
-  : 'Threads sit on the left, over the allowances of every account you connected. Commands wait for your answer in the thread. The account set and the model are beside the message you are about to send.';
+const text = 'Opus 5.6 planned the port and built the first slice, and Gemini reviewed it and found one problem. I had set Anthropic to hand off at 1% left, so Gemini took over as the fixer in the same thread.';
 ---
 <section id="workspace" class="showcase" aria-labelledby="ws-h">
   <div class="wrap">
     <div class="sc-head reveal">
-      <h2 id="ws-h" class="h2">{clip ? 'A full crew at work on CrewKite' : 'Everything in one window'}</h2>
+      <h2 id="ws-h" class="h2">CrewKite at work on its own Windows port</h2>
       <p class="lede">{text}</p>
     </div>
     <div class="sc-frame reveal">
-      {clip ? <Clip id={'showcase' as any} /> : <Shot id="full-window" />}
+      {clip ? <Clip id={'showcase' as any} /> : <Shot id="handoff-window" />}
     </div>
   </div>
 </section>

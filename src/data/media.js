@@ -2,13 +2,15 @@
 // the build and fails it when a slot is missing its dark or light file at 1x or 2x, when a file is
 // over 200 KB, or when a caption or alt text is missing.
 //
-// Sources: signed 0.3.0 and 1.0.0 builds using isolated capture homes, and the 1.1.0 interface
-// preview at 95dd568b, which draws the app from scripted data with no account, model or controller.
-// A still from the preview says "Preview data" or "sample" in its caption, and never stands for a
-// live run. Each still is cropped at component edges and exported as WebP at x1 and x2:
+// Sources: signed 0.3.0 and 1.0.0 builds using isolated capture homes, live runs of the 1.1.0 build
+// in an isolated workspace, and the 1.1.0 interface preview at 95dd568b, which draws the app from
+// scripted data with no account, model or controller. A still from the preview says "Preview data" or
+// "sample" in its caption, and never stands for a live run. A still from a live 1.1.0 run says "Live".
+// Each still is cropped at component edges and exported as WebP at x1 and x2:
 //   public/img/shots/<id>-<dark|light>-1x.webp and -2x.webp
 // No "@" in any asset path: the static asset server redirects it to %40 and the browser loops.
-// Gauge readings in these stills are samples, never plan facts.
+// Gauge readings are samples in the preview stills and my own accounts in the live ones. They are never
+// plan facts.
 
 export const MEDIA = {
   'graph-balanced': {
@@ -53,11 +55,23 @@ export const MEDIA = {
     alt: 'The OpenAI account 2 card, labeled Preview: a weekly window at 72% left, Allow credit spending off, Show on rail set to Auto and Keep connected on.',
     caption: 'A second OpenAI account has its own sign-in, usage and credit switch. Preview data.',
   },
-  'full-window': {
-    width: 1240,
-    height: 800,
-    alt: 'The CrewKite window on demo-shop. The builder on Anthropic has three subagents and waits for permission to run the tests. The rail shows gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line with no gauge.',
-    caption: 'A thread waiting for permission, with six allowances and Local on the rail. Preview data.',
+  'handoff-window': {
+    width: 1440,
+    height: 867,
+    alt: 'The CrewKite window on the thread Plan CrewKite\'s Windows port. A review ends with one finding. A line says slice 1 continued on Google from Anthropic, reason: the stop for Anthropic at 1% left. The fixer on gemini-4-neon is working. The rail shows six gauges, with Anthropic account 1 at 1%, and a Local line with no gauge.',
+    caption: 'Live, on my own accounts. The run ended before slices 2 and 3.',
+  },
+  'handoff-live': {
+    width: 800,
+    height: 278,
+    alt: 'A line in the thread: Slice 1 continued on Google from Anthropic. Reason: the stop for Anthropic at 1% left. Under it, the fixer on gemini-4-neon at High reads files and runs commands.',
+    caption: 'The thread names the stop, then the fixer goes on under it. Live.',
+  },
+  'rail-live': {
+    width: 220,
+    height: 89,
+    alt: 'The rail with gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line with no gauge. Anthropic account 1 is at 3% and OpenAI account 2 at 0%.',
+    caption: 'My rail with six accounts and Local connected. Live.',
   },
   'welcome': {
     width: 1240,
@@ -215,14 +229,6 @@ export const CLIPS = {
     light: '/media/permission-gate-light.mp4',
     label: 'The builder on gpt-6.1-sol stops at a command and waits for Allow once, Allow for this thread or Deny.',
     caption: 'A command outside the allowed set waits for your answer.',
-  },
-  'handoff': {
-    width: 1222,
-    height: 520,
-    only: 'dark',
-    dark: '/media/handoff-dark.mp4',
-    label: 'The builder on OpenAI gpt-6.2-astra works while the rail runs down to No credits. A Codex reached a usage limit card appears, the thread continues on Anthropic from OpenAI with the reason usage limit reached, and the builder on Opus 5.5 says the earlier session had finished the implementation and stopped while pnpm verify was running.',
-    caption: 'When OpenAI reaches its limit, the builder continues on Anthropic and reads where the earlier turn stopped. Dark theme only.',
   },
   'credit-continuation': {
     width: 1222,
