@@ -36,6 +36,9 @@
   --family-anthropic-fill: #e87860;
   --family-google-fill: #4850a8;
   --family-local-fill: #e0b860;
+  /* The letters printed on the panels: ink on the three light ones, paper on the blue one. */
+  --kite-ink: #0b0f14;
+  --kite-paper: #ffffff;
   --family-openai: #5fcfc4;
   --family-anthropic: #f0917c;
   --family-google: #9aa2ec;

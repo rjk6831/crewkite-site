@@ -14,7 +14,10 @@ const slice = (id, fam, points, order) => {
   const cx = points.reduce((n, p) => n + p[0], 0) / 3 - CROSS[0];
   const cy = points.reduce((n, p) => n + p[1], 0) / 3 - CROSS[1];
   const len = Math.hypot(cx, cy);
-  return { id, fam, order, points: points.map((p) => p.join(',')).join(' '), dx: ((cx / len) * OFFSET).toFixed(1), dy: ((cy / len) * OFFSET).toFixed(1) };
+  // The letter sits at the middle of the largest circle the slice holds.
+  const side = points.map((_, i) => Math.hypot(points[(i + 1) % 3][0] - points[(i + 2) % 3][0], points[(i + 1) % 3][1] - points[(i + 2) % 3][1]));
+  const at = [0, 1].map((n) => (points.reduce((sum, p, i) => sum + p[n] * side[i], 0) / (side[0] + side[1] + side[2])).toFixed(2));
+  return { id, fam, order, at, points: points.map((p) => p.join(',')).join(' '), dx: ((cx / len) * OFFSET).toFixed(1), dy: ((cy / len) * OFFSET).toFixed(1) };
 };
 
 export const SLICES = [
@@ -24,6 +27,8 @@ export const SLICES = [
   slice('a', 'anthropic', [RIGHT, BOTTOM, CROSS], 3),
   slice('l', 'local', [TOP, RIGHT, CROSS], 4),
 ];
+// The kite leans, and what is printed on it leans with it.
+export const TILT = ((Math.atan2(TOP[0] - BOTTOM[0], BOTTOM[1] - TOP[1]) * 180) / Math.PI).toFixed(1);
 export const SPARS = [[LEFT, CROSS], [TOP, CROSS], [RIGHT, CROSS], [BOTTOM, CROSS], [MID, CROSS]]
   .map(([a, b]) => `M${a.join(' ')}L${b.join(' ')}`).join('');
 export const TAIL = `M${BOTTOM.join(' ')}c-3 7-10 9-9 16s9 7 6 15`;

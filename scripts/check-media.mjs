@@ -29,6 +29,7 @@ for (const [id, c] of Object.entries(CLIPS)) {
   if (c.only && !/theme only/i.test(c.caption)) problems.push(`clip ${id}: a one-theme clip must say so in its caption`);
   for (const t of themes) {
     if (!c[t] || (await size(c[t])) < 0) problems.push(`clip ${id}: missing ${t} file`);
+    else if (c.long && (await size(c.long)) < 0) problems.push(`clip ${id}: missing the longer cut`);
     else if ((await size(c[t].replace(/\.mp4$/, '-poster.webp'))) < 0) problems.push(`clip ${id}: missing ${t} poster`);
   }
 }

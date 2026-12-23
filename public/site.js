@@ -228,14 +228,138 @@
   // dropped, so a later change of light is immediate.
   d.querySelectorAll('.klive').forEach((k) => once(k, () => setTimeout(() => k.classList.add('landed'), 1300), 0.12));
 
-  // Providers. Pointing at a row, focusing it or opening it lights its slice of the kite and dims the
-  // rest. On first view the slices light once in order: Google, Grok, OpenAI, Anthropic, Local.
+  // A looping figure runs only while it is on screen. CSS leaves it still with reduced motion.
+  const loops = d.querySelectorAll('[data-loop]');
+  if (loops.length && 'IntersectionObserver' in window && !still) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('playing', e.isIntersecting)), { threshold: 0.3 });
+    loops.forEach((el) => io.observe(el));
+  }
+
+  // The kite line from the Gx slice to the Grok half. It is worked out from where the two sit, so it
+  // pays out as the kite follows the page. Scrolling or lighting Grok sets it swaying, then it settles and
+  // nothing runs until the next time. With reduced motion it is drawn once and only follows the page.
+  function kiteLine(prov) {
+    const svg = prov.querySelector('.prov-line');
+    const kite = prov.querySelector('.klive');
+    const list = prov.querySelector('.prov-list');
+    const nod = prov.querySelector('.prov-nod');
+    const tile = prov.querySelector('[data-prov-row="x"] .fam');
+    if (!svg || !kite || !list || !tile) return { draw() {}, lit() {} };
+    const [glow, path] = svg.querySelectorAll('path');
+    const [from, to, bead] = svg.querySelectorAll('circle');
+    let shown = 0, energy = 0, phase = 0, pulse = -1, last = 0, raf = 0, on = false;
+
+    // The points the line passes: over the top of the kite, then across the Google half, or down the
+    // kite's right side when the list is below it.
+    const route = () => {
+      const p = prov.getBoundingClientRect(), k = kite.getBoundingClientRect(), l = list.getBoundingClientRect(), t = tile.getBoundingClientRect();
+      const u = k.width / 90;
+      const at = (x, y) => [k.left - p.left + (x + 4) * u, k.top - p.top + (y + 4) * u];
+      const s = at(44.5, 9.5), tip = at(55.23, 0), right = at(80.73, 55.34);
+      const lx = l.left - p.left, ly = l.top - p.top;
+      const e = [t.left - p.left + t.width / 2, t.top - p.top - 3];
+      if (l.top > k.bottom - 8) {
+        const n = nod.getBoundingClientRect();
+        const edge = Math.min(right[0] + 110, p.width - 10);
+        return [s, [s[0] - 2, tip[1] - 16], [tip[0] + 34, tip[1] - 10], [edge - 14, right[1]], [edge, n.top - p.top], [(edge + e[0]) / 2 + 16, ly - 14], e];
+      }
+      const drop = Math.max(0, tip[1] - ly - 34);
+      return [s, [s[0] - 2, tip[1] - 26], [tip[0] + 44, tip[1] - 30], [lx - 40, ly - 17 + drop * 0.5], [lx + 26, ly - 27], [(lx + 26 + e[0]) / 2, ly - 29], [e[0] - 30, ly - 24], e];
+    };
+
+    // A smooth curve through the points, cut into even steps, with the squiggle laid across it.
+    const shape = () => {
+      const q = route();
+      const raw = [];
+      for (let i = 0; i < q.length - 1; i++) {
+        const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], e = q[Math.min(q.length - 1, i + 2)];
+        for (let j = 0; j < 14; j++) {
+          const t = j / 14;
+          raw.push([0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - e[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + e[n]) * t * t * t)));
+        }
+      }
+      raw.push(q[q.length - 1]);
+      let len = 0;
+      const sum = raw.map((r, i) => (len += i ? Math.hypot(r[0] - raw[i - 1][0], r[1] - raw[i - 1][1]) : 0));
+      const count = Math.max(12, Math.round(len / 5));
+      const base = [];
+      for (let i = 0, j = 1; i <= count; i++) {
+        const at = (len * i) / count;
+        while (j < raw.length - 1 && sum[j] < at) j++;
+        const a = raw[j - 1], b = raw[j], span = sum[j] - sum[j - 1] || 1, f = (at - sum[j - 1]) / span;
+        base.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+      }
+      return base.map((pt, i) => {
+        const at = (len * i) / count;
+        const a = base[Math.max(0, i - 3)], b = base[Math.min(count, i + 3)], span = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const ends = Math.min(1, at / 46, (len - at) / 46);
+        const amp = 6.5 * (1 + energy * 0.5) * ends * ends * (3 - 2 * ends);
+        const w = amp * Math.sin((at / 58) * Math.PI * 2 - phase);
+        return [pt[0] - ((b[1] - a[1]) / span) * w, pt[1] + ((b[0] - a[0]) / span) * w];
+      });
+    };
+
+    const put = (c, pt, r) => { c.setAttribute('cx', pt[0].toFixed(1)); c.setAttribute('cy', pt[1].toFixed(1)); c.setAttribute('r', r); };
+    const render = () => {
+      const all = shape();
+      const pts = all.slice(0, Math.max(2, Math.ceil(all.length * shown)));
+      const f = (n) => n.toFixed(1);
+      let dd = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (let i = 1; i < pts.length - 1; i++) dd += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + pts[i + 1][0]) / 2)} ${f((pts[i][1] + pts[i + 1][1]) / 2)}`;
+      const end = pts[pts.length - 1];
+      dd += `L${f(end[0])} ${f(end[1])}`;
+      path.setAttribute('d', dd);
+      glow.setAttribute('d', dd);
+      put(from, all[0], 3);
+      put(to, end, 3);
+      put(bead, all[Math.min(all.length - 1, Math.max(0, Math.round(pulse * (all.length - 1))))], pulse >= 0 ? 3.5 : 0);
+    };
+    const step = (time) => {
+      const dt = Math.min(50, time - last || 16) / 1000;
+      last = time;
+      shown = Math.min(1, shown + dt / 1.1);
+      energy *= Math.exp(-dt / 1.4);
+      phase += dt * 6 * energy;
+      if (pulse >= 0) { pulse += dt / 1.1; if (pulse >= 1) pulse = -1; }
+      render();
+      raf = shown < 1 || energy > 0.02 || pulse >= 0 ? requestAnimationFrame(step) : 0;
+    };
+    const wake = (e) => {
+      if (!on) return;
+      if (still) { shown = 1; render(); return; }
+      energy = Math.max(energy, e);
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    const near = () => { const r = prov.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    addEventListener('scroll', () => { if (on && near()) wake(0.45); }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(() => wake(0.1)).observe(prov);
+    return {
+      draw() { on = true; wake(1); },
+      lit(yes) {
+        svg.classList.toggle('lit', yes);
+        if (yes && on) { if (!still) pulse = 0; wake(1); }
+      },
+    };
+  }
+
+  // Providers. Pointing at a row or a slice, focusing a row or opening it lights its slice of the kite,
+  // dims the rest and names it under the kite. On first view the slices do this once in order: Google,
+  // Grok, OpenAI, Anthropic, Local.
   const prov = d.querySelector('[data-prov]');
   if (prov) {
     const rows = [...prov.querySelectorAll('[data-prov-row]')];
     const slices = [...prov.querySelectorAll('[data-slice]')];
+    const letters = [...prov.querySelectorAll('[data-letter]')];
+    const nods = [...prov.querySelectorAll('[data-nod]')];
+    const line = kiteLine(prov);
+    let now = '';
     const light = (key) => {
       slices.forEach((p) => p.classList.toggle('lit', !key || p.dataset.slice === key));
+      letters.forEach((p) => p.classList.toggle('lit', !key || p.dataset.letter === key));
+      nods.forEach((n) => n.classList.toggle('on', n.dataset.nod === key));
+      rows.forEach((r) => r.classList.toggle('lit', r.dataset.provRow === key));
+      if (key !== now) line.lit(key === 'x');
+      now = key;
       const row = rows.find((r) => r.dataset.provRow === key);
       if (row) prov.style.setProperty('--lit', getComputedStyle(row).getPropertyValue('--c'));
       else prov.style.removeProperty('--lit');
@@ -249,55 +373,208 @@
       r.addEventListener('focusout', () => setTimeout(rest));
       r.addEventListener('toggle', () => { touched = true; if (r.open) light(r.dataset.provRow); else rest(); });
     });
-    if (!still) {
-      once(prov.querySelector('.klive'), async () => {
-        await sleep(1500);
-        for (const r of rows) {
-          if (touched) return;
-          light(r.dataset.provRow);
-          await sleep(320);
-        }
-        if (!touched) light('');
-      }, 0.5);
-    }
+    // The slices answer to the pointer as the rows do. A click opens the row, and a tap only names it.
+    slices.forEach((s) => {
+      const row = rows.find((r) => r.dataset.provRow === s.dataset.slice);
+      s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { touched = true; light(s.dataset.slice); } });
+      s.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') rest(); });
+      s.addEventListener('click', (e) => {
+        touched = true;
+        if (e.pointerType === 'touch') light(now === s.dataset.slice ? '' : s.dataset.slice);
+        else if (row) row.open = !row.open;
+      });
+    });
+    once(prov.querySelector('.klive'), async () => {
+      if (still) { line.draw(); return; }
+      await sleep(1300);
+      line.draw();
+      await sleep(900);
+      for (const r of rows) {
+        if (touched) return;
+        light(r.dataset.provRow);
+        await sleep(r.dataset.provRow === 'x' ? 2800 : 1500);
+      }
+      if (!touched) light('');
+    }, 0.5);
   }
 
-  // Account sets. On first view set 1 runs down and the thread pauses on the app's own card. Continue
-  // on set 2 is a real button; it is the only thing that moves the work, as in the app.
+  // Two accounts. Three small plans, each worked out in full by the app's rules before it plays: a row's
+  // steps run in order, an account does one thing at a time, and a step that opens on an account at its
+  // usage stop opens on Google, inside the same set. A row never moves to the other account of its
+  // provider. The first plan plays once on first view, unless the reader is already there.
   const sets = d.querySelector('[data-sets]');
   if (sets) {
+    const STOP = 1;
+    const TIME = { Build: [10, 7], Fix: [7, 5], Review: [8, 4] };
+    const NAMES = { a: 'Anthropic', o: 'OpenAI' };
+    const MS = 105;
     const go = sets.querySelector('[data-sets-go]');
-    const again = sets.querySelector('[data-sets-again]');
+    const reset = sets.querySelector('[data-sets-reset]');
     const line = sets.querySelector('[data-sets-line]');
-    const bars = [...sets.querySelectorAll('[data-k]')].filter((b) => b.dataset.k.startsWith('s1'));
-    const set = (b, v) => {
-      b.style.setProperty('--v', v);
-      sets.querySelector(`[data-kt="${b.dataset.k}"]`).textContent = Math.round(v);
+    const scenes = [...sets.querySelectorAll('[data-scene]')];
+    const plans = [...sets.querySelectorAll('[data-plan]')].map((el) => ({
+      el,
+      id: el.dataset.plan,
+      left: JSON.parse(el.dataset.left),
+      rows: [...el.querySelectorAll('[data-lane]')].map((row) => ({
+        row,
+        box: row.querySelector('fieldset'),
+        track: row.querySelector('.lane-track'),
+        name: row.querySelector('b').textContent,
+        fam: row.dataset.fam,
+        steps: row.dataset.steps.split(',').map((x) => { const [name, after] = x.split('<'); return { name, after: +after || 0 }; }),
+      })),
+    }));
+    const picked = (plan) => plan.rows.map((r) => +r.box.querySelector(':checked').value);
+    const schedule = (plan, chosen) => {
+      const free = {};
+      const spent = {};
+      const out = [];
+      const next = plan.rows.map(() => ({ at: 0, last: 0, moved: false }));
+      const ends = plan.rows.map(() => []);
+      for (;;) {
+        let best = null;
+        plan.rows.forEach((r, i) => {
+          const n = next[i];
+          const step = r.steps[n.at];
+          if (!step || (step.after && ends[0][step.after - 1] === undefined)) return;
+          const own = r.fam + chosen[i];
+          const full = !n.moved && plan.left[own] - (spent[own] || 0) <= STOP;
+          const route = n.moved || full ? 'g' : own;
+          const start = Math.max(n.last, step.after ? ends[0][step.after - 1] : 0, free[route] || 0);
+          if (!best || start < best.start || (start === best.start && n.last < best.last)) best = { i, step, route, start, last: n.last, full };
+        });
+        if (!best) return { steps: out, end: Math.max(...out.map((x) => x.end)) };
+        const [time, cost] = TIME[best.step.name.split(' ')[0]];
+        const end = best.start + time;
+        out.push({ row: best.i, name: best.step.name, route: best.route, start: best.start, end, cost, stopped: best.full });
+        free[best.route] = end;
+        spent[best.route] = (spent[best.route] || 0) + cost;
+        ends[best.i].push(end);
+        Object.assign(next[best.i], { at: next[best.i].at + 1, last: end, moved: best.route === 'g' });
+      }
     };
-    sets.querySelector('[data-sets-static]').hidden = true;
-    go.hidden = false;
-    const paused = () => { bars.forEach((b) => set(b, 0)); sets.dataset.step = 'paused'; };
-    const run = async () => {
+    // The track is as long as the slowest way to set up this plan, so a faster one ends early on it.
+    plans.forEach((p) => {
+      p.first = picked(p);
+      p.long = Math.max(...Array.from({ length: 2 ** p.rows.length }, (_, m) => schedule(p, p.rows.map((_r, i) => ((m >> i) & 1) + 1)).end));
+    });
+    let plan = plans[0];
+    let run = 0;
+    let told = '';
+    const say = (text) => { if (text !== told) { told = text; line.textContent = text; } };
+    const most = (steps) => Math.max(...steps.map((x) => steps.filter((y) => y.start <= x.start && y.end > x.start).length));
+    const ending = (steps) => {
+      const n = most(steps);
+      if (plan.id === 'lanes') return n === 4 ? 'Plan finished. Four lanes worked at once.' : `Plan finished. ${n === 1 ? 'One lane' : `Up to ${['two', 'three'][n - 2]} lanes`} worked at once. Lanes on the same account wait for each other.`;
+      if (plan.id === 'roles') return n === 2 ? 'Plan finished. Each review ran while the next slice was built.' : 'Plan finished. On one account, the builder and the reviewer took turns.';
+      const moved = steps.find((x) => x.stopped);
+      return moved ? `Plan finished. ${plan.rows[moved.row].name} ended on Google and kept its set. The other lanes never stopped.` : 'Plan finished. No lane ran into the stop with this setup.';
+    };
+    // Everything on screen follows from the plan's steps and the time.
+    const draw = (steps, t) => {
+      const left = { ...plan.left };
+      const busy = new Set();
+      steps.forEach((x) => {
+        const part = Math.max(0, Math.min(1, (t - x.start) / (x.end - x.start)));
+        if (x.route !== 'g') left[x.route] -= x.cost * part;
+        if (!part) return;
+        const { row, track } = plan.rows[x.row];
+        if (!x.el) {
+          x.el = d.createElement('i');
+          x.el.dataset.c = x.route[0];
+          x.el.append(d.createElement('span'));
+          const slice = x.name.match(/\d+$/);
+          x.el.classList.toggle('num', !!slice);
+          x.el.firstChild.textContent = slice ? slice[0] : x.name;
+          x.el.style.setProperty('--at', (x.start / plan.long) * 100);
+          track.append(x.el);
+          row.dataset.now = x.route[0];
+          if (x.stopped) say(`${plan.rows[x.row].name} continued on Google from ${NAMES[plan.rows[x.row].fam]}. Reason: the stop for ${NAMES[plan.rows[x.row].fam]} at ${STOP}% left.`);
+        }
+        x.el.style.setProperty('--w', (((x.end - x.start) * part) / plan.long) * 100);
+        if (part < 1) busy.add(x.route);
+      });
+      Object.entries(left).forEach(([k, v]) => {
+        sets.querySelector(`[data-k="${k}"]`).style.setProperty('--v', v);
+        sets.querySelector(`[data-kt="${k}"]`).textContent = Math.round(v);
+        sets.querySelector(`[data-account="${k}"]`).classList.toggle('on', busy.has(k));
+      });
+      [1, 2].forEach((n) => sets.querySelector(`[data-set="${n}"]`).classList.toggle('on', busy.has(`o${n}`) || busy.has(`a${n}`)));
+    };
+    const race = (end, one, t) => {
+      const width = (v) => (Math.min(v, t) / plan.long) * 100;
+      sets.querySelector('[data-race="mine"]').style.setProperty('--w', width(end));
+      sets.querySelector('[data-race="one"]').style.setProperty('--w', width(one));
+    };
+    const same = () => picked(plan).join() === plan.first.join();
+    const ready = () => {
+      run += 1;
+      sets.dataset.step = 'ready';
+      plan.rows.forEach((r) => { r.box.disabled = false; r.track.replaceChildren(); r.row.dataset.now = r.fam; });
+      draw([], 0);
+      race(0, 0, 0);
+      say(plan.id === 'roles' ? 'Ready. Choose an account set for each role, then run it.' : 'Plan ready. Check where each slice goes, then run it.');
+      go.textContent = 'Run';
+      reset.disabled = same();
+    };
+    const start = () => {
+      ready();
+      const mine = run;
+      const { steps, end } = schedule(plan, picked(plan));
+      const one = schedule(plan, plan.rows.map(() => 1)).end;
+      const finish = () => {
+        sets.dataset.step = 'done';
+        draw(steps, end);
+        plan.rows.forEach((r) => { r.box.disabled = false; });
+        say(ending(steps));
+        go.textContent = 'Run again';
+      };
       sets.dataset.step = 'run';
-      bars.forEach((b) => set(b, +b.dataset.from));
-      await sleep(500);
+      reset.disabled = false;
+      plan.rows.forEach((r) => { r.box.disabled = true; });
+      say(plan.id === 'roles' ? 'Each role keeps its set while the plan runs.' : 'Each lane keeps its set while the plan runs.');
+      go.textContent = 'Restart';
+      if (still) { race(end, one, Infinity); finish(); return; }
       const t0 = performance.now();
-      const ms = 2200;
       const tick = (now) => {
-        const p = Math.min(1, (now - t0) / ms);
-        bars.forEach((b, i) => set(b, +b.dataset.from * (1 - Math.min(1, p * (i ? 1 : 1.35)))));
-        if (p < 1) requestAnimationFrame(tick); else setTimeout(paused, 350);
+        if (mine !== run) return;
+        const t = Math.max(0, now - t0) / MS;
+        race(end, one, t);
+        if (t < end) draw(steps, t); else if (sets.dataset.step === 'run') finish();
+        if (t < Math.max(end, one)) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
-    go.addEventListener('click', () => {
-      line.textContent = 'You chose set 2 after set 1 reached its limits.';
-      sets.dataset.step = 'two';
-      again.hidden = false;
-      again.focus({ preventScroll: true });
+    const choose = (id) => {
+      plan.el.hidden = true;
+      plan = plans.find((p) => p.id === id);
+      plan.el.hidden = false;
+      scenes.forEach((s) => {
+        s.classList.toggle('on', s.dataset.scene === id);
+        s.querySelector('button').setAttribute('aria-pressed', String(s.dataset.scene === id));
+      });
+      start();
+      // On a phone the figure is under the list, so bring it up.
+      const fig = sets.querySelector('.sets');
+      if (fig.getBoundingClientRect().top > innerHeight * 0.5) fig.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    };
+    ready();
+    sets.querySelector('[data-sets-ctl]').hidden = false;
+    let touched = false;
+    ['pointerdown', 'focusin'].forEach((n) => sets.addEventListener(n, () => { touched = true; }, { once: true }));
+    scenes.forEach((s) => {
+      const b = s.querySelector('button');
+      b.hidden = false;
+      b.addEventListener('click', () => choose(s.dataset.scene));
     });
-    again.addEventListener('click', () => { line.textContent = ''; if (still) paused(); else run(); go.focus({ preventScroll: true }); });
-    if (!still) { sets.dataset.step = 'run'; bars.forEach((b) => set(b, +b.dataset.from)); once(sets, run, 0.6); }
+    sets.addEventListener('change', ready);
+    go.addEventListener('click', start);
+    reset.addEventListener('click', () => {
+      plan.rows.forEach((r, i) => { r.box.querySelector(`[value="${plan.first[i]}"]`).checked = true; });
+      ready();
+    });
+    if (!still) once(sets.querySelector('.sets'), async () => { await sleep(900); if (!touched) start(); }, 0.6);
   }
 
   // The API budget. The slider is the month's spend, and the message follows the app's rules: amber
@@ -476,13 +753,13 @@
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const v = e.target;
       if (d.fullscreenElement === v) return;
-      if (e.isIntersecting && shown(v)) { if (!held.has(v)) { v.preload = 'auto'; v.play().catch(() => {}); } } else v.pause();
+      if (e.isIntersecting && shown(v)) { if (!held.has(v) && v.loop) { v.preload = 'auto'; v.play().catch(() => {}); } } else v.pause();
     }), { threshold: 0.5 });
     // The markup carries controls for no-script and reduced motion; a clip that plays itself drops them
     // for the buttons under it, and gets them back in full screen.
     clips.forEach((v) => {
       v.controls = false;
-      v.addEventListener('fullscreenchange', () => { v.controls = d.fullscreenElement === v; });
+      v.addEventListener('fullscreenchange', () => { v.controls = d.fullscreenElement === v || !v.loop; });
       io.observe(v);
     });
     d.querySelectorAll('[data-clip]').forEach((fig) => {
@@ -495,6 +772,20 @@
       toggle.addEventListener('click', () => {
         const v = current();
         if (v.paused) { own.forEach((o) => held.delete(o)); v.play().catch(() => {}); } else { own.forEach((o) => held.add(o)); v.pause(); }
+      });
+      // The longer cut takes the loop's place, plays once and brings the browser's controls with it.
+      const long = fig.querySelector('[data-clip-long]');
+      long?.addEventListener('click', () => {
+        const v = current();
+        const on = v.loop;
+        v.dataset.loop ||= v.getAttribute('src');
+        long.setAttribute('aria-pressed', String(on));
+        v.loop = !on;
+        v.controls = on;
+        toggle.hidden = on;
+        v.src = on ? long.dataset.clipLong : v.dataset.loop;
+        own.forEach((o) => held.delete(o));
+        v.play().catch(() => {});
       });
       const full = fig.querySelector('[data-clip-full]');
       full?.addEventListener('click', () => {

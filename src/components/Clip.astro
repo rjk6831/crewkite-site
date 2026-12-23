@@ -4,7 +4,8 @@
 // nothing plays on its own, and the controls are there to start it. A clip that exists in one theme
 // shows in both, labelled in the light theme, and never pairs with a still from the other theme.
 // Pause and Full screen stay hidden until site.js runs the clip. `full` adds the second button, for a
-// clip with text too small to read at page width.
+// clip with text too small to read at page width. `long` names a longer cut of the same run: its button
+// plays it here, once and with the browser's own controls, and goes back to the loop when pressed again.
 import Icon from './Icon.astro';
 import { CLIPS } from '../data/media.js';
 interface Props { id: keyof typeof CLIPS }
@@ -38,6 +39,7 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
       <span class="on-play"><Icon name="pause" size={14} />Pause</span>
       <span class="on-pause"><Icon name="play" size={14} />Play</span>
     </button>
+    {c.long && <button type="button" data-clip-long={c.long} aria-pressed="false"><span class="to-long"><Icon name="play" size={14} />Watch the longer cut</span><span class="to-loop"><Icon name="loop" size={14} />Back to the loop</span></button>}
     {c.full && <button type="button" data-clip-full><Icon name="expand" size={14} />Full screen</button>}
   </div>
   <figcaption>{c.caption}</figcaption>
@@ -73,7 +75,7 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
   }
   :global(:root[data-theme='light']) .clip-tag { display: block; }
   .clip-ctl { grid-column: 2; grid-row: 2; display: flex; gap: var(--space-2); margin-top: var(--space-2); }
-  .clip-ctl[hidden] { display: none; }
+  .clip-ctl[hidden], .clip-ctl button[hidden] { display: none; }
   .clip-ctl button, .clip-ctl span { display: inline-flex; align-items: center; gap: var(--space-2); }
   .clip-ctl button {
     min-height: 32px;
@@ -89,6 +91,8 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
   .clip-ctl button:hover { color: var(--text); border-color: var(--border-strong); }
   .clip-ctl .on-pause, .clip-ctl .paused .on-play { display: none; }
   .clip-ctl .paused .on-pause { display: inline-flex; }
+  .clip-ctl .to-loop, .clip-ctl [aria-pressed='true'] .to-long { display: none; }
+  .clip-ctl [aria-pressed='true'] .to-loop { display: inline-flex; }
   figcaption {
     grid-column: 1;
     grid-row: 2;
@@ -100,7 +104,7 @@ const themes = c.only ? [c.only] : ['dark', 'light'];
   }
   @media (max-width: 767px) {
     figcaption { grid-column: 1 / -1; }
-    .clip-ctl { grid-column: 1 / -1; grid-row: 3; margin-top: var(--space-3); }
+    .clip-ctl { grid-column: 1 / -1; grid-row: 3; flex-wrap: wrap; margin-top: var(--space-3); }
     .clip-ctl button { min-height: 40px; }
   }
 </style>

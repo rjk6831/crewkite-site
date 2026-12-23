@@ -32,28 +32,42 @@ export const GOOGLE_TERMS = 'I read Google\'s terms on 12 December 2026. They al
 export const GOOGLE_TERMS_LINK = `${BLOB}/docs/providers.md#google-and-your-account`;
 export const TRUST_LINK = `${BLOB}/docs/terms.md`;
 
+// How CrewKite stands with the providers' terms, from docs/terms.md and ADR 0075. No provider has
+// approved CrewKite or ruled on it, so the copy says what it is designed to do and never that it
+// complies.
+export const TERMS = {
+  title: 'Designed to stay within each provider\'s terms',
+  text: 'This shaped how CrewKite works, and it cost a feature I wanted. I ruled out an automatic move to your second account when the first one hits a limit, because OpenAI and Anthropic both bar getting around a limit.',
+  points: [
+    { icon: 'terminal', t: 'The provider\'s own client', d: 'CrewKite starts each provider\'s client and changes nothing in it. It runs no proxy.' },
+    { icon: 'lock', t: 'Your own sign-in', d: 'You sign in through the provider. CrewKite never reads a client\'s credential files.' },
+    { icon: 'gauge', t: 'Every limit stands', d: 'Your plan\'s limits apply. At a limit, work goes to another provider, waits or stops.' },
+    { icon: 'coin-off', t: 'No surprise billing', d: 'CrewKite never falls back to paid API billing and never buys credits.' },
+  ],
+};
+
 // The provider rows. Plan lines follow docs/providers.md "Plans per family", read on 31 October 2026.
 export const FAMILIES = [
   {
     key: 'g', fam: 'g', tile: 'G', color: 'google', name: 'Google', tag: 'macOS only',
-    client: 'Antigravity, Google\'s coding client, on your Google account',
+    client: 'Antigravity, on your Google account', nod: 'is Google, through Antigravity.',
     notes: [
-      'As of 31 October 2026, Google gives accounts without a paid plan a quota that refreshes weekly. Google AI Pro refreshes every five hours until a weekly limit, and Google AI Ultra has the highest quota. Limits follow available capacity.',
+      'Antigravity is Google\'s coding client. As of 31 October 2026, Google gives accounts without a paid plan a quota that refreshes weekly. Google AI Pro refreshes every five hours until a weekly limit, and Google AI Ultra has the highest quota. Limits follow available capacity.',
       `${GOOGLE_TERMS} <a href="${GOOGLE_TERMS_LINK}">The dated links</a> are in the docs.`,
-      'A Google project key can also run text turns you assign by hand. The key stays in the Mac Keychain. I tested it on a free project and have not tested a paid one.',
+      'A Google project key can also run text turns you assign by hand. It works with free and paid projects, and CrewKite does not check which one you have. What Google may do with your text depends on that tier, so read its terms first. The key stays in the Mac Keychain. My recorded test was on a free project.',
     ],
   },
   {
     key: 'x', fam: 'g', tile: 'G', sub: 'x', color: 'google', name: 'Grok', tag: 'Optional',
-    client: 'Grok Build, xAI\'s coding client, on your Grok sign-in',
+    client: 'Grok Build, on your Grok sign-in', nod: 'is Grok. It Grok\'d itself into CrewKite.',
     notes: [
-      'Grok is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
+      'Grok Build is xAI\'s coding client, and Grok integrated itself into CrewKite. It is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
       'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok on macOS and have not checked it on Linux.',
     ],
   },
   {
     key: 'o', fam: 'o', tile: 'O', color: 'openai', name: 'OpenAI', tag: 'Second account in Preview',
-    client: 'Codex, OpenAI\'s coding client, on your OpenAI plan',
+    client: 'Codex, OpenAI\'s coding client, on your OpenAI plan', nod: 'is OpenAI, through Codex.',
     notes: [
       'As of 31 October 2026, OpenAI says its coding client is included in its Free, Go, Plus, Pro, Business, Edu and Enterprise plans. Usage limits depend on the plan, the model and the task.',
       'CrewKite runs this client in its own home with its own sign-in, so nothing it does shows in your own OpenAI app. A second account gets a folder of its own.',
@@ -61,7 +75,7 @@ export const FAMILIES = [
   },
   {
     key: 'a', fam: 'a', tile: 'A', color: 'anthropic', name: 'Anthropic', tag: 'Second account in Preview',
-    client: 'Claude Code, Anthropic\'s coding client, on your Anthropic plan',
+    client: 'Claude Code, Anthropic\'s coding client, on your Anthropic plan', nod: 'is Anthropic, through Claude Code.',
     notes: [
       'As of 31 October 2026, Anthropic includes its coding client in its Pro, Max, Team and Enterprise plans and leaves it out of Free. Pro and Max have a five-hour and a weekly limit. Ultra (formerly Max 20x) has a weekly limit only for verified accounts, as of November 2026; a newly opened Ultra account keeps a five-hour limit until Anthropic verifies it.',
       'A second account signs in from a terminal line CrewKite shows you, into a folder of its own.',
@@ -69,7 +83,7 @@ export const FAMILIES = [
   },
   {
     key: 'l', fam: 'l', tile: 'L', color: 'local', name: 'Local',
-    client: 'LM Studio or another OpenAI-compatible server, on your own hardware',
+    client: 'LM Studio or another OpenAI-compatible server, on your own hardware', nod: 'is Local, on your own hardware.',
     notes: [
       'As of 31 October 2026, LM Studio is free to use at home and at work. Speed and context follow your hardware.',
       'CrewKite runs the agent loop itself. It gives the model tools to read, search, edit and run commands in the thread\'s copy, and fits every prompt to the context the model reports. Models without native tool calling work too. Local connects with no token when the server has authentication off, and reconnects by itself when LM Studio restarts.',
@@ -94,13 +108,19 @@ export const ROADMAP_NEXT = [
     text: 'I start this after 1.1. Process groups, the control socket and the file trust checks all need a Windows version first.'
   },
   {
+    icon: 'captain',
+    title: 'CrewKite Captain',
+    tag: 'Planned for 1.2',
+    text: 'An orchestrator can tell you about every lane in its own plan. With several projects running, you still check each one and put the picture together yourself. Captain will be one thread that oversees all your projects and the work running in them, so you can see everything in flight and steer it from one place. It will be optional, and you will choose which provider runs it.'
+  },
+  {
     icon: 'gauge',
     title: 'Proposals from results',
     text: 'I want a recipe to propose changes based on its own run results. A change would apply only after I review it.'
   },
 ];
 export const ROADMAP_LATER = [
-  'The Google project key checked on a paid project, and the full Anthropic model list',
+  'The full Anthropic model list, checked model by model',
   'Grok checked on Linux',
   'Google, task writers, formatting and verification on Linux',
   'Large repository work off the main thread',

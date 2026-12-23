@@ -311,6 +311,10 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
     .nav-gh span { display: none; }
     .nav-link { padding: 0 var(--space-2); }
   }
+  /* A 360 px phone: the link to GitHub is also in the footer and the open source section. */
+  @media (max-width: 374px) { /* token-ok: the header stops fitting here */
+    .nav-gh { display: none; }
+  }
 
   .foot {
     border-top: 1px solid var(--border);

@@ -1,21 +1,49 @@
 ---
 // What 1.1.0 adds, as six cards. The figures are drawn for this page from the app's own cards and
-// strings, and each says so. Two of them answer: Continue on set 2 moves the thread, and the budget
-// slider runs a month's spend up to its limit. Without JavaScript every figure shows the state that
-// needs explaining (paused, and at 84%), and no control is shown.
+// strings, and each says so. Two of them answer: the two accounts card runs three small plans, and the
+// budget slider runs a month's spend up to its limit. Without JavaScript the first plan is ready and
+// the budget is at 84%, and no control for either is shown.
 import Icon from './Icon.astro';
 import KiteLive from './KiteLive.astro';
 import RailGauges from './RailGauges.astro';
 
 const sets = [
-  { n: 1, cells: [{ fam: 'o', tile: 'O', c: 'openai', k: 's1o', v: 0, was: 24 }, { fam: 'a', tile: 'A', c: 'anthropic', k: 's1a', v: 0, was: 16 }] },
-  { n: 2, cells: [{ fam: 'o', tile: 'O', sub: '2', c: 'openai', k: 's2o', v: 72, was: 72 }, { fam: 'a', tile: 'A', sub: '2', c: 'anthropic', k: 's2a', v: 58, was: 58 }] },
+  { n: 1, cells: [{ fam: 'o', tile: 'O', c: 'openai', k: 'o1' }, { fam: 'a', tile: 'A', c: 'anthropic', k: 'a1' }] },
+  { n: 2, cells: [{ fam: 'o', tile: 'O', sub: '2', c: 'openai', k: 'o2' }, { fam: 'a', tile: 'A', sub: '2', c: 'anthropic', k: 'a2' }] },
+];
+// The three plans of the two accounts card. `left` is where each account starts. A row's steps run in
+// order. One written "Review<1" waits for step 1 of the first row. site.js holds the app's rules: an
+// account does one thing at a time, and a step that opens on an account at its 1% usage stop opens on
+// Google, inside the same set.
+const slice = (id: number, title: string, fam: string, set: number) => ({ id, name: `Slice ${id}`, title, fam, set, steps: 'Build,Fix' });
+const scenes = [
+  {
+    id: 'lanes', h: 'Four lanes at once',
+    p: 'An account works on one lane at a time. With both sets on the plan, four lanes run side by side.',
+    left: { o1: 81, a1: 64, o2: 72, a2: 58 },
+    rows: [slice(1, 'Add netMinor', 'a', 1), slice(2, 'Check the input', 'o', 1), slice(3, 'Update the cart', 'a', 2), slice(4, 'Write the tests', 'o', 2)],
+  },
+  {
+    id: 'roles', h: 'A builder and a reviewer at the same time',
+    p: 'Put the builder on one Anthropic account and the reviewer on the other. A review runs while the next slice is built.',
+    left: { o1: 81, a1: 64, o2: 72, a2: 58 },
+    rows: [
+      { id: 1, name: 'Builder', title: 'Opus 5.6', fam: 'a', set: 1, steps: 'Build 1,Build 2,Build 3' },
+      { id: 2, name: 'Reviewer', title: 'Opus 5.6', fam: 'a', set: 2, steps: 'Review 1<1,Review 2<2,Review 3<3' },
+    ],
+  },
+  {
+    id: 'stop', h: 'A usage stop moves one lane',
+    p: 'When an account reaches its usage stop, that lane\'s next step opens on another provider. The other lanes carry on.',
+    left: { o1: 81, a1: 8, o2: 72, a2: 58 },
+    rows: [slice(1, 'Add netMinor', 'a', 1), slice(2, 'Check the input', 'o', 1), slice(3, 'Update the cart', 'a', 2)],
+  },
 ];
 const also = [
-  { t: 'Plan lanes take a set each', d: 'Before Run, put a lane on set 1 or set 2 and both subscriptions work on one plan.' },
+  { t: 'Tool calls fold into one line', d: 'They sit between the paragraphs they belong to, with a live count. Failures stay open.' },
   { t: 'Persistent effort on OpenAI', d: 'It shows when your account and model offer it. The loop moves while the turn runs.', loop: true },
-  { t: 'Google connects in one step', d: 'The risk checkbox is gone. As I read Google\'s terms on 12 December 2026, they allow an interface like this one over its unmodified agent.' },
-  { t: 'A Google project key', d: 'It runs text turns you assign on macOS and stays in the Keychain.' },
+  { t: 'Google connects in one step', tag: 'Designed to stay within Google\'s terms', d: 'The risk checkbox is gone. As I read Google\'s terms on 12 December 2026, they allow an interface like this one over its unmodified agent.' },
+  { t: 'A Google project key', d: 'It runs text turns you assign on macOS, on a free or a paid project, and stays in the Keychain.' },
   { t: 'Three chat text sizes', d: 'Small, Medium and Large, under Settings > App > General.' },
   { t: 'A refused first message stays', d: 'It waits in the composer when you open the thread again.' },
 ];
@@ -30,44 +58,66 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
     </div>
 
     <div class="bento">
-      <!-- Account sets -->
-      <article class="nc nc-7 spot reveal">
-        <div class="nc-copy">
-          <h3>Two accounts, and you choose when to switch <span class="tag">Preview</span></h3>
-          <p>An account set is one OpenAI account and one Anthropic account. A thread starts on set 1. When every provider in the set reaches its limit, the thread pauses and asks. Work never moves to your other account until you click.</p>
+      <!-- Two accounts -->
+      <article class="nc nc-12 duo-card spot reveal" data-sets data-step="ready">
+        <div class="duo-copy">
+          <h3>Two accounts, one crew <span class="tag">Preview</span></h3>
+          <p>If you pay for two OpenAI or two Anthropic subscriptions, CrewKite puts both to work on one plan. An account set is one account from each provider. You put every lane or role on set 1 or set 2, and each account keeps its own sign-in, usage and limits.</p>
+          <ul class="scenes">
+            {scenes.map((s, i) => (
+              <li class:list={['scene', i === 0 && 'on']} data-scene={s.id}>
+                <h4 id={`scene-${s.id}`}>{s.h}</h4>
+                <p>{s.p}</p>
+                <button class="scene-go" type="button" aria-labelledby={`scene-${s.id}`} aria-pressed={i === 0 ? 'true' : 'false'} hidden></button>
+              </li>
+            ))}
+          </ul>
+          <p class="duo-terms">At a limit, a lane never moves to your other account at the same provider. <a href="#terms">How CrewKite works with provider terms</a></p>
         </div>
-        <figure class="fig sets" data-sets data-step="paused" aria-label="Illustration: both accounts in set 1 reach their limit, the thread pauses, and Continue on set 2 moves it to the second accounts.">
+        <figure class="fig sets" aria-label="Illustration: a small plan on two account sets. You choose the set for each lane or role, run the plan and see which account does each step.">
           <div class="sets-top" aria-hidden="true">
             {sets.map((s) => (
-              <div class={`set set-${s.n}`}>
+              <div class="set" data-set={s.n}>
                 <span class="set-n">Set {s.n}</span>
                 {s.cells.map((c) => (
-                  <span class="set-c" style={`--c:var(--family-${c.c}-fill)`}>
+                  <span class="set-c" data-account={c.k} style={`--c:var(--family-${c.c}-fill)`}>
                     <span class={`fam fam-${c.fam}`}><span>{c.tile}{c.sub && <sub>{c.sub}</sub>}</span></span>
-                    <span class="set-bar"><i data-k={c.k} data-from={c.was} style={`--v:${c.v}`}></i></span>
-                    <b><span data-kt={c.k}>{c.v}</span>%</b>
+                    <span class="set-bar"><i data-k={c.k} style={`--v:${scenes[0].left[c.k as 'o1']}`}></i></span>
+                    <b><span data-kt={c.k}>{scenes[0].left[c.k as 'o1']}</span>%</b>
                   </span>
                 ))}
               </div>
             ))}
           </div>
-          <div class="sets-body">
-            <div class="sets-run" aria-hidden="true"><span class="spin"></span>Slice 2 of 4 is running on set 1</div>
-            <div class="sets-card">
-              <p>Every provider on set 1 reached its limit. The thread paused with its checkpoint.</p>
-              <div class="sets-act">
-                <span class="pbtn" data-sets-static>Continue on set 2</span>
-                <button class="pbtn pbtn-go" type="button" data-sets-go hidden>Continue on set 2</button>
-                <span class="pbtn" aria-hidden="true">Wait for reset</span>
-                <span class="pbtn" aria-hidden="true">Choose a provider by hand</span>
-              </div>
-            </div>
-            <div class="sets-two" role="status">
-              <p class="sets-line" data-sets-line></p>
-              <button class="link-btn" type="button" data-sets-again hidden>Show it again</button>
-            </div>
+          <div class="plans">
+            {scenes.map((s, i) => (
+              <ol class="lanes" data-plan={s.id} data-left={JSON.stringify(s.left)} hidden={i > 0}>
+                {s.rows.map((l) => (
+                  <li class="lane" data-lane={l.id} data-fam={l.fam} data-now={l.fam} data-steps={l.steps}>
+                    <span class="lane-t" aria-hidden="true"><span class="fam fam-o"><span>O<sub>2</sub></span></span><span class="fam fam-a"><span>A<sub>2</sub></span></span><span class="fam fam-g">G</span></span>
+                    <span class="lane-n"><b>{l.name}</b><span>{l.title}</span></span>
+                    <span class="lane-track" aria-hidden="true"></span>
+                    <fieldset class="lane-set">
+                      <legend class="sr">Account set for {l.name.toLowerCase()}</legend>
+                      {[1, 2].map((n) => <label><input class="sr" type="radio" name={`${s.id}-${l.id}`} value={n} checked={n === l.set} /><span>Set {n}</span></label>)}
+                    </fieldset>
+                  </li>
+                ))}
+              </ol>
+            ))}
           </div>
-          <figcaption>Drawn for this page with the app's own words.</figcaption>
+          <dl class="race" aria-hidden="true">
+            <dt>This setup</dt><dd><i data-race="mine"></i></dd>
+            <dt>All on set 1</dt><dd><i data-race="one"></i></dd>
+          </dl>
+          <div class="sets-foot">
+            <p role="status" data-sets-line>Plan ready. Check where each slice goes, then run it.</p>
+            <span class="sets-act" data-sets-ctl hidden>
+              <button class="pbtn" type="button" data-sets-reset>Reset</button>
+              <button class="pbtn pbtn-go" type="button" data-sets-go>Run</button>
+            </span>
+          </div>
+          <figcaption>Drawn for this page. Readings and times are samples.</figcaption>
         </figure>
       </article>
 
@@ -80,28 +130,6 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
         <figure class="fig rail-fig" data-tips aria-label="Illustration of the rail: gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line with no gauge.">
           <div aria-hidden="true"><RailGauges large tips /></div>
           <figcaption data-tip-out>Drawn for this page. Readings are samples.</figcaption>
-        </figure>
-      </article>
-
-      <!-- Budgets -->
-      <article class="nc nc-5 spot reveal" style="--spot:var(--amber)">
-        <div class="nc-copy">
-          <h3>A monthly budget on each API connection</h3>
-          <p>At the budget, the next turn is refused before it is sent. A turn already running finishes, so spend can pass the number you set. One more cap can cover every connection.</p>
-        </div>
-        <figure class="fig bud" data-bud data-state="warn" aria-label="Illustration: an API connection with a $50 monthly budget and $42.10 spent.">
-          <div class="bud-row" aria-hidden="true">
-            <span class="fam fam-a">A</span><span class="bud-api">API</span>
-            <span class="bud-bar"><i style="--v:84.2" data-bud-fill></i></span>
-            <b><span data-bud-n>$42.10</span> / $50</b>
-          </div>
-          <label class="bud-range" data-bud-control hidden>
-            <span>Spend this month</span>
-            <input type="range" min="0" max="5600" step="10" value="4210" data-bud-input aria-valuetext="$42.10 of $50" />
-          </label>
-          <p class="bud-msg" data-bud-msg>$42.10 spent this month, 84% of the $50 budget. The next turn is sent.</p>
-          <div class="bud-act" aria-hidden="true"><span class="pbtn">Raise budget</span><span class="pbtn">Wait for next month</span></div>
-          <figcaption>Drawn for this page. A turn whose client reports no cost counts as nothing.</figcaption>
         </figure>
       </article>
 
@@ -131,7 +159,7 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
         <ul class="also">
           {also.map((a) => (
             <li>
-              <b>{a.t}{a.loop && <svg class="loop" viewBox="0 0 24 14" width="20" height="12" fill="none" aria-hidden="true"><path d={loop} opacity="0.4" /><path d={loop} pathLength="100" stroke-dasharray="22 78" /></svg>}</b>
+              <b>{a.t}{a.loop && <svg class="loop" viewBox="0 0 24 14" width="20" height="12" fill="none" aria-hidden="true"><path d={loop} opacity="0.4" /><path d={loop} pathLength="100" stroke-dasharray="22 78" /></svg>}{a.tag && <a class="tag" href="#terms">{a.tag}</a>}</b>
               <span>{a.d}</span>
             </li>
           ))}
@@ -139,8 +167,30 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
         <p class="nc-more"><a class="arrow-link" href="/download#new">Everything in 1.1.0 <Icon name="arrow" size={16} /></a></p>
       </article>
 
+      <!-- Budgets -->
+      <article class="nc nc-5 spot reveal" style="--spot:var(--amber)">
+        <div class="nc-copy">
+          <h3>A monthly budget on each API connection</h3>
+          <p>At the budget, the next turn is refused before it is sent. A turn already running finishes, so spend can pass the number you set. One more cap can cover every connection.</p>
+        </div>
+        <figure class="fig bud" data-bud data-state="warn" aria-label="Illustration: an API connection with a $50 monthly budget and $42.10 spent.">
+          <div class="bud-row" aria-hidden="true">
+            <span class="fam fam-a">A</span><span class="bud-api">API</span>
+            <span class="bud-bar"><i style="--v:84.2" data-bud-fill></i></span>
+            <b><span data-bud-n>$42.10</span> / $50</b>
+          </div>
+          <label class="bud-range" data-bud-control hidden>
+            <span>Spend this month</span>
+            <input type="range" min="0" max="5600" step="10" value="4210" data-bud-input aria-valuetext="$42.10 of $50" />
+          </label>
+          <p class="bud-msg" data-bud-msg>$42.10 spent this month, 84% of the $50 budget. The next turn is sent.</p>
+          <div class="bud-act" aria-hidden="true"><span class="pbtn">Raise budget</span><span class="pbtn">Wait for next month</span></div>
+          <figcaption>Drawn for this page. A turn whose client reports no cost counts as nothing.</figcaption>
+        </figure>
+      </article>
+
       <!-- Grok -->
-      <article class="nc nc-5 spot reveal" style="--spot:var(--family-google)">
+      <article class="nc nc-12 spot reveal" style="--spot:var(--family-google)">
         <div class="grok">
           <KiteLive lit={['g', 'x']} class="grok-kite" />
           <div class="nc-copy">
@@ -169,6 +219,7 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
   .nc > * { position: relative; z-index: 1; }
   .nc-7 { grid-column: span 7; }
   .nc-5 { grid-column: span 5; }
+  .nc-12 { grid-column: 1 / -1; }
   .nc h3 { font-size: var(--text-h3); line-height: var(--text-h3-lh); }
   .nc-copy p { margin-top: var(--space-3); max-width: var(--measure); color: var(--text-muted); }
   .nc-more { margin-top: auto; }
@@ -196,7 +247,22 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
   .link-btn { padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .link-btn:hover { color: var(--text); }
 
-  /* Account sets. The three states share one grid cell, so the figure keeps its height. */
+  /* Two accounts. The copy picks the plan and the figure runs it. A row's track is a clock: a step
+     starts where the account became free, so work side by side ends early and leaves the track empty. */
+  .duo-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-10); align-items: stretch; }
+  .duo-copy { display: flex; flex-direction: column; }
+  .duo-copy > p { margin-top: var(--space-3); color: var(--text-muted); }
+  .scenes { list-style: none; margin: var(--space-6) 0; padding: 0; display: grid; gap: var(--space-2); }
+  .scene { position: relative; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border); transition: border-color var(--duration-moderate) var(--ease-out), background var(--duration-moderate) var(--ease-out); }
+  .scene:hover { border-color: var(--border-strong); }
+  :global(.js) .scene.on { border-color: var(--accent); background: var(--accent-soft); }
+  .scene h4 { margin: 0; font-size: var(--text-ui); line-height: var(--text-ui-lh); font-weight: var(--weight-semibold); }
+  .scene p { margin: var(--space-1) 0 0; font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .scene-go { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+  .duo-copy > .duo-terms { margin-top: auto; font-size: var(--text-md); line-height: var(--text-md-lh); }
+  .duo-terms a { color: var(--text); text-underline-offset: 3px; }
+  .sets { display: flex; flex-direction: column; margin: 0; scroll-margin-top: calc(var(--header-height) + var(--subnav-height) + var(--space-4)); }
+  .sets figcaption { margin-top: auto; padding-top: var(--space-4); }
   .sets-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
   .set {
     display: grid;
@@ -213,20 +279,48 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
   .set-c b { font-weight: var(--weight-medium); text-align: right; font-variant-numeric: tabular-nums; }
   .set-bar { height: 4px; border-radius: var(--radius-sm); background: var(--border-strong); overflow: hidden; }
   .set-bar i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--c); }
-  .sets[data-step='run'] .set-1,
-  .sets[data-step='paused'] .set-1,
-  .sets[data-step='two'] .set-2 { border-color: var(--accent); }
-  .sets[data-step='two'] .set-1 { opacity: 0.55; }
-  .sets-body { display: grid; margin-top: var(--space-3); }
-  .sets-body > * { grid-area: 1 / 1; transition: opacity var(--duration-moderate) var(--ease-out), transform var(--duration-moderate) var(--ease-out), visibility var(--duration-moderate); }
-  .sets-run, .sets-two { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
-  .sets-card { padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border-strong); background: var(--surface); font-size: var(--text-md); }
-  .sets-act { margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .sets:not([data-step='run']) .sets-run,
-  .sets:not([data-step='paused']) .sets-card,
-  .sets:not([data-step='two']) .sets-two { opacity: 0; visibility: hidden; transform: translateY(6px); }
-  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--blue); animation: spin 0.9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .set.on { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+  .set-c .fam { transition: box-shadow var(--duration-moderate) var(--ease-out); }
+  .set-c.on .fam { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+  .plans { display: grid; margin-top: var(--space-3); }
+  .lanes { list-style: none; margin: 0; padding: 0; align-self: start; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+  .lanes[hidden] { display: none; }
+  .lane { display: grid; grid-template-columns: auto minmax(0, 8.5em) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3); font-size: var(--text-sm); }
+  .lane + .lane { border-top: 1px solid var(--border); }
+  .lane-t { display: grid; }
+  .lane-t .fam { grid-area: 1 / 1; opacity: 0; transform: scale(0.8); transition: opacity var(--duration-moderate) var(--ease-out), transform var(--duration-moderate) var(--ease-glide); }
+  .lane[data-now='o'] .fam-o, .lane[data-now='a'] .fam-a, .lane[data-now='g'] .fam-g { opacity: 1; transform: none; }
+  .lane:has([value='1']:checked) .lane-t sub { display: none; }
+  .lane-n { display: grid; min-width: 0; line-height: 1.35; }
+  .lane-n b { font-weight: var(--weight-medium); }
+  .lane-n span { font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lane-track { position: relative; height: 28px; border-radius: var(--radius-sm); background: var(--sidebar); overflow: hidden; }
+  .lane-track :global(i) { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * 1%); width: calc(var(--w) * 1%); display: flex; align-items: center; border-radius: var(--radius-sm); border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 26%, var(--surface)); color: var(--text); font: var(--weight-medium) var(--text-xs) / 1 var(--font-sans); white-space: nowrap; overflow: hidden; }
+  .lane-track :global(i > span) { padding: 0 var(--space-2); }
+  .lane-track :global(i.num) { justify-content: center; }
+  .lane-track :global(i.num > span) { padding: 0; }
+  .lane-track :global([data-c='o']) { --c: var(--family-openai-fill); }
+  .lane-track :global([data-c='a']) { --c: var(--family-anthropic-fill); }
+  .lane-track :global([data-c='g']) { --c: var(--family-google-fill); }
+  .lane-set { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .lane-set label { position: relative; cursor: pointer; }
+  .lane-set label > span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid transparent; font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; transition: border-color var(--duration-base), color var(--duration-base), opacity var(--duration-base); }
+  .lane-set label:hover > span { color: var(--text); }
+  .lane-set input:checked + span { border-color: var(--accent); color: var(--text); }
+  .lane-set input:focus-visible + span { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .lane-set:disabled label { cursor: default; }
+  .lane-set:disabled input:not(:checked) + span { opacity: 0.4; }
+  .lane-set:disabled input:checked + span { border-color: var(--border-strong); }
+  /* The race: how long this setup takes beside the same plan with every row on set 1. */
+  .race { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
+  .race dd { margin: 0; height: 6px; border-radius: var(--radius-sm); background: var(--border); overflow: hidden; }
+  .race i { display: block; height: 100%; width: calc(var(--w, 0) * 1%); border-radius: inherit; background: var(--text-dim); }
+  .race [data-race='mine'] { background: var(--accent); }
+  .sets-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-4); min-height: 3.2em; font-size: var(--text-md); line-height: var(--text-md-lh); }
+  .sets-act { display: flex; gap: var(--space-2); flex: none; }
+  .sets-act[hidden] { display: none; }
+  .sets-act .pbtn { cursor: pointer; }
+  .sets-act .pbtn:disabled { opacity: 0.45; cursor: default; }
 
   .rail-fig { padding: var(--space-4); }
   .rail-fig figcaption { padding: 0 var(--space-2); min-height: 1.5em; }
@@ -280,8 +374,10 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
 
   .also { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
   .also li { display: grid; gap: var(--space-1); align-content: start; font-size: var(--text-md); line-height: var(--text-md-lh); }
-  .also b { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); font-size: var(--text-ui); }
+  .also b { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-weight: var(--weight-semibold); font-size: var(--text-ui); }
   .also span { color: var(--text-muted); }
+  .also .tag { text-decoration: none; transition: color var(--duration-base), border-color var(--duration-base); }
+  .also .tag:hover { color: var(--text); border-color: var(--accent); }
   .loop { stroke: var(--persistent); stroke-width: 2; stroke-linecap: round; flex: none; }
   .in .loop path:last-child { animation: loop 1.8s linear infinite; }
   @keyframes loop { to { stroke-dashoffset: -100; } }
@@ -302,10 +398,17 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
   }
   @media (max-width: 1023px) {
     .nc-7, .nc-5 { grid-column: 1 / -1; }
+    .duo-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+    .duo-copy > .duo-terms { margin-top: 0; }
   }
   @media (max-width: 767px) {
     .nc { padding: var(--space-6) var(--space-4); }
     .fig { padding: var(--space-4) var(--space-3); }
+    .lane { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); }
+    .lane-track { grid-column: 1 / -1; grid-row: 2; }
+    .sets-foot { flex-direction: column; align-items: stretch; min-height: 7.6em; justify-content: flex-start; }
+    .sets-foot p { min-height: 3.2em; }
+    .sets-act .pbtn { flex: 1; justify-content: center; min-height: 40px; }
     .also { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
     .flow-in { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
     .flow-s { grid-template-columns: repeat(3, minmax(0, 1fr)); }

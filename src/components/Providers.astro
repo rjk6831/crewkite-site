@@ -2,35 +2,47 @@
 // The five providers beside the kite the app draws. Pointing at a row, focusing it or opening it
 // lights its slice. Each row opens on the dated plan note. Order is Google, Grok, OpenAI, Anthropic,
 // Local everywhere in the app; it is display order and never decides which provider runs.
+// The rows follow the rail: Google and Grok share the first one, a half each. Opening a half shows its
+// notes across the whole row and closes the other half. Each slice carries its provider's letter, the line
+// under the kite says which one is lit, and site.js draws a kite line from Gx to the Grok half.
 import KiteLive from './KiteLive.astro';
 import Icon from './Icon.astro';
 import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
+const rows = [...new Set(FAMILIES.map((f) => f.fam))].map((fam) => FAMILIES.filter((f) => f.fam === fam));
 ---
 <div class="prov" data-prov>
   <div class="prov-side">
-    <KiteLive tail class="prov-kite" />
-    <p class="prov-nod">{GOAL_NOD}</p>
+    <KiteLive tail letters class="prov-kite" />
+    <p class="prov-nod">
+      <span class="on" data-nod="">{GOAL_NOD}</span>
+      {FAMILIES.map((f) => <span data-nod={f.key} aria-hidden="true"><b style={`color:var(--family-${f.color})`}>{f.tile}{f.sub && <sub>{f.sub}</sub>}</b> {f.nod}</span>)}
+    </p>
   </div>
   <div class="prov-list">
-    {FAMILIES.map((f) => (
-      <details class="pv reveal" data-prov-row={f.key} style={`--c:var(--family-${f.color})`}>
-        <summary>
-          <span class={`fam fam-${f.fam}`}><span>{f.tile}{f.sub && <sub>{f.sub}</sub>}</span></span>
-          <span class="pv-main">
-            <span class="pv-name"><b>{f.name}</b>{f.tag && <span class="tag">{f.tag}</span>}</span>
-            <span class="pv-client">{f.client}</span>
-          </span>
-          <Icon name="plus" size={18} />
-        </summary>
-        <div class="pv-more">{f.notes.map((n) => <p set:html={n} />)}</div>
-      </details>
+    {rows.map((row) => (
+      <div class:list={['pv', 'reveal', row.length > 1 && 'pv-pair']} style={`--c:var(--family-${row[0].color})`}>
+        {row.map((f) => (
+          <details data-prov-row={f.key} name={row.length > 1 ? `prov-${f.fam}` : undefined}>
+            <summary>
+              <span class={`fam fam-${f.fam}`}><span>{f.tile}{f.sub && <sub>{f.sub}</sub>}</span></span>
+              <span class="pv-main">
+                <span class="pv-name"><b>{f.name}</b>{f.tag && <span class="tag">{f.tag}</span>}</span>
+                <span class="pv-client">{f.client}</span>
+              </span>
+              <Icon name="plus" size={18} />
+            </summary>
+            <div class="pv-more">{f.notes.map((n) => <p set:html={n} />)}</div>
+          </details>
+        ))}
+      </div>
     ))}
     <p class="prov-note">{LINUX_LINE}</p>
   </div>
+  <svg class="prov-line" aria-hidden="true"><path class="l-glow" /><path class="l-line" /><circle class="l-knot" /><circle class="l-knot" /><circle class="l-bead" /></svg>
 </div>
 
 <style>
-  .prov { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: var(--space-16); align-items: start; }
+  .prov { position: relative; padding-top: var(--space-8); display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: var(--space-16); align-items: start; }
   .prov-side { position: sticky; top: calc(var(--header-height) + var(--subnav-height) + var(--space-6)); display: grid; justify-items: center; gap: var(--space-6); padding: var(--space-6) 0; }
   .prov-side::before {
     content: '';
@@ -41,7 +53,19 @@ import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
     pointer-events: none;
   }
   .prov-side > :global(.prov-kite) { position: relative; width: min(230px, 60%); }
-  .prov-nod { position: relative; font-size: var(--text-sm); color: var(--text-dim); }
+  .prov-side :global([data-slice]) { cursor: pointer; }
+  .prov-nod { position: relative; display: grid; justify-items: center; font-size: var(--text-sm); color: var(--text-dim); white-space: nowrap; }
+  .prov-nod > span { grid-area: 1 / 1; opacity: 0; translate: 0 6px; transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-moderate) var(--ease-out); }
+  .prov-nod > .on { opacity: 1; translate: 0 0; transition-delay: var(--duration-instant); }
+  .prov-nod > :not(.on) { user-select: none; }
+  .prov-nod sub { font-size: 0.72em; line-height: 0; }
+  .prov-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; --c: var(--family-google); }
+  .prov-line path { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+  .l-line { stroke-width: 1.75; }
+  .prov-line .l-glow { stroke-width: 7; opacity: 0; transition: opacity var(--duration-slow) var(--ease-out); }
+  .prov-line.lit .l-glow { opacity: 0.22; }
+  .l-knot { fill: var(--c); }
+  .l-bead { fill: var(--text); }
   .prov-list { display: grid; gap: var(--space-3); }
   .pv {
     border-radius: var(--radius-lg);
@@ -49,11 +73,11 @@ import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
     background: var(--surface);
     overflow: hidden;
   }
-  .pv:is(:hover, :focus-within, [open]) { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); }
+  .pv:is(:hover, :focus-within, :has([open])) { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); }
   .pv summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); cursor: pointer; list-style: none; }
   .pv summary::-webkit-details-marker { display: none; }
   .pv summary :global(svg) { color: var(--text-dim); transition: transform var(--duration-base) var(--ease-out); }
-  .pv[open] summary :global(svg) { transform: rotate(45deg); color: var(--accent); }
+  .pv [open] summary :global(svg) { transform: rotate(45deg); color: var(--accent); }
   .pv summary .fam { width: 34px; height: 34px; font-size: var(--text-md); border-radius: var(--radius-sm); }
   .pv-main { display: grid; gap: var(--space-0-5); min-width: 0; }
   .pv-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-lg); line-height: 1.35; }
@@ -63,8 +87,25 @@ import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
   .pv-more p { max-width: 64ch; }
   .pv-more :global(a) { color: var(--text); text-underline-offset: 3px; }
   .pv-more :global(code) { color: var(--text); }
-  .pv::details-content { block-size: 0; overflow: hidden; transition: block-size var(--duration-moderate) var(--ease-out), content-visibility var(--duration-moderate) allow-discrete; }
-  .pv[open]::details-content { block-size: auto; }
+  .pv details::details-content { block-size: 0; overflow: hidden; transition: block-size var(--duration-moderate) var(--ease-out), content-visibility var(--duration-moderate) allow-discrete; }
+  .pv details[open]::details-content { block-size: auto; }
+  .pv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .pv-pair summary { height: 100%; padding-inline: var(--space-4); gap: var(--space-3); transition: background var(--duration-base); }
+  .pv:has(> .lit) { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); }
+  .pv summary .fam { transition: scale var(--duration-moderate) var(--ease-glide); }
+  .pv .lit summary .fam { scale: 1.12; }
+  .pv-pair summary:is(:hover, :focus-visible), .pv-pair .lit summary, .pv-pair [open] summary { background: color-mix(in srgb, var(--c) 8%, transparent); }
+  .pv-pair summary:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
+  .pv-pair details + details summary { border-left: 1px solid var(--border); }
+  /* The halves sit in one grid with the two sets of notes under them, each as wide as the row. A browser
+     that can't style the notes box on its own opens them inside the half. */
+  @supports selector(::details-content) {
+    .pv-pair { align-items: stretch; }
+    .pv-pair details { display: contents; }
+    .pv-pair summary { grid-row: 1; }
+    .pv-pair details::details-content { grid-column: 1 / -1; min-width: 0; }
+    .pv-pair .pv-more { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  }
   .prov-note { margin-top: var(--space-2); font-size: var(--text-ui); color: var(--text-muted); }
   @media (max-width: 1023px) {
     .prov { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
@@ -74,5 +115,9 @@ import { FAMILIES, GOAL_NOD, LINUX_LINE } from '../data/copy.js';
   @media (max-width: 767px) {
     .pv summary { padding: var(--space-4); gap: var(--space-3); }
     .pv-more { padding: 0 var(--space-4) var(--space-4); }
+    .pv-pair summary { padding-inline: var(--space-3); gap: var(--space-2); }
+    .pv-pair .pv-client { display: none; }
+    .pv-pair .pv-name { display: grid; }
+    .pv-pair .tag { padding: 0; border: 0; background: none; }
   }
 </style>

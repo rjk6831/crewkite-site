@@ -13,8 +13,8 @@ import Showcase from '../components/Showcase.astro';
 import NewIn from '../components/NewIn.astro';
 import Features from '../components/Features.astro';
 import Providers from '../components/Providers.astro';
-import { REPO, BLOB, HERO_SUB, VERSION_FALLBACK, CREW } from '../data/site.js';
-import { PROVIDERS_LEDE, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
+import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
+import { PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
 const faqs = [
   {
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Can I connect two accounts from the same provider?',
-    a: `<p>Yes, for OpenAI and Anthropic, and it is a Preview. Each account signs in through the provider's own client in its own folder and keeps its own usage, limits and credit switch. A limit on one account never moves work to the other by itself. Read your provider's terms on multiple accounts first. As of 9 December 2026, neither OpenAI nor Anthropic had ruled on software that moves a job between one person's two accounts, and that risk is yours.</p>`,
+    a: `<p>Yes, for OpenAI and Anthropic, and it is a Preview. Each account signs in through the provider's own client in its own folder and keeps its own usage, limits and credit switch. You choose which account each lane of a plan runs on. At a limit, a lane goes to another provider and never to your other account at the same one.</p><p>Read your provider's terms on multiple accounts first. I read OpenAI's and Anthropic's on 9 December 2026. Both bar getting around a rate limit, and neither names CrewKite. If you hold two paid accounts, that risk is yours.</p>`,
   },
   {
     q: 'Do I sign in every time?',
@@ -43,12 +43,17 @@ const faqs = [
   },
   {
     q: 'Is my code sent anywhere?',
-    a: `<p>Only where your provider's client sends it when you run a turn there. A Google project key sends that turn's text straight to Google's API. CrewKite has no telemetry, no account and no server of its own. A Local thread stays with the server you connected. Every thread works in its own copy, and your checkout changes only when you accept a branch.</p>`,
+    a: `<p>Only where your provider's client sends it when you run a turn there. A Google project key sends that turn's text straight to Google's API. What a provider may keep or train on follows its own policy for your plan or API tier. Those policies differ and can change, so check yours. CrewKite has no telemetry, no account and no server of its own. A Local thread stays with the server you connected. Every thread works in its own copy, and your checkout changes only when you accept a branch.</p>`,
   },
   {
     id: 'google-terms',
-    q: 'Will my provider ban my account?',
-    a: `<p>I can't promise what a provider will do. CrewKite runs each provider's own client on your own sign-in and changes nothing in it. ${GOOGLE_TERMS} None of the other providers' terms names CrewKite either. <a href="${TRUST_LINK}">The terms page</a> says what I read for each provider and when.</p>`,
+    q: 'Does CrewKite follow each provider\'s terms?',
+    a: `<p>I designed it to stay within them. It runs each provider's own client on your own sign-in, changes nothing in that client and never reads its credential files. It never moves work to your second account at the same provider by itself.</p><p>No provider has approved CrewKite. ${GOOGLE_TERMS.replace(' Google has not approved CrewKite.', '')} None of the other providers' terms names CrewKite. <a href="${TRUST_LINK}">The terms page</a> says what I read for each provider and when.</p>`,
+  },
+  {
+    id: 'terms-risk',
+    q: 'Can a provider still limit or ban my account?',
+    a: `<p>Yes. Terms and usage guidelines are broad, and providers change them often. Roots No Limits LLC does its best to keep CrewKite within them. It can't guarantee that CrewKite always is, or how a provider will apply its terms to your account.</p><p>You agree to a provider's terms when you connect it. Read the current version for your own account and plan before you use it with CrewKite, and check it again when it changes. To the extent the law allows, Roots No Limits LLC is not responsible for a limited or closed account, a charge or any other loss that comes from a provider's terms or how the provider applies them. CrewKite comes as is, with no warranty, under the Apache License 2.0.</p>`,
   },
   {
     q: 'Does it run on Linux or Windows?',
@@ -79,8 +84,11 @@ const faqs = [
         <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: second accounts, API budgets and Grok</span>
         <Icon name="arrow" size={14} />
       </a>
-      <h1 id="hero-h" class="reveal">One desktop workspace for <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span></h1>
+      <h1 id="hero-h" class="reveal">Put <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span> to work as one crew</h1>
       <p class="hero-sub reveal">{HERO_SUB}</p>
+      <ul class="hero-caps reveal">
+        {HERO_CAPS.map((c) => <li><a href={c.href}><Icon name={c.icon as any} size={16} />{c.t}</a></li>)}
+      </ul>
       <div class="hero-cta reveal">
         <Download variant="hero" />
         <a class="btn btn-ghost" href={REPO}>
@@ -119,8 +127,8 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Features</span>
-        <h2 id="feat-h" class="h2">What CrewKite does</h2>
-        <p class="lede">Each provider's own client does the work, on your sign-in and your plan. CrewKite runs them as one crew, moves the work at a limit, and keeps your checkout as it is until you accept a change.</p>
+        <h2 id="feat-h" class="h2">Get full use out of the plans you pay for</h2>
+        <p class="lede">The controller shares out a plan's slices by difficulty and by the allowance each agent has left. Each provider's own client does the work on your sign-in, inside that plan's limits, and your checkout stays as it is until you accept a change.</p>
       </div>
       <Features />
     </div>
@@ -135,6 +143,17 @@ const faqs = [
         <p class="lede">{PROVIDERS_LEDE}</p>
       </div>
       <Providers />
+
+      <div class="terms reveal" id="terms">
+        <div class="terms-copy">
+          <h3>{TERMS.title}</h3>
+          <p>{TERMS.text}</p>
+          <p>Provider terms are broad and change often, and no provider has approved CrewKite. Check the terms for your own account. <a href={TRUST_LINK}>The terms page</a> says what I read for each provider and when, and <a href="#terms-risk">the FAQ</a> says what I can't promise.</p>
+        </div>
+        <ul class="terms-list">
+          {TERMS.points.map((x) => <li><span class="terms-i"><Icon name={x.icon as any} size={18} /></span><div><h4>{x.t}</h4><p>{x.d}</p></div></li>)}
+        </ul>
+      </div>
 
       <div class="blk blk-split blk-first reveal">
         <div class="blk-copy">
@@ -180,13 +199,10 @@ const faqs = [
       <div class="blk reveal" id="accounts">
         <div class="blk-copy">
           <h3>Two account sets <span class="tag">Preview</span></h3>
-          <p>Set 1 holds your first OpenAI and Anthropic sign-ins. Set 2 holds the second ones. Google, Grok and Local belong to both. A limit on one account never moves work to the other, directly or through another provider, so the second account runs only when you say so.</p>
+          <p>Set 1 holds your first OpenAI and Anthropic sign-ins. Set 2 holds the second ones. Google, Grok and Local belong to both. Before Run, the plan card has a set beside each lane, and lanes on both sets run at the same time. At a limit, a lane never moves to your other account at the same provider, directly or through another provider.</p>
         </div>
         <div class="duo">
-          <div class="stack">
-            <Shot id="account-two" />
-            <Shot id="limit-set" />
-          </div>
+          <Shot id="account-two" />
           <Shot id="plan" />
         </div>
       </div>
@@ -536,7 +552,7 @@ const faqs = [
           {ROADMAP_NEXT.map((r) => (
             <article class="rcard">
               <span class="fx-i"><Icon name={r.icon} size={20} /></span>
-              <h4>{r.title}</h4>
+              <h4>{r.title}{r.tag && <span class="tag">{r.tag}</span>}</h4>
               <p>{r.text}</p>
             </article>
           ))}
@@ -684,6 +700,10 @@ const faqs = [
     font-size: var(--text-lg);
     color: var(--text-muted);
   }
+  .hero-caps { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); max-width: 860px; }
+  .hero-caps a { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-full); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--text); font-size: var(--text-md); line-height: var(--text-md-lh); text-decoration: none; transition: border-color var(--duration-base), background var(--duration-base); }
+  .hero-caps a:hover { border-color: var(--border-strong); background: var(--surface); }
+  .hero-caps :global(svg) { color: var(--accent); flex: none; }
   .hero-cta {
     margin-top: var(--space-8);
     display: flex;
@@ -825,6 +845,14 @@ const faqs = [
   .blk { display: grid; gap: var(--space-6); padding: var(--space-block) 0; }
   .blk + .blk { border-top: 1px solid var(--border); }
   .section-head + .blk { padding-top: 0; }
+  .terms { margin-top: var(--space-12); padding: var(--space-8); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8) var(--space-10); border-radius: var(--radius-lg); border: 1px solid var(--border); background: linear-gradient(135deg, var(--accent-soft), transparent 55%), var(--surface); scroll-margin-top: calc(var(--header-height) + var(--subnav-height) + var(--space-6)); }
+  .terms-copy p { margin-top: var(--space-3); color: var(--text-muted); }
+  .terms-copy a { color: var(--text); text-underline-offset: 3px; }
+  .terms-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); align-content: center; }
+  .terms-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .terms-i { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); }
+  .terms-list h4 { margin: 0; font-size: var(--text-ui); line-height: var(--text-ui-lh); font-weight: var(--weight-semibold); }
+  .terms-list p { margin-top: var(--space-1); font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
   .blk-first { margin-top: var(--space-12); border-top: 1px solid var(--border); }
   .blk-split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-12); align-items: center; }
   /* Pictures that belong together, stacked, or two columns with a tall one beside them. */
@@ -874,6 +902,7 @@ const faqs = [
   @media (max-width: 1023px) {
     .panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
     .duo { grid-template-columns: minmax(0, 1fr); }
+    .terms { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 767px) {
     .trio { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
@@ -921,6 +950,7 @@ const faqs = [
   .rcard { padding: var(--space-6); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
   .fx-i { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); }
   .rcard h4 { margin-top: var(--space-4); font-size: var(--text-xl); line-height: var(--text-xl-lh); }
+  .rcard h4 .tag { margin-left: var(--space-3); vertical-align: middle; }
   .rcard p { margin-top: var(--space-2); color: var(--text); }
   .rcard ul { margin: var(--space-4) 0 0; padding-left: var(--space-6); display: grid; gap: var(--space-2); font-size: var(--text-md); color: var(--text-muted); }
   .later { margin: 0; padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12); display: grid; gap: var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
@@ -1150,6 +1180,7 @@ const faqs = [
   }
   @media (max-width: 479px) {
     .hero-sub { font-size: var(--text-base); margin-top: var(--space-4); }
+    .hero-caps a { padding: var(--space-1) var(--space-2); font-size: var(--text-sm); }
     .hero { padding-top: var(--space-8); }
     h1 { margin-top: var(--space-6); }
     .hero-cta { margin-top: var(--space-6); }

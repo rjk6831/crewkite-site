@@ -51,19 +51,84 @@ test('setup tabs follow a click, the arrow keys and a link to a panel', { skip: 
   } finally { await close(); }
 });
 
-test('work reaches set 2 only after Continue on set 2', { skip: !chromium }, async () => {
-  const { page, close } = await open({});
+const planState = (sets) => sets.evaluate((el) => {
+  const plan = el.querySelector('[data-plan]:not([hidden])');
+  return {
+    step: el.dataset.step,
+    rows: [...plan.querySelectorAll('[data-lane]')].map((l) => [...l.querySelectorAll('.lane-track i')].map((i) => `${i.dataset.c}@${Math.round(i.style.getPropertyValue('--at'))}`).join(' ')),
+    left: [...el.querySelectorAll('[data-kt]')].map((k) => k.textContent).join(' '),
+    line: el.querySelector('[data-sets-line]').textContent,
+  };
+});
+
+test('four lanes run at once on two sets and wait for each other on one', { skip: !chromium }, async () => {
+  const { page, errors, close } = await open({ reducedMotion: 'reduce' });
   try {
     const sets = page.locator('[data-sets]');
-    await sets.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('[data-sets]').dataset.step === 'paused', null, { timeout: 8000 });
-    assert.deepEqual(await sets.locator('[data-kt^=s1]').allTextContents(), ['0', '0']);
-    await page.waitForTimeout(600);
-    assert.equal(await sets.getAttribute('data-step'), 'paused');
-    await sets.getByRole('button', { name: 'Continue on set 2' }).click();
-    assert.equal(await sets.getAttribute('data-step'), 'two');
-    assert.match(await sets.getByRole('status').textContent(), /You chose set 2/);
+    const run = sets.locator('[data-sets-go]');
+    await run.click();
+    assert.deepEqual(await planState(sets), { step: 'done', rows: ['a@0 a@29', 'o@0 o@29', 'a@0 a@29', 'o@0 o@29'], left: '69 52 60 46', line: 'Plan finished. Four lanes worked at once.' });
+    for (const n of [3, 4]) await sets.getByRole('group', { name: `Account set for slice ${n}` }).getByText('Set 1').click();
+    assert.equal(await sets.getAttribute('data-step'), 'ready');
+    await run.click();
+    const one = await planState(sets);
+    assert.match(one.line, /Up to two lanes worked at once\. Lanes on the same account wait/);
+    assert.equal(one.left, '57 40 72 58');
+    await sets.getByRole('button', { name: 'Reset' }).click();
+    assert.equal(await sets.locator('[data-plan=lanes] [value="2"]:checked').count(), 2);
+    assert.deepEqual(errors, []);
   } finally { await close(); }
+});
+
+test('a review runs beside the next build when the two roles are on different sets', { skip: !chromium }, async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  try {
+    const sets = page.locator('[data-sets]');
+    await sets.getByRole('button', { name: 'A builder and a reviewer at the same time' }).click();
+    assert.match((await planState(sets)).line, /Each review ran while the next slice was built/);
+    await sets.getByRole('group', { name: 'Account set for reviewer' }).getByText('Set 1').click();
+    await sets.locator('[data-sets-go]').click();
+    assert.match((await planState(sets)).line, /took turns/);
+  } finally { await close(); }
+});
+
+test('a lane at its usage stop opens its next step on Google and never on the other account', { skip: !chromium }, async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  try {
+    const sets = page.locator('[data-sets]');
+    await sets.getByRole('button', { name: 'A usage stop moves one lane' }).click();
+    const done = await planState(sets);
+    assert.deepEqual(done.rows.map((r) => r.replace(/@\d+/g, '')), ['a g', 'o o', 'a a']);
+    assert.equal(done.left, '69 1 72 46');
+    assert.match(done.line, /Slice 1 ended on Google and kept its set/);
+    assert.equal(await sets.locator('[data-plan=stop] [data-lane="1"] :checked').inputValue(), '1');
+    assert.deepEqual(await sets.locator('[data-scene]').evaluateAll((all) => all.map((x) => x.querySelector('button').getAttribute('aria-pressed'))), ['false', 'false', 'true']);
+  } finally { await close(); }
+});
+
+test('a kite slice names its provider, and a line runs from Gx to the Grok half', { skip: !chromium }, async () => {
+  for (const width of [1440, 1024, 390, 340]) {
+    const { page, errors, close } = await open({ reducedMotion: 'reduce', viewport: { width, height: 900 } });
+    try {
+      const prov = page.locator('[data-prov]');
+      await prov.locator('.klive').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await prov.locator('.l-line[d]').waitFor({ state: 'attached' });
+      const off = await prov.evaluate((el) => {
+        const mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+        const [from, to] = [...el.querySelectorAll('.l-knot')].map((k) => mid(k.getBoundingClientRect()));
+        const tile = el.querySelector('[data-prov-row="x"] .fam').getBoundingClientRect();
+        return { slice: document.elementsFromPoint(...from).map((n) => n.dataset.slice).find(Boolean), x: Math.abs(to[0] - mid(tile)[0]), y: Math.abs(to[1] - tile.top) };
+      });
+      assert.equal(off.slice, 'x', `${width}: the line starts on the Grok slice`);
+      assert.ok(off.x < 2 && off.y < 6, `${width}: the line ends at the Grok tile`);
+      assert.equal(await prov.locator('[data-nod].on').textContent(), 'G, O, A, L. Yes, we noticed.');
+      await prov.locator('[data-slice=a]').hover();
+      assert.match(await prov.locator('[data-nod].on').textContent(), /^A is Anthropic/);
+      assert.equal(await prov.locator('[data-letter].lit').count(), 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `${width}: nothing runs off the side`);
+      assert.deepEqual(errors, []);
+    } finally { await close(); }
+  }
 });
 
 test('the budget turns amber at 80% and refuses the next turn at the limit', { skip: !chromium }, async () => {
@@ -99,8 +164,8 @@ test('without JavaScript every setup part shows and no dead control does', { ski
   const { page, close } = await open({ javaScriptEnabled: false });
   try {
     assert.equal(await page.locator('[data-panel]:visible').count(), 7);
-    assert.equal(await page.locator('[role=tablist]:visible, [data-zoom]:visible, [data-bud-control]:visible, [data-sets-go]:visible, .theme:visible').count(), 0);
-    assert.equal(await page.locator('[data-sets]').getAttribute('data-step'), 'paused');
+    assert.equal(await page.locator('[role=tablist]:visible, [data-zoom]:visible, [data-bud-control]:visible, [data-sets-ctl]:visible, .scene-go:visible, .theme:visible').count(), 0);
+    assert.equal(await page.locator('[data-sets]').getAttribute('data-step'), 'ready');
   } finally { await close(); }
 });
 

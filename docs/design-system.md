@@ -31,6 +31,7 @@ Color tokens carry the same names and values as `apps/desktop/src/renderer/style
 | `--blue`, `--amber`, `--red`, `--green` | | | States |
 | `--family-openai`, `-anthropic`, `-google`, `-local` | | | Family text, 4.5:1 on every surface |
 | `--family-*-fill` | | | Family fills, the kite panels |
+| `--kite-ink`, `--kite-paper` | | | The letters printed on the kite panels |
 
 Site-only colors are `--diff-add-bg`, `--diff-del-bg`, `--glow`, `--mask-ink`, `--wordmark`, `--persistent` for the Persistent effort loop, `--stage-dot` for the dotted stage and `--scrim` behind the larger picture. `--aurora` and `--aurora-live` set how strong the light behind the hero window is at rest and for the provider that is working. The terminal demo is a dark terminal in both themes, so its colors live in a fixed `--terminal-*` set.
 
@@ -94,7 +95,7 @@ The header is 72 px tall on desktop and 60 px on phones (`--header-height`), wit
 | Lit card | `.spot` in global.css | A card whose surface follows the pointer. Set `--spot` for its color. Fine pointers only. |
 | Card | `.fcard`, `.scard`, `.mf`, `.feat-vis` | Surface, hairline border, `--radius-lg`. |
 | Rail | `RailGauges.astro`, fed by `src/data/rail.js` | The app's rail drawn in code: six gauges and a Local line. The hero replay and the New section share it. |
-| Kite | `KiteLive.astro`, fed by `src/data/kite.js` | One slice per provider, with the app's geometry. `Kite.astro` stays for the small mark. |
+| Kite | `KiteLive.astro`, fed by `src/data/kite.js` | One slice per provider, with the app's geometry. `letters` prints the rail letters on the slices. `Kite.astro` stays for the small mark. |
 | Section links | `SectionNav.astro` | In the header from 1280 px, a scrolling strip below that. Shown once the hero has passed. |
 | Tabs | `[data-tabs]` in index.astro | Every panel is in the page, so links to a panel, find in page and no-JavaScript all work. |
 | Screenshot frame | `Shot.astro`, fed by `src/data/media.js` | One frame for every app picture, a dark and a light file at 1x and 2x switched by the theme, and a caption. A picture under 1200 px wide sits on a dotted stage at its own size. A picture shown smaller than its own size has a button that opens it larger. `scripts/check-media.mjs` fails the build on a missing theme, density or caption. |

@@ -4,11 +4,41 @@
 import Icon from './Icon.astro';
 import { FEATURE_LEADS, FEATURES } from '../data/copy.js';
 const crew = [['a', 'A', 'Plan'], ['o', 'O', 'Build'], ['g', 'G', 'Fix'], ['o', 'O', 'Review'], ['l', 'L', 'Ask']];
+
+// The copy leaves your checkout, passes three providers, waits at the point where you accept, then
+// joins the checkout again. It is drawn twice, for a narrow and a wide frame, and CSS shows the one
+// that fits. `stops` says how far along the path each node sits, out of 100, so the light in the loop
+// reaches every node on time in both drawings.
+type Pt = [number, number];
+const TOP = 20, MID = 47, LOW = 76;
+function branch(id: string, w: number, from: number, down: number, nodes: number[], up: number, accept: number, join: number) {
+  const curve = ([x0, y0]: Pt, [x1, y1]: Pt): Pt[] => {
+    const m = (x0 + x1) / 2;
+    return Array.from({ length: 101 }, (_, i) => {
+      const t = i / 100, u = 1 - t;
+      return [u ** 3 * x0 + 3 * u * t * m + t ** 3 * x1, u ** 2 * (u + 3 * t) * y0 + t ** 2 * (t + 3 * u) * y1];
+    });
+  };
+  const length = (pts: Pt[]) => pts.slice(1).reduce((n, [x, y], i) => n + Math.hypot(x - pts[i][0], y - pts[i][1]), 0);
+  const a = length(curve([from, TOP], [down, LOW]));
+  const b = a + up - down + length(curve([up, LOW], [accept, MID]));
+  const total = b + length(curve([accept, MID], [join, TOP]));
+  const s = (x0: number, y0: number, x1: number, y1: number) => `C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
+  return {
+    id, w, from, nodes, accept, join,
+    d: `M${from} ${TOP}${s(from, TOP, down, LOW)}H${up}${s(up, LOW, accept, MID)}${s(accept, MID, join, TOP)}`,
+    stops: [...nodes.map((x) => a + x - down), b].map((n, i) => `--p${i + 1}:${((n / total) * 100).toFixed(2)}px`).join(';'),
+  };
+}
+const branches = [
+  branch('narrow', 300, 24, 74, [94, 128, 162], 182, 226, 272),
+  branch('wide', 620, 52, 146, [196, 268, 340], 384, 468, 556),
+];
 ---
 <ul class="leads">
   {FEATURE_LEADS.map((f, i) => (
     <li class="fx lead spot reveal" style={`--d:${i * 80}ms`}>
-      <div class="lead-fig" aria-hidden="true">
+      <div class="lead-fig" aria-hidden="true" data-loop={f.fig === 'branch' ? '' : undefined}>
         {f.fig === 'crew' && (
           <div class="lf-crew">{crew.map(([fam, t, l]) => <span><i class={`fam fam-${fam}`}>{t}</i>{l}</span>)}</div>
         )}
@@ -20,10 +50,23 @@ const crew = [['a', 'A', 'Plan'], ['o', 'O', 'Build'], ['g', 'G', 'Fix'], ['o', 
           </div>
         )}
         {f.fig === 'branch' && (
-          <svg class="lf-git" viewBox="0 0 300 96">
-            <path class="gm" d="M8 20H292" /><path class="gs" pathLength="1" d="M40 20C62 20 62 76 88 76H190" /><path class="gb" pathLength="1" d="M190 76C214 76 212 48 236 48H262" />
-            <circle class="cm" cx="40" cy="20" r="5" /><circle class="c1" cx="112" cy="76" r="5" /><circle class="c2" cx="142" cy="76" r="5" /><circle class="c3" cx="172" cy="76" r="5" /><circle class="cb" cx="268" cy="48" r="6" />
-          </svg>
+          branches.map((g) => (
+            <svg class={`lf-git lf-${g.id}`} viewBox={`0 0 ${g.w} 96`} style={g.stops}>
+              <linearGradient id={`git-${g.id}`} gradientUnits="userSpaceOnUse" x1={g.from} x2={g.accept} y1="0" y2="0">
+                <stop class="s0" offset="0" /><stop class="s1" offset="0.36" /><stop class="s2" offset="0.52" /><stop class="s3" offset="0.68" /><stop class="s4" offset="1" />
+              </linearGradient>
+              <path class="g-main" d={`M-600 ${TOP}H${g.w + 600}`} />
+              <path class="g-base" d={g.d} />
+              <g class="g-run">
+                <path class="g-lit" pathLength="100" d={g.d} stroke={`url(#git-${g.id})`} />
+                <path class="g-after" pathLength="100" d={`M${g.join} ${TOP}H${g.w + 600}`} />
+                <path class="g-glow" pathLength="100" d={g.d} /><path class="g-dot" pathLength="100" d={g.d} />
+              </g>
+              {[[g.from, TOP], ...g.nodes.map((x) => [x, LOW]), [g.accept, MID], [g.join, TOP]].map(([x, y], i) => (
+                <g class={`gn gn-${i}`} transform={`translate(${x} ${y})`}><circle class="g-ring" r="6" /><circle class="g-node" r={i === 4 ? 6.5 : 5} /></g>
+              ))}
+            </svg>
+          ))
         )}
       </div>
       <h3><a href={f.href}>{f.title}</a></h3>
@@ -66,6 +109,8 @@ const crew = [['a', 'A', 'Plan'], ['o', 'O', 'Build'], ['g', 'G', 'Fix'], ['o', 
   .lead h3 { margin-top: var(--space-6); font-size: var(--text-xl); }
   .lead p { font-size: var(--text-ui); line-height: var(--text-ui-lh); }
   .lead-fig {
+    position: relative;
+    container-type: inline-size;
     display: grid;
     align-items: center;
     height: 136px;
@@ -89,16 +134,27 @@ const crew = [['a', 'A', 'Plan'], ['o', 'O', 'Build'], ['g', 'G', 'Fix'], ['o', 
   .lf-next em { width: 74%; }
   .lf-div { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
   .lf-div::before, .lf-div::after { content: ''; flex: 1; height: 1px; background: var(--border-strong); }
-  .lf-git { width: 100%; height: auto; }
-  .lf-git path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
-  .gm { stroke: var(--border-strong); stroke-dasharray: none !important; }
-  .gs { stroke: var(--text-dim); }
-  .gb { stroke: var(--accent); }
-  .cm { fill: var(--text-muted); }
-  .c1 { fill: var(--family-anthropic-fill); }
-  .c2 { fill: var(--family-openai-fill); }
-  .c3 { fill: var(--family-google-fill); }
-  .cb { fill: var(--accent); }
+  .lf-git { position: absolute; top: var(--space-4); left: var(--space-4); width: calc(100% - 2 * var(--space-4)); height: calc(100% - 2 * var(--space-4)); overflow: visible; }
+  .lf-wide { display: none; }
+  @container (min-width: 480px) { .lf-wide { display: block; } .lf-narrow { display: none; } }
+  .lf-git path { fill: none; stroke-width: 2; stroke-linecap: round; }
+  .g-main, .g-base { stroke: var(--border-strong); }
+  .g-lit { stroke-dasharray: 100px 200px; }
+  .g-after { stroke: var(--accent); stroke-dasharray: 100px 200px; }
+  .lf-git .g-dot, .lf-git .g-glow { stroke: var(--accent); stroke-width: 6; stroke-dasharray: 0.01px 300px; opacity: 0; }
+  .lf-git .g-glow { stroke-width: 18; }
+  .s0 { stop-color: var(--text-muted); }
+  .s1 { stop-color: var(--family-anthropic-fill); }
+  .s2 { stop-color: var(--family-openai-fill); }
+  .s3 { stop-color: var(--family-google-fill); }
+  .s4 { stop-color: var(--accent); }
+  .gn { --n: var(--accent); }
+  .gn-0 { --n: var(--text-muted); }
+  .gn-1 { --n: var(--family-anthropic-fill); }
+  .gn-2 { --n: var(--family-openai-fill); }
+  .gn-3 { --n: var(--family-google-fill); }
+  .g-node { fill: var(--n); }
+  .g-ring { fill: none; stroke: var(--n); stroke-width: 1.5; opacity: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .lf-crew .fam { opacity: 0; transform: translateY(10px); }
@@ -110,15 +166,48 @@ const crew = [['a', 'A', 'Plan'], ['o', 'O', 'Build'], ['g', 'G', 'Fix'], ['o', 
     .in .lf-crew span:nth-child(5) .fam { transition-delay: 600ms; }
     .in .lf-bar em { animation: drain var(--duration-slower) var(--ease-in-out) 300ms both; }
     .in .lf-next em { animation: refill var(--duration-slower) var(--ease-out) 1100ms both; }
-    :global(.js) .lf-git .gs, :global(.js) .lf-git .gb { stroke-dashoffset: 1; }
-    :global(.js) .in .lf-git .gs { stroke-dashoffset: 0; transition: stroke-dashoffset var(--duration-slower) var(--ease-out) 200ms; }
-    :global(.js) .in .lf-git .gb { stroke-dashoffset: 0; transition: stroke-dashoffset var(--duration-slow) var(--ease-out) 900ms; }
-    :global(.js) .lf-git :is(.c1, .c2, .c3, .cb) { opacity: 0; transition: opacity var(--duration-moderate) var(--ease-out) 700ms; }
-    :global(.js) .in .lf-git :is(.c1, .c2, .c3) { opacity: 1; }
-    :global(.js) .in .lf-git .cb { opacity: 1; transition-delay: 1300ms; }
+    /* One loop of the copy: along the branch, a stop at each node, a wait where you accept, then back
+       into the checkout. site.js runs it only while the card is on screen. Every part shares the
+       same duration, and --at is when the light reaches that node. */
+    :global(.js) .lf-git { --loop: 8s; }
+    :global(.js) .lf-git * { animation-play-state: paused; }
+    :global(.js) .playing .lf-git * { animation-play-state: running; }
+    :global(.js) .g-run { animation: git-run var(--loop) linear infinite; }
+    :global(.js) .g-lit { animation: git-lit var(--loop) var(--ease-in-out) infinite; }
+    :global(.js) .g-after { animation: git-after var(--loop) var(--ease-out) infinite; }
+    :global(.js) .lf-git .g-dot { opacity: 1; animation: git-dot var(--loop) var(--ease-in-out) infinite; }
+    :global(.js) .lf-git .g-glow { opacity: 0.22; animation: git-dot var(--loop) var(--ease-in-out) infinite; }
+    :global(.js) .g-node { animation: git-pop var(--loop) var(--ease-out) calc(var(--loop) * var(--at)) infinite; }
+    :global(.js) .g-ring { animation: git-ring var(--loop) var(--ease-out) calc(var(--loop) * var(--at)) infinite; }
+    .gn-0 { --at: 0.01; }
+    .gn-1 { --at: 0.17; }
+    .gn-2 { --at: 0.29; }
+    .gn-3 { --at: 0.41; }
+    .gn-4 { --at: 0.57; }
+    .gn-5 { --at: 0.8; }
   }
   @keyframes drain { from { width: 58%; } }
   @keyframes refill { from { width: 0; } }
+  @keyframes git-run { 0%, 94% { opacity: 1; } 99%, 100% { opacity: 0; } }
+  @keyframes git-lit {
+    0%, 3% { stroke-dashoffset: 100px; }
+    18%, 21% { stroke-dashoffset: calc(100px - var(--p1)); }
+    30%, 33% { stroke-dashoffset: calc(100px - var(--p2)); }
+    42%, 45% { stroke-dashoffset: calc(100px - var(--p3)); }
+    58%, 70% { stroke-dashoffset: calc(100px - var(--p4)); }
+    81%, 100% { stroke-dashoffset: 0; }
+  }
+  @keyframes git-dot {
+    0%, 3% { stroke-dashoffset: 0; }
+    18%, 21% { stroke-dashoffset: calc(-1 * var(--p1)); }
+    30%, 33% { stroke-dashoffset: calc(-1 * var(--p2)); }
+    42%, 45% { stroke-dashoffset: calc(-1 * var(--p3)); }
+    58%, 70% { stroke-dashoffset: calc(-1 * var(--p4)); }
+    81%, 100% { stroke-dashoffset: -100px; }
+  }
+  @keyframes git-after { 0%, 81% { stroke-dashoffset: 101px; } 93%, 100% { stroke-dashoffset: 0; } }
+  @keyframes git-pop { 0% { transform: scale(1); } 2% { transform: scale(1.4); } 7%, 100% { transform: scale(1); } }
+  @keyframes git-ring { 0% { opacity: 0.8; transform: scale(1); } 9%, 100% { opacity: 0; transform: scale(2.4); } }
 
   @media (max-width: 1279px) { .fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1023px) { .leads, .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .leads > :last-child { grid-column: 1 / -1; } }

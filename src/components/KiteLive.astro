@@ -2,10 +2,10 @@
 // The kite as 1.1.0 draws it, one slice per provider. A slice named in `lit` is at full strength and
 // the rest are dimmed; site.js moves the light on the providers section. The slices glide in once
 // when the kite comes into view, with the app's own timing. Without JavaScript or with reduced motion
-// it stands still.
-import { SLICES, SPARS, TAIL } from '../data/kite.js';
-interface Props { lit?: string[]; tail?: boolean; class?: string }
-const { lit = SLICES.map((s) => s.id), tail = false, class: cls = '' } = Astro.props;
+// it stands still. `letters` prints each provider's rail letter on its slice.
+import { SLICES, SPARS, TAIL, TILT } from '../data/kite.js';
+interface Props { lit?: string[]; tail?: boolean; letters?: boolean; class?: string }
+const { lit = SLICES.map((s) => s.id), tail = false, letters = false, class: cls = '' } = Astro.props;
 ---
 <svg class:list={['klive reveal', cls]} viewBox={tail ? '-4 -4 90 140' : '-4 -4 90 108'} aria-hidden="true">
   {tail && <path class="k-tail" d={TAIL} />}
@@ -18,6 +18,11 @@ const { lit = SLICES.map((s) => s.id), tail = false, class: cls = '' } = Astro.p
     />
   ))}
   <path class="k-spars" d={SPARS} />
+  {letters && SLICES.map((s) => (
+    <g transform={`translate(${s.at.join(' ')}) rotate(${TILT})`}>
+      <text class:list={['k-letter', `k-${s.id}`, lit.includes(s.id) && 'lit']} data-letter={s.id} style={`--c:var(--family-${s.fam}-fill); --o:${s.order}`}>{s.id === 'x' ? <Fragment>G<tspan class="k-sub" dy="1.8">x</tspan></Fragment> : s.id.toUpperCase()}</text>
+    </g>
+  ))}
 </svg>
 
 <style>
@@ -30,7 +35,25 @@ const { lit = SLICES.map((s) => s.id), tail = false, class: cls = '' } = Astro.p
   .k-slice.lit { opacity: 1; }
   .k-spars { stroke: var(--kite-gap, var(--background)); stroke-width: 2.4; fill: none; stroke-linecap: round; }
   .k-tail { fill: none; stroke: var(--border-strong); stroke-width: 1.6; stroke-linecap: round; }
+  .k-letter {
+    font: 700 19px/1 var(--font-sans); /* token-ok: units of the drawing, which scales with the kite */
+    letter-spacing: -0.02em;
+    text-anchor: middle;
+    dominant-baseline: central;
+    fill: color-mix(in srgb, var(--c) 34%, var(--kite-ink));
+    opacity: 0.4;
+    transition: opacity var(--duration-moderate) var(--ease-out), scale var(--duration-moderate) var(--ease-glide);
+    pointer-events: none;
+    user-select: none;
+  }
+  .k-g, .k-x { fill: color-mix(in srgb, var(--c) 14%, var(--kite-paper)); }
+  .k-g { font-size: 14px; } /* token-ok: units of the drawing */
+  .k-x { font-size: 12.5px; } /* token-ok: units of the drawing */
+  .k-sub { font-size: 0.72em; }
+  .k-letter.lit { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .klive:not(.in) .k-letter { opacity: 0; scale: 0.6; }
+    :global(.js) .klive.in:not(.landed) .k-letter { transition-delay: calc(500ms + var(--o) * 80ms); }
     :global(.js) .klive.reveal { opacity: 1; transform: none; }
     :global(.js) .klive:not(.in) .k-slice { opacity: 0; transform: translate(var(--dx), var(--dy)); }
     :global(.js) .klive:not(.in) .k-spars,

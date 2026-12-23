@@ -43,12 +43,6 @@ export const MEDIA = {
     alt: 'OpenAI stopped this turn at its five-hour limit. The thread offers to send the last message again on Google, Anthropic or Local, or to start when OpenAI resets.',
     caption: 'In Manual, the thread shows who has allowance left and waits for you. Preview data.',
   },
-  'limit-set': {
-    width: 760,
-    height: 146,
-    alt: 'A card in the thread: Every provider on set 1 reached its limit. The thread paused with its checkpoint. It lists when each account resets and offers Continue on set 2, Wait for reset and Choose a provider by hand.',
-    caption: 'The other account starts only after you choose it. Preview data.',
-  },
   'account-two': {
     width: 952,
     height: 303,

@@ -17,7 +17,16 @@ export const url = (name) => `${DL}/${name}`;
 export const ONE_LINER =
   'CrewKite runs Antigravity, Grok Build, Codex, Claude Code and a local model in LM Studio as one crew on your own computer, on the plans you already pay for. Free and open source.';
 export const HERO_SUB =
-  'CrewKite runs the coding agents you already pay for as one crew on your own computer, and keeps the work going when one of them reaches its limit.';
+  'CrewKite splits a large job into slices, gives each one to an agent with allowance left, and hands the work to another provider when a limit comes up. Every agent that writes gets the same rules and design system, and nothing reaches your checkout until you accept it.';
+// What the hero names beside the crew, each with the section that shows it. Checked against docs/terms.md,
+// docs/crew-and-permissions.md and the design check's Refuse mode.
+export const HERO_CAPS = [
+  { icon: 'crew', t: 'Work split by allowance', href: '#crew' },
+  { icon: 'relay', t: 'Handoffs at a limit', href: '#allowances' },
+  { icon: 'graph', t: 'Graphs, loops and recipes', href: '#setup' },
+  { icon: 'palette', t: 'A design system it can enforce', href: '#design' },
+  { icon: 'shield', t: 'Designed for each provider\'s terms', href: '#terms' },
+];
 
 // The crew in the hero, in the order the hero replay reaches each role, with effort written as the app
 // writes it. Model names are written as the app shows them. `step` matches
