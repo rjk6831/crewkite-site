@@ -37,7 +37,7 @@ export const TRUST_LINK = `${BLOB}/docs/terms.md`;
 // complies.
 export const TERMS = {
   title: 'Designed to stay within each provider\'s terms',
-  text: 'This shaped how CrewKite works, and it cost a feature I wanted. I ruled out an automatic move to your second account when the first one hits a limit, because OpenAI and Anthropic both bar getting around a limit.',
+  text: 'This shaped how CrewKite works, and it cost a feature I wanted. I ruled out moving a thread to your second account when the first one hits a limit, because OpenAI and Anthropic both bar getting around a limit.',
   points: [
     { icon: 'terminal', t: 'The provider\'s own client', d: 'CrewKite starts each provider\'s client and changes nothing in it. It runs no proxy.' },
     { icon: 'lock', t: 'Your own sign-in', d: 'You sign in through the provider. CrewKite never reads a client\'s credential files.' },
