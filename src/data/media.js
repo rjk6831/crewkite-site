@@ -65,7 +65,7 @@ export const MEDIA = {
     width: 220,
     height: 89,
     alt: 'The rail with gauges for Google, Grok, two OpenAI accounts and two Anthropic accounts, and a Local line with no gauge. Anthropic account 1 is at 3% and OpenAI account 2 at 0%.',
-    caption: 'My rail with six accounts and Local connected. Live.',
+    caption: 'Live on 1.1.0, with six accounts and Local connected. From 1.1.1 the Local line names the loaded model.',
   },
   'welcome': {
     width: 1240,

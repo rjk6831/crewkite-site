@@ -1,5 +1,5 @@
 ---
-// What 1.1.0 adds, as six cards. The figures are drawn for this page from the app's own cards and
+// What 1.1 adds: a card for 1.1.1, then the six cards of 1.1.0. The figures are drawn for this page from the app's own cards and
 // strings, and each says so. Two of them answer: the two accounts card runs three small plans, and the
 // budget slider runs a month's spend up to its limit. Without JavaScript the first plan is ready and
 // the budget is at 84%, and no control for either is shown.
@@ -47,17 +47,32 @@ const also = [
   { t: 'Three chat text sizes', d: 'Small, Medium and Large, under Settings > App > General.' },
   { t: 'A refused first message stays', d: 'It waits in the composer when you open the thread again.' },
 ];
+const point = [
+  { t: 'A plan keeps going at a limit', d: 'When a provider runs out in the middle of a step, the next one finishes it in the same copy, unfinished edits included. I have tested this with scripted limits only.' },
+  { t: 'Local names its model', d: 'The rail shows the loaded model and its context window. A light runs around the infinity sign while it works.' },
+  { t: 'Settings that say what they do', d: 'Usage stops show what is in force, and Handoff order names the providers that come next.' },
+  { t: 'Fixes for work you could lose', d: 'A refused message stays in the composer, and Accept leaves a branch alone while you have it checked out.' },
+];
 const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 2.5a4.5 4.5 0 0 1 0 9C16.4 11.5 15 10.5 12 7Z';
 ---
 <section id="new" class="new" aria-labelledby="new-h">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">New in 1.1.0</span>
+      <span class="eyebrow">New in 1.1</span>
       <h2 id="new-h" class="h2">A second account, a budget and Grok</h2>
       <p class="lede">You can connect two accounts each for OpenAI and Anthropic, put a monthly limit on API spend, and run Grok beside Google. Second accounts are in Preview, and I have not finished their sign-in checks on Linux.</p>
     </div>
 
     <div class="bento">
+      <!-- 1.1.1 -->
+      <article class="nc nc-12 spot reveal">
+        <h3>New in 1.1.1</h3>
+        <ul class="also">
+          {point.map((a) => <li><b>{a.t}</b><span>{a.d}</span></li>)}
+        </ul>
+        <p class="nc-more"><a class="arrow-link" href="/download#new">Everything in 1.1.1 <Icon name="arrow" size={16} /></a></p>
+      </article>
+
       <!-- Two accounts -->
       <article class="nc nc-12 duo-card spot reveal" data-sets data-step="ready">
         <div class="duo-copy">
@@ -164,7 +179,7 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
             </li>
           ))}
         </ul>
-        <p class="nc-more"><a class="arrow-link" href="/download#new">Everything in 1.1.0 <Icon name="arrow" size={16} /></a></p>
+        <p class="nc-more"><a class="arrow-link" href="/download#new-110">Everything in 1.1.0 <Icon name="arrow" size={16} /></a></p>
       </article>
 
       <!-- Budgets -->

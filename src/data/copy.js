@@ -1,4 +1,4 @@
-// Copy that must match CrewKite 1.1.0, checked against 95dd568b: CHANGELOG.md, docs/terms.md,
+// Copy that must match CrewKite 1.1.1, checked against main 9d1d498c and pull requests 253, 255 and 256: CHANGELOG.md, docs/terms.md,
 // docs/providers.md, docs/routing.md, docs/roadmap.md and docs/preview.md. Each block says where its
 // words come from when that is not obvious. Providers appear in one order everywhere: Google, Grok,
 // OpenAI, Anthropic, Local. It is display order and never decides which provider runs.
@@ -98,7 +98,7 @@ export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
 export const ROADMAP_NOW = {
   title: '1.1, this release',
-  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes.',
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [

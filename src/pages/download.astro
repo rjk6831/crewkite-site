@@ -12,6 +12,32 @@ const linux = [
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
 ];
 const whatsNew = [
+  { h: 'Plans and limits', items: [
+    'A plan keeps going when a provider reaches its limit in the middle of a step. The next provider finishes the step in the same copy, unfinished edits included.',
+    'The step stays inside its lane\'s account set and never goes to your other account at the same provider.',
+    'With no provider left, or with automatic handoff off, the plan stops and says why.',
+    'A short Claude Code throttle no longer reads as a used-up plan.',
+  ] },
+  { h: 'Settings and the rail', items: [
+    'The Local line names the loaded model and its context window, and a light runs around its infinity sign while Local works.',
+    'Usage stops say what is in force. A role with no stop of its own names the thread\'s stop it runs under.',
+    'Handoff order, which was Handoff mode, names the providers that come next with what each had left.',
+    'On a thread set to Allow all, a Google or Grok review reads the project\'s installed packages without asking.',
+  ] },
+  { h: 'Work you could lose', items: [
+    'Accept refuses to move an accepted branch while you have it checked out, and names the folder.',
+    'A refused or failed message goes back into the composer and its saved draft.',
+    'A link or a .git folder in the thread\'s copy no longer empties Changes. The tab names the entry to remove.',
+    'A saved job log or command keeps its whole output when the program ends at once.',
+  ] },
+  { h: 'Desktop and terminal', items: [
+    'A double click on Run starts one turn.',
+    'Reconnect starts the controller again when the old one has ended.',
+    'Replies show bullets and numbers in lists.',
+    'In the terminal app, a digit answers only the permission request you moved to with Tab.',
+  ] },
+];
+const before = [
   { h: 'Accounts and spend', items: [
     'Connect a second OpenAI and a second Anthropic account, in Preview. Work that has started on one never moves to your other account at the same provider.',
     'Put each lane of a plan on either set before Run.',
@@ -39,7 +65,7 @@ const whatsNew = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description="Download CrewKite 1.1.0 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
+<Base title="Download CrewKite" description="Download CrewKite 1.1.1 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -61,11 +87,21 @@ const whatsNew = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">Second accounts, a budget on API spend and Grok are the large changes. <a href={RELEASE.notesUrl} data-release="notes">The release notes</a> have the full list.</p>
+      <p class="plat-sub">A plan now keeps going when a provider reaches its limit in the middle of a step. The rest is clearer settings and fixes. <a href={RELEASE.notesUrl} data-release="notes">The release notes</a> have the full list.</p>
       <div class="news">
         {whatsNew.map((g) => (
           <div class="news-g spot reveal">
             <h3>{g.h}</h3>
+            <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="plat-sub">I tested the move in the middle of a step with scripted limits, and the package reads with scripted Google and Grok clients. Neither has run against a live provider yet.</p>
+      <h3 id="new-110" class="news-h">New in 1.1.0</h3>
+      <div class="news">
+        {before.map((g) => (
+          <div class="news-g spot reveal">
+            <h4>{g.h}</h4>
             <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
           </div>
         ))}
@@ -76,15 +112,16 @@ const whatsNew = [
   <section id="upgrade" class="plat" aria-labelledby="upgrade-h">
     <div class="wrap plat-grid">
       <div>
-        <h2 id="upgrade-h" class="plat-h">Upgrading from 1.0.0</h2>
-        <p class="plat-sub">The first open moves the database from schema 34 to 39. To go back to 1.0.0, open a separate copy of the backup from step 2. Work you do in 1.1.0 stays in the newer home.</p>
+        <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
+        <p class="plat-sub">From 1.1.0, quit CrewKite and install 1.1.1 over it. The database keeps the same schema. The steps here are for a home from 1.0.0.</p>
+        <p class="plat-sub">The first open moves the database from schema 34 to 39. To go back to 1.0.0, open a separate copy of the backup from step 2. Work you do in 1.1.1 stays in the newer home.</p>
         <p class="plat-sub">CrewKite also saves its own copy first, as <code>state.sqlite.before-v34.sqlite</code> beside <code>state.sqlite</code>, or under a numbered name if that file exists.</p>
         <p class="plat-sub">Scripts that read the CLI's JSON lines must accept version 26. 1.0.0 wrote version 21. <a href={`${BLOB}/docs/preview.md#upgrade-from-100`}>The upgrade guide</a> also covers moving from 0.4.0.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
         <li><span>Back up the state folder and keep that copy: <code>~/Library/Application Support/CrewKite</code> on a Mac, <code>~/.local/share/crewkite</code> on Linux.</span></li>
-        <li>Install 1.1.0 and open it on the same home.</li>
+        <li>Install 1.1.1 and open it on the same home.</li>
         <li>Check the account set on an old thread before you send. A thread from 1.0.0 uses set 1.</li>
       </ol>
     </div>
@@ -276,7 +313,9 @@ const whatsNew = [
   .news { margin-top: var(--space-6); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .news-g { position: relative; padding: var(--space-6); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
   .news-g > * { position: relative; z-index: 1; }
-  .news-g h3 { font-size: var(--text-lg); }
+  .news-g h3, .news-g h4 { margin: 0; font-size: var(--text-lg); }
+  .news + .plat-sub { margin-top: var(--space-6); }
+  .news-h { margin-top: var(--space-10); scroll-margin-top: calc(var(--header-height) + var(--space-6)); }
   .news-g ul { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
   .news-g li { position: relative; padding-left: var(--space-6); color: var(--text-muted); font-size: var(--text-md); }
   .news-g li::before { content: ''; position: absolute; left: var(--space-1); top: 0.6em; width: 6px; height: 6px; border-radius: var(--radius-sm); background: var(--accent); }

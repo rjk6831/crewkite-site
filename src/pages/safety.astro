@@ -17,7 +17,7 @@ const parts = [
   },
   {
     icon: 'lock', h: 'Permissions',
-    p: ['An edit or a command outside the read-only set waits in the thread with its exact target. You choose Allow once, Allow for this thread or Deny, and the default asks every time. A changed script asks again.'],
+    p: ['An edit or a command outside the read-only set waits in the thread with its exact target. You choose Allow once, Allow for this thread or Deny, and the default asks every time. A changed script asks again.', 'On a thread set to Allow all, a Google or Grok turn that only reads can read the project\'s <code>node_modules</code> without asking. A package folder can hold a secret, and a review that reads it sends it to that provider. Choose another policy if you want it to ask.'],
   },
   {
     icon: 'eye', h: 'Redaction',
@@ -59,7 +59,7 @@ const parts = [
         <article class="s-card spot reveal" style={`--d:${(i % 2) * 70}ms`}>
           <span class="s-ico"><Icon name={x.icon as any} size={20} /></span>
           <h2>{x.h}</h2>
-          {x.p.map((t) => <p>{t}</p>)}
+          {x.p.map((t) => <p set:html={t} />)}
           {x.link && <a class="s-link" href={x.link[0]}>{x.link[1]} <Icon name="arrow" size={15} /></a>}
         </article>
       ))}

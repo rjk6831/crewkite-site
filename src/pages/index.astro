@@ -60,7 +60,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Back up before you open 1.1.0 on an existing home: <a href="/download#upgrade">the upgrade notes</a> cover moving from 1.0.0.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. 1.1.1 opens a home from 1.1.0 as it is. Back up first if yours is from 1.0.0, and follow <a href="/download#upgrade">the upgrade notes</a>.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -80,7 +80,7 @@ const faqs = [
     <div class="wrap hero-inner">
       <a class="pill reveal" href="#new">
         <span class="pill-tag">New</span>
-        <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: second accounts, API budgets and Grok</span>
+        <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: plans keep going at a limit</span>
         <Icon name="arrow" size={14} />
       </a>
       <h1 id="hero-h" class="reveal">Put <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span> to work as one crew</h1>
@@ -188,6 +188,7 @@ const faqs = [
           <h3>The next provider takes over</h3>
           <p>The next provider starts from your messages, the earlier answers and the edited files, in the same copy of your repository. A thread in Manual shows who has allowance left and waits for you.</p>
           <p>A usage stop can move the work before a plan runs out. Set a provider to hand off at 1% left, for example, and the next step opens on another one.</p>
+          <p>In a plan, a limit can land in the middle of a step. With <em>Continue on another provider when a limit is reached</em> on, the next provider finishes that step in the same copy, unfinished edits included, and the other lanes keep running. With it off, or with no provider left, the plan stops. I have tested this with scripted limits only.</p>
         </div>
         <div class="stack">
           <Shot id="handoff-live" />
