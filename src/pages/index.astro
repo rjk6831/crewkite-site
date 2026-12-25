@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Shot from '../components/Shot.astro';
-import Clip from '../components/Clip.astro';
 import Replay from '../components/Replay.astro';
 import Kite from '../components/Kite.astro';
 import Icon from '../components/Icon.astro';
@@ -226,7 +225,7 @@ const faqs = [
           <h3>Credits you control</h3>
           <p>{CREDITS}</p>
         </div>
-        <Clip id="credit-continuation" />
+        <Shot id="credit-continuation" />
       </div>
 
       <div class="blk blk-split blk-rev reveal" id="meter">
@@ -449,7 +448,7 @@ const faqs = [
       </div>
       <div class="blk blk-split blk-ctl reveal">
         <Shot id="control" />
-        <Clip id="permission-gate" />
+        <Shot id="permission-gate" />
       </div>
     </div>
   </section>

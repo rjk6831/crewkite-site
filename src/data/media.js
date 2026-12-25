@@ -127,6 +127,19 @@ export const MEDIA = {
     alt: 'The Crew panel shows Balanced flight mode and Ask each time permissions, with explanations of both.',
     caption: 'Flight mode and permissions control how the crew works and when it asks.',
   },
+  'permission-gate': {
+    width: 800,
+    height: 416,
+    alt: 'The builder on gpt-6.1-sol stops at a command and waits for Allow once, Allow for this thread or Deny.',
+    caption: 'A command outside the allowed set waits for your answer.',
+  },
+  'credit-continuation': {
+    width: 1222,
+    height: 520,
+    only: 'dark',
+    alt: 'Slices 2 and 3 continue on Google gemini-4-argon from OpenAI with the reason usage limit reached, while the rail shows OpenAI credits paused.',
+    caption: 'With credits off, slices continue on Google when OpenAI reaches its limit. Dark theme only.',
+  },
   'context': {
     width: 1080,
     height: 420,
@@ -207,11 +220,16 @@ export const MEDIA = {
   },
 };
 
-// The released file names for a slot, in the order the frame renders them.
-export const sources = (id) => ({
-  dark: [`/img/shots/${id}-dark-1x.webp`, `/img/shots/${id}-dark-2x.webp`],
-  light: [`/img/shots/${id}-light-1x.webp`, `/img/shots/${id}-light-2x.webp`],
-});
+// The released file names for a slot, in the order the frame renders them. A slot that sets `only` has
+// one picture, at x1, and shows it in both themes.
+export const sources = (id) => {
+  const { only } = MEDIA[id];
+  if (only) return { [only]: [`/img/shots/${id}-${only}-1x.webp`] };
+  return {
+    dark: [`/img/shots/${id}-dark-1x.webp`, `/img/shots/${id}-dark-2x.webp`],
+    light: [`/img/shots/${id}-light-1x.webp`, `/img/shots/${id}-light-2x.webp`],
+  };
+};
 
 // Release clips, cropped below the title bar to the part that makes their point. A clip that exists in one theme only
 // sets `only` and shows only in that theme, labelled.
@@ -228,21 +246,5 @@ export const CLIPS = {
     longLabel: 'A CrewKite crew plans, builds, reviews and hands off slice 1 of its own Windows port.',
     label: 'CrewKite hands slice 1 of its own Windows port from Opus 5.6 to Gemini Neon High. Anthropic 1 is at its 1% stop. Gemini takes over as the fixer and corrects the problem its review found.',
     caption: 'CrewKite working on its own Windows port, live on my accounts. Anthropic 1 is at its 1% stop, so Gemini Neon High takes over slice 1 as fixer. Waits are sped up or cut, and the run ended before slices 2 and 3. Dark theme only.',
-  },
-  'permission-gate': {
-    width: 800,
-    height: 416,
-    dark: '/media/permission-gate-dark.mp4',
-    light: '/media/permission-gate-light.mp4',
-    label: 'The builder on gpt-6.1-sol stops at a command and waits for Allow once, Allow for this thread or Deny.',
-    caption: 'A command outside the allowed set waits for your answer.',
-  },
-  'credit-continuation': {
-    width: 1222,
-    height: 520,
-    only: 'dark',
-    dark: '/media/credit-continuation-dark.mp4',
-    label: 'Slices 2 and 3 continue on Google gemini-4-argon from OpenAI with the reason usage limit reached, while the rail shows OpenAI credits paused.',
-    caption: 'With credits off, slices continue on Google when OpenAI reaches its limit. Dark theme only.',
   },
 };
