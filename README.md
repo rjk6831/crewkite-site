@@ -40,6 +40,8 @@ npm run deploy
 
 For a new release, set the version in `src/data/release.js`. Once the GitHub release is public, run `npm run fill:release` to write its commit, date, sizes and checksums, then `npm run build` and `npm run check:release` before you deploy. It fails while a release fact or a picture slot is still a placeholder.
 
+Planned parts of the line are in `src/data/line.js`, each with the release it ships in and both wordings. When that release is out, check the `live` words against it and set `checked: true`: the homepage, the safety page and the FAQ answer follow. `npm run check:release` fails while a part that is due is unchecked. `LINE_AS_OF=1.2.0 npm run build` shows the pages as they would read at that release.
+
 The lead picture under the hero is a slot. Add a clip named `showcase` to `CLIPS` in `src/data/media.js` and it plays there. Until then the full window picture stands in.
 
 ## License

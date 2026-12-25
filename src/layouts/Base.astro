@@ -1,4 +1,5 @@
 ---
+import { AS_OF } from '../data/line.js';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Wordmark from '../components/Wordmark.astro';
@@ -53,6 +54,7 @@ const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
   <meta name="twitter:image" content="https://crewkite.dev/og.png" />
   <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
   <script is:inline>(function(){var d=document.documentElement;d.classList.add('js');var t=null;try{t=localStorage.getItem('theme');}catch(e){}if(t!=='light'&&t!=='dark'){try{t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}catch(e){t='dark';}}d.dataset.theme=t;var q=/[?&]intro=1(&|$)/.test(location.search),s=null;try{s=sessionStorage.getItem('kite');}catch(e){}if((q||!s)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('kite-intro');try{sessionStorage.setItem('kite','1');}catch(e){}}})();</script>
+  {AS_OF && <meta name="robots" content="noindex" data-line-as-of={AS_OF} />}
   <slot name="head" />
 </head>
 <body>

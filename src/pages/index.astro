@@ -10,8 +10,10 @@ import Terminal from '../components/Terminal.astro';
 import SectionNav from '../components/SectionNav.astro';
 import Showcase from '../components/Showcase.astro';
 import NewIn from '../components/NewIn.astro';
+import Line from '../components/Line.astro';
 import Features from '../components/Features.astro';
 import Providers from '../components/Providers.astro';
+import { AWAY } from '../data/line.js';
 import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
 import { PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
@@ -31,6 +33,11 @@ const faqs = [
   {
     q: 'Do I sign in every time?',
     a: `<p>No. Connect each provider once on this computer. After that CrewKite reconnects on its own at every launch, and Local reconnects by itself when LM Studio restarts. The OpenAI client runs in CrewKite's own home with its own sign-in, so nothing it does shows in your own OpenAI app.</p>`,
+  },
+  {
+    id: 'away',
+    q: 'Can it work while I am away?',
+    a: AWAY.map((t) => `<p>${t}</p>`).join(''),
   },
   {
     q: 'Can I ask something while a model is working?',
@@ -120,6 +127,7 @@ const faqs = [
 
   <Showcase />
   <NewIn />
+  <Line />
 
   <!-- Features -->
   <section id="features" aria-labelledby="feat-h">
@@ -554,6 +562,7 @@ const faqs = [
               <span class="fx-i"><Icon name={r.icon} size={20} /></span>
               <h4>{r.title}{r.tag && <span class="tag">{r.tag}</span>}</h4>
               <p>{r.text}</p>
+              {r.href && <p class="road-link"><a class="arrow-link" href={r.href}>{r.link} <Icon name="arrow" size={16} /></a></p>}
             </article>
           ))}
         </div>

@@ -577,6 +577,80 @@
     if (!still) once(sets.querySelector('.sets'), async () => { await sleep(900); if (!touched) start(); }, 0.6);
   }
 
+  // The line. A change runs to the first gate that belongs to the reader and waits there for the click.
+  // The first one starts on first view, unless the reader is already there. With reduced motion a run
+  // shows where it stops, with no steps in between.
+  const belt = d.querySelector('[data-line]');
+  if (belt) {
+    const runs = JSON.parse(belt.dataset.runs);
+    const token = belt.querySelector('[data-token]');
+    const say = belt.querySelector('[data-line-say]');
+    const go = belt.querySelector('[data-line-go]');
+    const picks = [...belt.querySelectorAll('[data-run]')];
+    const stops = [...belt.querySelectorAll('[data-st]')];
+    const at = (id) => stops.findIndex((s) => s.dataset.st === id);
+    let job = runs[0];
+    let n = 0;
+    let turn = 0;
+    let here = -1;
+    const place = () => {
+      if (here < 0) return;
+      const node = stops[here].querySelector('.st-node').getBoundingClientRect();
+      const box = token.parentNode.getBoundingClientRect();
+      token.style.setProperty('--x', `${node.right - box.left - 13}px`);
+      token.style.setProperty('--y', `${node.top - box.top - 13}px`);
+    };
+    const show = ([id, state, words]) => {
+      here = at(id);
+      // A change that goes back has the later gates ahead of it again.
+      stops.forEach((s, i) => { if (i > here) delete s.dataset.s; s.toggleAttribute('data-now', i === here); });
+      stops[here].dataset.s = state;
+      place();
+      token.classList.add('on');
+      say.textContent = words;
+    };
+    const play = async () => {
+      const mine = ++turn;
+      // It stays in place while the change moves, so the keyboard keeps its focus.
+      go.setAttribute('aria-disabled', 'true');
+      go.removeAttribute('data-yours');
+      while (n < job.steps.length) {
+        const step = job.steps[n];
+        n += 1;
+        show(step);
+        if (step[1] === 'wait') {
+          go.textContent = step[0] === 'accept' ? 'Accept' : 'Merge';
+          go.toggleAttribute('data-yours', true);
+          go.removeAttribute('aria-disabled');
+          return;
+        }
+        if (n < job.steps.length && !still) await sleep(step[1] === 'stop' ? 2200 : 1500);
+        if (mine !== turn) return;
+      }
+      go.textContent = 'Run again';
+      go.removeAttribute('aria-disabled');
+    };
+    const start = () => {
+      n = 0;
+      go.textContent = 'Running';
+      stops.forEach((s) => delete s.dataset.s);
+      play();
+    };
+    let touched = false;
+    belt.addEventListener('pointerdown', () => { touched = true; }, { once: true });
+    picks.forEach((b) => b.addEventListener('click', () => {
+      touched = true;
+      job = runs.find((r) => r.id === b.dataset.run);
+      picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      start();
+    }));
+    go.addEventListener('click', () => { if (go.hasAttribute('aria-disabled')) return; touched = true; if (n < job.steps.length) play(); else start(); });
+    addEventListener('resize', place);
+    belt.querySelector('[data-line-ctl]').hidden = false;
+    go.hidden = false;
+    if (!still) once(belt.querySelector('.stations'), async () => { await sleep(700); if (!touched) start(); }, 0.35);
+  }
+
   // The API budget. The slider is the month's spend, and the message follows the app's rules: amber
   // from 80%, and at the budget the next turn is refused before it is sent.
   const bud = d.querySelector('[data-bud]');

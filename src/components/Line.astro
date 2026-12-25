@@ -1,0 +1,219 @@
+---
+// The line: six steps with the gate at each, a change the reader can send down it, and the parts that
+// are still planned. The words and the release each part ships in are in src/data/line.js. Without
+// JavaScript the steps and their gates stand still and no control is shown.
+import Icon from './Icon.astro';
+import { LINE, STATIONS, RUNS, PARTS, AS_OF } from '../data/line.js';
+import { RELEASE } from '../data/release.js';
+const short = (v: string) => v.replace(/\.0$/, '');
+const since = (v: string) => `${v === (AS_OF || RELEASE.version) ? 'New in' : 'Since'} ${short(v)}`;
+const WHO = { You: 'lock', Rule: 'shield', Check: 'check' } as Record<string, string>;
+const leads = PARTS.filter((p) => p.lead);
+const rest = PARTS.filter((p) => !p.lead);
+const left = PARTS.filter((p) => !p.on).length;
+const next = left === PARTS.length
+  ? { h: 'What joins the line next', p: 'None of these parts is in CrewKite yet. I plan to ship them in steps, and each one stays marked Planned until it is in a release.' }
+  : left
+    ? { h: 'What the line has gained, and what is next', p: 'A part marked Planned is not in CrewKite yet. The others have shipped.' }
+    : { h: 'What holds the line together', p: 'Each part is a setting. Merging without a click starts off.' };
+---
+<section id="line" aria-labelledby="line-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The line</span>
+      <h2 id="line-h" class="h2">{LINE.title}</h2>
+      <p class="lede">{LINE.lede}</p>
+    </div>
+
+    <div class="line-fig reveal" data-line data-runs={JSON.stringify(RUNS.map(({ id, steps }) => ({ id, steps })))}>
+      <div class="line-pick" role="group" aria-label="Send a change down the line" data-line-ctl hidden>
+        {RUNS.map((r, i) => <button class="line-b" type="button" data-run={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
+      </div>
+      <div class="line-belt">
+        <span class="line-token" aria-hidden="true" data-token><Icon name="code" size={13} /></span>
+        <ol class="stations">
+          {STATIONS.map((s) => (
+            <li class="st" data-st={s.id}>
+              <span class="st-node" aria-hidden="true"><Icon name={s.icon as any} size={20} /></span>
+              <div class="st-copy">
+                <h3><a href={s.href}>{s.name}</a></h3>
+                <p>{s.does}</p>
+              </div>
+              <p class="st-gate"><span class="st-who"><Icon name={WHO[s.who] as any} size={13} /><span class="sr">Gate: </span>{s.who}</span>{s.gate}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="line-foot">
+        <p role="status" data-line-say>One change, six gates. Checks and reviews run on their own in Balanced and Glide.</p>
+        <button class="line-go" type="button" data-line-go hidden>Run</button>
+      </div>
+      <p class="line-cap">Drawn for this page with one slice. A plan runs its slices side by side, merges them and checks and reviews the whole.</p>
+    </div>
+
+    <div class="line-next" id="line-next">
+      <div class="blk-copy reveal">
+        <h3>{next.h}</h3>
+        <p>{next.p}</p>
+      </div>
+      {[leads, rest].map((group, g) => (
+        <ul class:list={['parts', g === 0 ? 'parts-3' : 'parts-4']}>
+          {group.map((p, i) => (
+            <li class:list={['part', 'spot', 'reveal', !p.on && 'is-soon']} style={`--d:${i * 60}ms`}>
+              <div class="part-top"><span class="part-i"><Icon name={p.icon as any} size={18} /></span><span class="part-at">{p.at}</span><span class:list={['tag', p.on && 'tag-on']}>{p.on ? since(p.ships) : 'Planned'}</span></div>
+              <h4>{p.title}</h4>
+              <p>{p.on ? p.live : p.soon}</p>
+            </li>
+          ))}
+        </ul>
+      ))}
+      <p class="line-more reveal"><a class="arrow-link" href="/safety">How CrewKite handles authority today <Icon name="arrow" size={16} /></a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .line-fig {
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: radial-gradient(var(--stage-dot) 1px, transparent 1px) 0 0 / 16px 16px, var(--sidebar);
+  }
+  .line-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-8); }
+  .line-b, .line-go {
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font: var(--weight-medium) var(--text-md) / 1.2 var(--font-sans);
+    cursor: pointer;
+    transition: color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
+  }
+  .line-b:hover { color: var(--text); }
+  .line-b[aria-pressed='true'] { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+
+  .line-belt { position: relative; }
+  .stations { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 var(--space-6); }
+  .st { --n: var(--border-strong); position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; justify-items: start; row-gap: var(--space-4); }
+  /* The belt between two stations. It fills once the change has moved on. */
+  .st + .st::before {
+    content: '';
+    position: absolute;
+    top: 23px; /* token-ok: the middle of a 48 px station */
+    right: 100%;
+    width: calc(100% + var(--space-6) - 48px);
+    height: 2px;
+    background: var(--belt, var(--border-strong));
+    transition: background var(--duration-moderate) var(--ease-out);
+  }
+  .st-node {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--n);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: border-color var(--duration-moderate) var(--ease-out), color var(--duration-moderate) var(--ease-out), box-shadow var(--duration-moderate) var(--ease-out);
+  }
+  .st h3 { font-size: var(--text-lg); line-height: var(--text-lg-lh); }
+  .st h3 a { text-decoration: none; }
+  .st h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .st-copy p { margin: var(--space-1) 0 0; font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .st-gate {
+    width: 100%;
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--n);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm-lh);
+    transition: border-color var(--duration-moderate) var(--ease-out);
+  }
+  .st-who { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-1); font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-dim); }
+  .st[data-s='pass'] { --n: var(--green); }
+  .st[data-s='wait'] { --n: var(--amber); }
+  .st[data-s='stop'], .st[data-s='held'] { --n: var(--red); }
+  .st[data-s] .st-node { color: var(--n); }
+  .st[data-now] .st-node { box-shadow: 0 0 0 5px color-mix(in srgb, var(--n) 22%, transparent); }
+  .st[data-s] { --belt: var(--green); }
+
+  /* The change itself. site.js puts it on the corner of the station it has reached. */
+  .line-token {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: var(--elevation-2);
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0));
+    transition: transform var(--duration-slow) var(--ease-in-out), opacity var(--duration-base) var(--ease-out);
+  }
+  .line-token.on { opacity: 1; }
+
+  .line-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 48px; margin-top: var(--space-6); }
+  .line-foot p { margin: 0; font-size: var(--text-ui); line-height: var(--text-ui-lh); }
+  .line-go { flex: none; color: var(--text); }
+  .line-go[data-yours] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: var(--weight-semibold); }
+  .line-go[aria-disabled] { opacity: 0.45; cursor: default; }
+  .line-go:hover { filter: brightness(1.06); }
+  .line-cap { margin: var(--space-3) 0 0; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--text-dim); }
+
+  .line-next { margin-top: var(--space-16); scroll-margin-top: calc(var(--header-height) + var(--subnav-height) + var(--space-4)); }
+  .line-next h3 { font-size: var(--text-h3); line-height: var(--text-h3-lh); }
+  .line-next .blk-copy p { margin-top: var(--space-3); max-width: var(--measure); color: var(--text-muted); }
+  .parts { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+  .parts + .parts { margin-top: var(--space-4); }
+  .parts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .parts-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .part { position: relative; padding: var(--space-6); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); transition-delay: var(--d, 0ms); }
+  .part.is-soon { border-style: dashed; border-color: var(--border-strong); background: none; }
+  .part-top { display: flex; align-items: center; gap: var(--space-3); }
+  .part-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); }
+  .part-at { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--text-dim); }
+  .tag-on { border-color: var(--accent); color: var(--accent); }
+  .part h4 { margin: var(--space-4) 0 0; font-size: var(--text-base); line-height: 1.35; letter-spacing: var(--tracking-snug); }
+  .parts-3 h4 { font-size: var(--text-xl); line-height: var(--text-xl-lh); }
+  .part p { margin: var(--space-2) 0 0; font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .parts-3 p { font-size: var(--text-ui); line-height: var(--text-ui-lh); }
+  .line-more { margin: var(--space-6) 0 0; }
+  .arrow-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--accent); font-weight: var(--weight-semibold); text-decoration: none; }
+
+  @media (max-width: 1279px) { .parts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1023px) {
+    /* The line turns and runs down the page. */
+    .stations { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .st { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; grid-row: auto; gap: var(--space-4); align-items: start; padding-bottom: var(--space-6); }
+    .st:last-child { padding-bottom: 0; }
+    .st + .st::before { content: none; }
+    .st:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: var(--border-strong); } /* token-ok: the middle of a 48 px station */
+    .st[data-s='pass']:not(:last-child)::after { background: var(--green); }
+    .parts-3 { grid-template-columns: minmax(0, 1fr); }
+    /* The line is taller than the window here, so what it says stays in view beside it. */
+    .line-foot { position: sticky; bottom: 0; z-index: 2; padding: var(--space-3) 0; border-top: 1px solid var(--border); background: var(--sidebar); }
+  }
+  @media (max-width: 767px) {
+    .line-fig { padding: var(--space-6) var(--space-4); }
+    .line-pick { display: grid; margin-bottom: var(--space-6); }
+    .st { grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
+    .st-gate { grid-column: 2; }
+    .line-foot { flex-direction: column; align-items: stretch; min-height: 0; gap: var(--space-2); }
+    .line-foot p { min-height: 4.5em; font-size: var(--text-md); }
+    .line-next { margin-top: var(--space-12); }
+    .parts-4 { grid-template-columns: minmax(0, 1fr); }
+    .part { padding: var(--space-4); }
+  }
+</style>

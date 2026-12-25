@@ -108,6 +108,14 @@ export const ROADMAP_NEXT = [
     text: 'I start this after 1.1. Process groups, the control socket and the file trust checks all need a Windows version first.'
   },
   {
+    icon: 'shield',
+    title: 'More gates on the line',
+    tag: 'In steps',
+    text: 'Longer runs come first, then a sandbox around models and checks, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
+    href: '#line-next',
+    link: 'Each planned part',
+  },
+  {
     icon: 'captain',
     title: 'CrewKite Captain',
     tag: 'Planned for 1.2',

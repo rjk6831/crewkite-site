@@ -2,8 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { BLOB } from '../data/site.js';
+import { PARTS } from '../data/line.js';
 import { GOOGLE_TERMS, TRUST_LINK } from '../data/copy.js';
 
+// A part of the line gets its card here once it has shipped, right after Permissions.
+const shipped = PARTS.filter((p) => p.on && p.safety).map((p) => ({ icon: p.icon, h: p.title, p: p.safety, link: p.link }));
 const parts = [
   {
     icon: 'shield', h: 'Authority stays in code',
@@ -19,6 +22,7 @@ const parts = [
     icon: 'lock', h: 'Permissions',
     p: ['An edit or a command outside the read-only set waits in the thread with its exact target. You choose Allow once, Allow for this thread or Deny, and the default asks every time. A changed script asks again.', 'On a thread set to Allow all, a Google or Grok turn that only reads can read the project\'s <code>node_modules</code> without asking. A package folder can hold a secret, and a review that reads it sends it to that provider. Choose another policy if you want it to ask.'],
   },
+  ...shipped,
   {
     icon: 'eye', h: 'Redaction',
     p: ['Check output, exports, share pages and the diagnostics bundle are redacted before they are shown or written. Provider output renders as inert text in a sandboxed renderer.'],
