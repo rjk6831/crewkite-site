@@ -578,7 +578,7 @@
   }
 
   // The line. A change runs to the first gate that belongs to the reader and waits there for the click.
-  // The first one starts on first view, unless the reader is already there. With reduced motion a run
+  // The first one starts once its second step is on screen, unless the reader is already there. With reduced motion a run
   // shows where it stops, with no steps in between.
   const belt = d.querySelector('[data-line]');
   if (belt) {
@@ -659,7 +659,7 @@
     addEventListener('resize', place);
     belt.querySelector('[data-line-ctl]').hidden = false;
     go.hidden = false;
-    if (!still) once(belt.querySelector('.stations'), async () => { await sleep(700); if (!touched) start(); }, 0.35);
+    if (!still) once(stops[1], async () => { await sleep(700); if (!touched) start(); }, 0.6);
   }
 
   // The API budget. The slider is the month's spend, and the message follows the app's rules: amber
@@ -935,15 +935,22 @@
   if (still || !('IntersectionObserver' in window)) {
     reveals.forEach((el) => el.classList.add('in'));
   } else {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
+    const watch = (threshold) => {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
         }
-      }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    reveals.forEach((el) => io.observe(el));
+      }, { rootMargin: '0px 0px -8% 0px', threshold });
+      return io;
+    };
+    // A share of an element taller than the window can fill most of the screen before it shows, so
+    // that one shows as soon as its edge is on screen.
+    const some = watch(0.12);
+    const edge = watch(0);
+    reveals.forEach((el) => (el.offsetHeight > innerHeight ? edge : some).observe(el));
   }
 
   // Stream a paragraph in word by word. Every word is laid out from the start and only its opacity
