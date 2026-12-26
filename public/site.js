@@ -648,7 +648,6 @@
       play();
     };
     let touched = false;
-    belt.addEventListener('pointerdown', () => { touched = true; }, { once: true });
     picks.forEach((b) => b.addEventListener('click', () => {
       touched = true;
       job = runs.find((r) => r.id === b.dataset.run);
