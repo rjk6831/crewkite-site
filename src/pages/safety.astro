@@ -20,7 +20,17 @@ const parts = [
   },
   {
     icon: 'lock', h: 'Permissions',
-    p: ['An edit or a command outside the read-only set waits in the thread with its exact target. You choose Allow once, Allow for this thread or Deny, and the default asks every time. A changed script asks again.', 'On a thread set to Allow all, a Google or Grok turn that only reads can read the project\'s <code>node_modules</code> without asking. A package folder can hold a secret, and a review that reads it sends it to that provider. Choose another policy if you want it to ask.'],
+    p: ['When a tool needs your permission, the thread shows what it wants to do and where. You choose Allow once, Allow for this thread or Deny, and the default asks every time. A changed script asks again.', 'On a thread set to Allow all, a Google or Grok turn that only reads can read the project\'s <code>node_modules</code> without asking. A package folder can hold a secret, and a review that reads it sends it to that provider. Choose another policy if you want it to ask.'],
+  },
+  {
+    icon: 'sliders', h: 'When to use fewer prompts', id: 'permissions',
+    p: ['In Glide, choose Ask each time to approve edits as they come up. Allow edits lets the builder edit or delete files in its copy. Allow all can also let it run commands without asking. With Anthropic that includes network requests. Use it only on work you trust.', 'A permission you grant for one thread stays with that provider and sign-in. If another provider takes over, the project checks go with the work. The next provider needs its own approval for actions your policy leaves open.'],
+    link: [`${BLOB}/docs/crew-and-permissions.md`, 'Flight modes and permissions'],
+  },
+  {
+    icon: 'flask', h: 'What a passing check proves',
+    p: ['Suppose a test expects a total of $12.50. An agent could change the expected total to $12.49 to match a rounding bug. That is one way a model can meet the instruction to get the tests passing and miss the purpose of the change.', 'In Balanced and Glide, hooks run the project checks you enable. At Accept, CrewKite runs the required checks on the files you keep. That catches a broken build when you leave a file out. It cannot tell you which total the customer owes.'],
+    link: ['/#line', 'Follow a repair through review'],
   },
   ...shipped,
   {
@@ -53,14 +63,14 @@ const parts = [
     <div class="wrap">
       <span class="eyebrow">Safety</span>
       <h1 class="s-h">How CrewKite handles authority</h1>
-      <p class="lede">I built CrewKite for my own repositories and my own accounts, so it starts from what a model must not be able to do. These are the rules the controller enforces.</p>
+      <p class="lede">I expect models to change. I want the same project checks to run when I switch providers, and I want to know which decisions I have handed over. CrewKite keeps those choices in the controller.</p>
     </div>
   </section>
 
   <section class="s-body">
     <div class="wrap s-grid">
       {parts.map((x, i) => (
-        <article class="s-card spot reveal" style={`--d:${(i % 2) * 70}ms`}>
+        <article id={x.id} class="s-card spot reveal" style={`--d:${(i % 2) * 70}ms`}>
           <span class="s-ico"><Icon name={x.icon as any} size={20} /></span>
           <h2>{x.h}</h2>
           {x.p.map((t) => <p set:html={t} />)}
@@ -111,7 +121,7 @@ const parts = [
     color: var(--accent);
     margin-bottom: var(--space-2);
   }
-  .s-card { position: relative; }
+  .s-card { position: relative; scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
   .s-card > * { position: relative; z-index: 1; }
   .s-card h2 { font-size: var(--text-xl); }
   .s-card p { color: var(--text-muted); }

@@ -1,8 +1,9 @@
 ---
-// What 1.1 adds: a card for 1.1.1, then the six cards of 1.1.0. The figures are drawn for this page from the app's own cards and
+// What 1.1 adds: a card for 1.1.2 with what is off for now, one for 1.1.1, then the six cards of 1.1.0. The figures are drawn for this page from the app's own cards and
 // strings, and each says so. Two of them answer: the two accounts card runs three small plans, and the
 // budget slider runs a month's spend up to its limit. Without JavaScript the first plan is ready and
 // the budget is at 84%, and no control for either is shown.
+import { OFF_FOR_NOW } from '../data/copy.js';
 import Icon from './Icon.astro';
 import KiteLive from './KiteLive.astro';
 import RailGauges from './RailGauges.astro';
@@ -47,6 +48,12 @@ const also = [
   { t: 'Three chat text sizes', d: 'Small, Medium and Large, under Settings > App > General.' },
   { t: 'A refused first message stays', d: 'It waits in the composer when you open the thread again.' },
 ];
+const away = [
+  { t: 'Threads run while you are away', d: 'Set the time you are back on the new Away page, at most 24 hours ahead. A question your permissions leave open is refused at once, and the thread goes on without that step.' },
+  { t: 'The computer stays awake', d: 'It stays awake while a thread runs or a loop is due. Closing the window hides it, and Quit asks first.' },
+  { t: 'Work goes on after a crash', d: 'The app starts its controller again, and the work it cut off goes on from the last finished step.' },
+  { t: 'A summary when you are back', d: 'It lists what ended, what was refused and what a restart cut off. Finished work waits for your Accept.' },
+];
 const point = [
   { t: 'A plan keeps going at a limit', d: 'When a provider runs out in the middle of a step, the next one finishes it in the same copy, unfinished edits included. I have tested this with scripted limits only.' },
   { t: 'Local names its model', d: 'The rail shows the loaded model and its context window. A light runs around the infinity sign while it works.' },
@@ -64,13 +71,32 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
     </div>
 
     <div class="bento">
+      <!-- 1.1.2 -->
+      <article class="nc nc-12 spot reveal">
+        <h3>New in 1.1.2</h3>
+        <ul class="also">
+          {away.map((a) => <li><b>{a.t}</b><span>{a.d}</span></li>)}
+        </ul>
+        <div class="off" id="off-for-now">
+          <Icon name="lock" size={16} />
+          <div>
+            <h4>{OFF_FOR_NOW.title}</h4>
+            <p>{OFF_FOR_NOW.away}</p>
+            <p set:html={OFF_FOR_NOW.codex} />
+            <p>{OFF_FOR_NOW.google}</p>
+            <p>{OFF_FOR_NOW.until}</p>
+          </div>
+        </div>
+        <p class="nc-more"><a class="arrow-link" href="/download#new">Everything in 1.1.2 <Icon name="arrow" size={16} /></a></p>
+      </article>
+
       <!-- 1.1.1 -->
       <article class="nc nc-12 spot reveal">
         <h3>New in 1.1.1</h3>
         <ul class="also">
           {point.map((a) => <li><b>{a.t}</b><span>{a.d}</span></li>)}
         </ul>
-        <p class="nc-more"><a class="arrow-link" href="/download#new">Everything in 1.1.1 <Icon name="arrow" size={16} /></a></p>
+        <p class="nc-more"><a class="arrow-link" href="/download#new-111">Everything in 1.1.1 <Icon name="arrow" size={16} /></a></p>
       </article>
 
       <!-- Two accounts -->
@@ -387,6 +413,10 @@ const loop = 'M12 7C9 3.5 7.6 2.5 5.6 2.5a4.5 4.5 0 0 0 0 9C10 11.5 14 2.5 18.4 
     8% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 26%, transparent); }
   }
 
+  .off { display: flex; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border-strong); font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .off > :global(svg) { flex: none; margin-top: var(--space-1); }
+  .off h4 { margin: 0; font-size: var(--text-ui); line-height: var(--text-ui-lh); color: var(--text); }
+  .off p { margin: var(--space-1) 0 0; max-width: var(--measure); }
   .also { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
   .also li { display: grid; gap: var(--space-1); align-content: start; font-size: var(--text-md); line-height: var(--text-md-lh); }
   .also b { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-weight: var(--weight-semibold); font-size: var(--text-ui); }

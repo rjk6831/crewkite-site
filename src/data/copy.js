@@ -1,4 +1,4 @@
-// Copy that must match CrewKite 1.1.1, checked against main 9d1d498c and pull requests 253, 255 and 256: CHANGELOG.md, docs/terms.md,
+// Copy that must match CrewKite 1.1.2, checked against main a69b880 and the fixes that join it for the release: CHANGELOG.md, docs/terms.md,
 // docs/providers.md, docs/routing.md, docs/roadmap.md and docs/preview.md. Each block says where its
 // words come from when that is not obvious. Providers appear in one order everywhere: Google, Grok,
 // OpenAI, Anthropic, Local. It is display order and never decides which provider runs.
@@ -16,7 +16,7 @@ export const FEATURES = [
   { icon: 'coin-off', title: 'Credits you control', text: 'Allow credit spending starts off, so work moves to another provider before it spends a credit.', href: '#credits' },
   { icon: 'ask', title: 'Side questions', text: 'Ask a quick question on a local model while the builder keeps working.', href: '#meter' },
   { icon: 'sliders', title: 'You set the pace', text: 'Flight mode decides how much the crew does on its own. Permissions decides which commands it may run without asking.', href: '#control' },
-  { icon: 'shield', title: 'Checks after every turn', text: 'Your project\'s checks run after each writing turn and again at Accept. A failure goes to the fixer.', href: '#hooks' },
+  { icon: 'shield', title: 'Checks after edits', text: 'In Balanced and Glide, hooks run your checks after writing turns. Accept runs the required checks again.', href: '#hooks' },
   { icon: 'flask', title: 'Run tests on demand', text: 'Run your test command in the thread\'s copy, with no model involved and no credits spent.', href: '#run-tests' },
   { icon: 'loop', title: 'Recipes and loops', text: 'Save a crew, its checks and its settings as one file, and let a loop start it inside a budget.', href: '#recipes' },
   { icon: 'pr', title: 'GitHub in the thread', text: 'Follow a pull request\'s CI, send a failed job to the fixer and merge after a click.', href: '#github' },
@@ -62,7 +62,7 @@ export const FAMILIES = [
     client: 'Grok Build, on your Grok sign-in', nod: 'is Grok. It Grok\'d itself into CrewKite.',
     notes: [
       'Grok Build is xAI\'s coding client, and Grok integrated itself into CrewKite. It is off until you enable it in Settings. Sign in once with <code>grok login</code> in a terminal, then choose Connect Grok. No API key is used.',
-      'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok on macOS and have not checked it on Linux.',
+      'The weekly balance comes from a client method xAI does not document, so it can go missing. The rail then shows the tokens your turns used. I have run Grok live on macOS. On Linux its real client passed scripted trials, and live use there is unverified.',
     ],
   },
   {
@@ -93,33 +93,43 @@ export const FAMILIES = [
 
 export const PROVIDERS_LEDE = 'Each provider runs through its own client, signed in with your own plan. CrewKite reads the allowance that client reports and shows it on the rail. Open a provider for its plans and limits.';
 
-export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available there, and I have not checked Grok there.';
+export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available there. Grok passed scripted trials with its real client there, and live use is unverified.';
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
+
+// What is switched off for now. The homepage, the download page and the FAQ read it here, so one edit
+// takes a line out when the feature is back.
+export const OFF_FOR_NOW = {
+  title: 'Off for now',
+  away: 'Google and Grok take no turns while you are away yet. If a thread allows handoffs, another provider that can take the work goes on with it. Otherwise it waits for your Retry.',
+  codex: 'A project\'s own <code>.codex</code> settings do not count in CrewKite. <code>AGENTS.md</code> still does.',
+  google: 'Google\'s client does not start yet on a project that has its own Google hooks, servers or plugins committed. It will once CrewKite can ask you about them.',
+  until: 'All three stay off until I can turn them on safely.',
+};
 
 export const ROADMAP_NOW = {
   title: '1.1, this release',
-  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step.',
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. 1.1.2 keeps threads running while you are away.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [
   {
     icon: 'terminal',
     title: 'The Windows port',
-    text: 'I start this after 1.1. Process groups, the control socket and the file trust checks all need a Windows version first.'
+    text: 'The port is in progress. Process groups, the control socket and the file trust checks each need a Windows version. There is no Windows package yet.'
   },
   {
     icon: 'shield',
-    title: 'More gates on the line',
+    title: 'When a change can merge on its own',
     tag: 'In steps',
-    text: 'Longer runs come first, then a sandbox around checks and commands, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
+    text: 'Runs that last the night are in 1.1.2. A sandbox around checks and commands is next, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
     href: '#line-next',
-    link: 'Each planned part',
+    link: 'See the roadmap for unattended work',
   },
   {
     icon: 'captain',
     title: 'CrewKite Captain',
     tag: 'Planned for 1.2',
-    text: 'An orchestrator can tell you about every lane in its own plan. With several projects running, you still check each one and put the picture together yourself. Captain will be one thread that oversees all your projects and the work running in them, so you can see everything in flight and steer it from one place. It will be optional, and you will choose which provider runs it.'
+    text: 'I want to see which projects need a decision without opening every thread. Captain would list what is waiting and suggest the next step. You would choose the provider and decide which suggestions to act on.'
   },
   {
     icon: 'gauge',
@@ -128,8 +138,9 @@ export const ROADMAP_NEXT = [
   },
 ];
 export const ROADMAP_LATER = [
+  'Organization rules for teams. A project could add stricter checks. It could never waive a check the team requires.',
   'The full Anthropic model list, checked model by model',
-  'Grok checked on Linux',
+  'Grok in live use on Linux',
   'Google, task writers, formatting and verification on Linux',
   'Large repository work off the main thread',
   'Project notes on demand, and routing that weighs context size beside allowance',

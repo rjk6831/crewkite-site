@@ -7,6 +7,7 @@
 // marks every page as a preview. `npm run deploy` drops the setting and builds again.
 import { RELEASE } from './release.js';
 import { BLOB } from './site.js';
+import { OFF_FOR_NOW } from './copy.js';
 
 export const reached = (ships, version) => {
   const [a, b] = [ships, version].map((v) => v.split('.').map(Number));
@@ -33,16 +34,16 @@ export const PARTS = [
   },
   {
     id: 'landing', ships: '1.2.0', checked: false, lead: true, icon: 'pr', at: 'Accept and Merge',
-    title: 'Landing, by rules you write',
-    soon: 'You will name the paths that may change, the checks that must pass and how many merges a day you allow. A change inside those rules can then merge with no click, once GitHub\'s required check agrees. It will start off.',
+    title: 'Automatic merge rules',
+    soon: 'You would choose which files qualify for automatic merge. A different provider would review the change. Your security scanner and the required checks on GitHub would have to pass before CrewKite could merge it.',
     live: 'You name the paths that may change, the checks that must pass and how many merges a day you allow. A change inside those rules can merge with no click, once GitHub\'s required check agrees. It starts off.',
     safety: (on) => [`Landing is a setting per project, and it starts off. You can switch merging on only in the CrewKite window, and ${on('pass') ? 'outside a night pass ' : ''}you confirm the rules again each time the app starts. A new dependency, a changed line in an existing test or a kind of file CrewKite does not know waits for you.`, 'A clean review is needed and is never enough: your checks and GitHub\'s required check have to pass too. A bad change that gets past all of them still merges, so your tests decide how good this is.'],
     link: [`${BLOB}/docs/landing.md`, 'Landing'],
   },
   {
-    id: 'pass', ships: '1.3.0', checked: false, lead: true, icon: 'moon', at: 'The whole line',
+    id: 'pass', ships: '1.3.0', checked: false, lead: true, icon: 'moon', at: 'During a run',
     title: 'One approval for a night',
-    soon: 'A night pass will list the projects, the work, the paths, the sites, the limits and the time it ends. You will approve that list once, with Touch ID or a system prompt, and anything outside it will be refused.',
+    soon: 'Before you leave, you would see which jobs can run and which need a decision. One approval would cover the work you choose, within your budget and until the time you set.',
     live: 'A night pass lists the projects, the work, the paths, the sites, the limits and the time it ends. You approve that list once, with Touch ID or a system prompt, and anything outside it is refused.',
     safety: ['Only the CrewKite window can open a night pass, after Touch ID or a system prompt. It ends by itself at the time you set, and Pause cancels it at once. What the pass does not cover is refused and listed for the morning.', 'The pass survives a crash of the app. It ends when you quit CrewKite or the computer restarts.'],
   },
@@ -54,20 +55,21 @@ export const PARTS = [
     safety: ['A loop can work through a checklist you committed, one item a run. It reads headings, text and plain lists, and any other line pauses it.', 'It can take GitHub issues with one label. An issue counts only when a person who can write to the repository added the label and its text has not changed since.'],
   },
   {
-    id: 'nights', ships: '1.1.2', checked: false, icon: 'loop', at: 'The whole line',
+    id: 'nights', ships: '1.1.2', checked: true, icon: 'loop', at: 'During a run',
     title: 'Runs that last the night',
     soon: 'CrewKite will keep the Mac awake during a run, recover after a crash and refuse a question nobody is there to answer. Finished work will wait for your Accept.',
-    live: (on) => `CrewKite keeps the Mac awake during a run, recovers after a crash and refuses a question nobody is there to answer. ${on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Finished work waits for your Accept.'}`,
+    live: (on) => `Set the time you are back on the Away page. Until then CrewKite keeps the computer awake during a run, recovers after a crash and refuses a question nobody is there to answer. ${on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Finished work waits for your Accept.'}`,
     safety: (on) => [
-      `While you are away, a question the policy leaves open is refused at once and listed in the morning summary.${on('sandbox') ? '' : ' OpenAI runs commands in its client\'s own sandbox. The other clients edit files, and only commands that read the copy may run. Grok takes no turns until you are back. Your project\'s checks run outside a sandbox.'}`,
-      on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Nothing merges. Finished work waits for your Accept.',
+      `While you are away, a question the policy leaves open is refused at once and listed in the morning summary.${on('sandbox') ? '' : ' OpenAI runs commands in its client\'s own sandbox, with no network. Anthropic and Local edit files, and only commands that read the copy may run. Google and Grok take no turns while you are away yet. Your project\'s checks run outside a sandbox, with your files and your network.'}`,
+      on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Nothing is accepted, pushed or merged. Finished work waits for your Accept.',
     ],
+    link: [`${BLOB}/docs/away.md`, 'Leaving threads running'],
   },
   {
-    id: 'captain', ships: '1.2.0', checked: false, icon: 'captain', at: 'Every project',
+    id: 'captain', ships: '1.2.0', checked: false, icon: 'captain', at: 'Across projects',
     title: 'CrewKite Captain',
-    soon: 'One page will show every thread in every project and what waits on you. Captain will suggest the next step, and each one will need your click.',
-    live: 'One page shows every thread in every project and what waits on you. Captain suggests the next step, and each one needs your click.',
+    soon: 'Captain will show which threads need a decision across the projects you include. It will suggest a next step and wait for your click.',
+    live: 'Captain shows which threads need a decision across the projects you include. It suggests a next step and waits for your click.',
     safety: ['Captain reads and suggests. It cannot answer a permission, run a plan, accept, push, merge or change a setting, and each suggestion waits for your click.', 'A question to Captain sends short quotes from the projects it covers to the one provider you picked. You can leave a project out.'],
   },
   {
@@ -99,12 +101,12 @@ export const STATIONS = [
   { id: 'check', icon: 'flask', name: 'Check', does: 'Your project\'s own checks run on the result.', who: 'Check', gate: 'A failure goes to the fixer, two fixes at most.', href: '#hooks' },
   { id: 'review', icon: 'eye', name: 'Review', does: 'A reviewer that only reads goes over the change.', who: 'Check', gate: 'A finding goes back for a repair.', href: '#crew' },
   { id: 'accept', icon: 'branch', name: 'Accept', does: 'The change becomes a commit on a new local branch.', who: 'You', gate: isLive('landing') ? 'Your click, or the Landing rules you wrote.' : 'Your click. The required checks run once more.', href: '#review' },
-  { id: 'merge', icon: 'pr', name: 'Merge', does: 'The pull request merges on GitHub.', who: 'You', gate: isLive('landing') ? 'Your click, or your rules and GitHub\'s required check.' : 'A second click, after you see what lands.', href: '#github' },
+  { id: 'merge', icon: 'pr', name: 'Merge', does: 'The pull request merges on GitHub.', who: 'You', gate: isLive('landing') ? 'Your click, or your rules and GitHub\'s required check.' : 'You confirm the merge after you see what lands.', href: '#github' },
 ];
 
 export const LINE = {
-  title: 'An assembly line for code, with a gate at every step',
-  lede: 'A change moves from plan to merge through six steps, and each one can stop it. Your clicks, your project\'s checks and rules in CrewKite\'s own code hold the gates. A model\'s reply never counts as permission.',
+  title: 'How code review keeps up with parallel agents',
+  lede: 'CrewKite runs your checks as the agents work. In this example the tests pass and the reviewer still catches a total that is off by one cent. Follow the fix, then see where the controller stops a change that keeps failing.',
 };
 
 // The two ways back and the hooks. In the app a loop is what starts a recipe's runs, a hook is a check
@@ -131,12 +133,12 @@ const tail = [
   ['accept', 'wait', 'Accept is yours. The change waits here until you click.'],
   ['hook-accept', 'via', 'You clicked Accept. A hook runs the required checks once more.'],
   ['accept', 'pass', 'They pass. The change is a commit on a new local branch, and your checkout has not moved.'],
-  ['merge', 'wait', 'Merge is a second click. You see what lands first.'],
+  ['merge', 'wait', 'The pull request is ready. Review what will land, then confirm the merge.'],
   ['merge', 'pass', 'Merged. The thread follows the checks and deployments that start from it.'],
 ];
 const head = [['plan', 'pass', 'You press Run plan. The job is one slice.'], ['build', 'pass', 'The builder writes it in the thread\'s copy.'], hook];
 export const RUNS = [
-  { id: 'bug', name: 'The review finds a bug', steps: [...head, ['check', 'pass', 'The checks pass.'], ['review', 'stop', 'The reviewer finds a rounding error the checks missed.'], ['repair', 'via', 'The finding goes back for a repair.'], ['build', 'pass', 'The bug is fixed in the same copy.'], again, ['check', 'pass', 'The checks pass.'], ['review', 'pass', 'The finding is repaired.'], ...tail] },
+  { id: 'bug', name: 'The review finds a bug', steps: [...head, ['check', 'pass', 'The checks pass.'], ['review', 'stop', 'The reviewer spots a total that is off by one cent.'], ['repair', 'via', 'The finding goes back for a repair.'], ['build', 'pass', 'The fixer corrects the rounding in the same copy.'], again, ['check', 'pass', 'The checks pass.'], ['review', 'pass', 'The reviewer checks the new total. It matches.'], ...tail] },
   { id: 'red', name: 'A check keeps failing', steps: [...head, ['check', 'stop', 'A check fails.'], ['repair', 'via', 'The failure goes to the fixer.'], ['build', 'pass', 'First fix.'], again, ['check', 'stop', 'The check still fails.'], ['repair', 'via', 'Back to the fixer, for the last time.'], ['build', 'pass', 'Second fix.'], again, ['check', 'held', 'It fails again, so the plan stops here and names the slice. Your branches and your checkout have not changed.']] },
   {
     id: 'loop', name: 'A loop starts the runs',
@@ -155,12 +157,13 @@ export const RUNS = [
 // The FAQ answer follows what has shipped.
 export const AWAY = [
   isLive('nights')
-    ? 'Yes. CrewKite keeps the Mac awake during a run, recovers after a crash and refuses a question nobody is there to answer. The morning summary lists what it finished and what it refused.'
+    ? 'Yes. Set the time you are back on the Away page, at most 24 hours ahead. CrewKite keeps the computer awake during a run, recovers after a crash and refuses a question nobody is there to answer. The summary lists what ended and what it refused. Closing a laptop\'s lid still puts most computers to sleep.'
     : 'Partly. In Glide a plan runs to the end on its own, and a loop can start a recipe on a schedule inside a budget. A permission question your policy leaves open still waits for you, and the computer has to stay awake.',
   isLive('pass')
     ? 'With a night pass, it can also merge and deploy inside the list you approved.'
     : isLive('landing')
       ? 'Finished work waits for your Accept, unless Landing is on for that project and the change meets the rules you wrote.'
       : 'Finished work waits for your Accept. CrewKite does not accept, push or merge on its own.',
+  ...(isLive('nights') ? [OFF_FOR_NOW.away] : []),
   ...(PARTS.every((p) => p.on) ? [] : ['<a href="#line-next">The parts I plan to add</a> are marked Planned until they ship.']),
 ];

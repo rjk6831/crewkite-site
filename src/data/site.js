@@ -15,15 +15,16 @@ export const url = (name) => `${DL}/${name}`;
 // ONE_LINER is the meta description, og:description and JSON-LD description; HERO_SUB sits under
 // the H1. Providers appear in one order (Google, Grok, OpenAI, Anthropic, Local); it is display only.
 export const ONE_LINER =
-  'CrewKite runs Antigravity, Grok Build, Codex, Claude Code and a local model in LM Studio as one crew on your own computer, on the plans you already pay for. Free and open source.';
+  'Run coding agents in parallel on your computer. CrewKite carries your project checks across providers and runs them again before you accept a change. Free and open source.';
 export const HERO_SUB =
-  'CrewKite splits a large job into slices, gives each one to an agent with allowance left, and hands the work to another provider when a limit comes up. Every agent that writes gets the same rules and design system, and nothing reaches your checkout until you accept it.';
+  'CrewKite splits a job across models and assigns who builds, reviews and fixes each part. When a provider hits a limit, another can pick up the edits with the same project checks.';
 // What the hero names beside the crew, each with the section that shows it. Checked against docs/terms.md,
 // docs/crew-and-permissions.md and the design check's Refuse mode.
 export const HERO_CAPS = [
-  { icon: 'crew', t: 'Work split by allowance', href: '#crew' },
+  { icon: 'eye', t: 'Follow a code review', href: '#line' },
+  { icon: 'lock', t: 'When a model gets it wrong', href: '#safety' },
   { icon: 'relay', t: 'Handoffs at a limit', href: '#allowances' },
-  { icon: 'graph', t: 'Graphs, loops and recipes', href: '#setup' },
+  { icon: 'graph', t: 'Graphs, hooks and loops', href: '#setup' },
   { icon: 'palette', t: 'A design system it can enforce', href: '#design' },
   { icon: 'shield', t: 'Designed for each provider\'s terms', href: '#terms' },
 ];

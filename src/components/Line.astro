@@ -13,21 +13,21 @@ const leads = PARTS.filter((p) => p.lead);
 const rest = PARTS.filter((p) => !p.lead);
 const left = PARTS.filter((p) => !p.on).length;
 const next = left === PARTS.length
-  ? { h: 'What joins the line next', p: 'None of these parts is in CrewKite yet. I plan to ship them in steps, and each one stays marked Planned until it is in a release.' }
+  ? { h: 'What I plan to automate next', p: 'Today you decide what to accept and what to merge. I want you to be able to approve a narrow set of changes in advance and set aside a share for spot checks. These features are planned.' }
   : left
-    ? { h: 'What the line has gained, and what is next', p: 'A part marked Planned is not in CrewKite yet. The others have shipped.' }
-    : { h: 'What holds the line together', p: 'Each part is a setting. Merging without a click starts off.' };
+    ? { h: 'What can run while you are away', p: 'In Away, you still decide what to accept and what to merge. The cards marked Planned show where I want to take this, including the option to approve a narrow set of changes in advance.' }
+    : { h: 'How you control unattended work', p: 'Each part is a setting. Merging without a click starts off.' };
 ---
 <section id="line" aria-labelledby="line-h">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">The line</span>
+      <span class="eyebrow">Workflow</span>
       <h2 id="line-h" class="h2">{LINE.title}</h2>
       <p class="lede">{LINE.lede}</p>
     </div>
 
     <div class="line-fig reveal" data-line data-runs={JSON.stringify(RUNS.map(({ id, steps }) => ({ id, steps })))}>
-      <div class="line-pick" role="group" aria-label="Send a change down the line" data-line-ctl hidden>
+      <div class="line-pick" role="group" aria-label="Choose a workflow example" data-line-ctl hidden>
         {RUNS.map((r, i) => <button class="line-b" type="button" data-run={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>)}
       </div>
       <div class="line-belt">
@@ -52,13 +52,13 @@ const next = left === PARTS.length
         </ol>
       </div>
       <div class="line-foot">
-        <p role="status" data-line-say>Hooks start the checks. A failure or a finding goes back to Build. Hooks and reviews run on their own in Balanced and Glide.</p>
+        <p role="status" data-line-say>In Balanced and Glide, hooks start the checks. A failed check or a review finding sends the change back for repair.</p>
         <button class="line-go" type="button" data-line-go hidden>Run</button>
       </div>
       <ul class="line-words">
         {WORDS.map((w) => <li><Icon name={w.icon as any} size={16} /><p><a href={w.href}>{w.name}</a> {w.text}</p></li>)}
       </ul>
-      <p class="line-cap">Drawn for this page with one slice. A plan runs its slices side by side, merges them and checks and reviews the whole.</p>
+      <p class="line-cap">This example follows one slice. With several in flight, CrewKite checks the combined change too. Push and opening the pull request each need your confirmation.</p>
     </div>
 
     <div class="line-next" id="line-next">

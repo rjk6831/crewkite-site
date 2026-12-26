@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import Kite from '../components/Kite.astro';
 import { REPO, BLOB, ASSETS, url, DL, VERSION_FALLBACK } from '../data/site.js';
 import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
+import { OFF_FOR_NOW } from '../data/copy.js';
 
 const live = RELEASE.published;
 const A = (name) => RELEASE.assets[name];
@@ -12,6 +13,26 @@ const linux = [
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
 ];
 const whatsNew = [
+  { h: 'While you are away', items: [
+    'Set the time you are back on the Away page, at most 24 hours ahead. Threads and loops keep running until then.',
+    'A question your permissions leave open is refused at once. The model hears why and goes on without that step.',
+    'OpenAI runs commands only inside its client\'s own sandbox, with no network. Anthropic and Local edit files. In Balanced and Glide they run commands that only read the copy, and no others.',
+    'Nothing is accepted, pushed or merged. A summary lists what ended and what was refused.',
+  ] },
+  { h: 'Sleep and crashes', items: [
+    'The computer stays awake while a thread runs or a loop is due. Closing a laptop\'s lid still puts most computers to sleep.',
+    'Closing the window hides it while work runs, and Quit asks first.',
+    'If the controller dies, the app starts it again. While you are away, replies, crews and plans it cut off go on from the last finished step, three times each at most.',
+    'Retry connection starts a new controller when the old one has died.',
+  ] },
+  { h: 'Grok', items: [
+    'Grok gets CrewKite\'s instructions for each turn: its role, the review criteria, your writing rules and your project notes.',
+    'It gets the path of each file you attach.',
+    'A thread keeps its conversation when you pick another Grok model.',
+  ] },
+  { h: OFF_FOR_NOW.title, items: [OFF_FOR_NOW.away, OFF_FOR_NOW.codex, OFF_FOR_NOW.google, OFF_FOR_NOW.until] },
+];
+const last = [
   { h: 'Plans and limits', items: [
     'A plan keeps going when a provider reaches its limit in the middle of a step. The next provider finishes the step in the same copy, unfinished edits included.',
     'The step stays inside its lane\'s account set and never goes to your other account at the same provider.',
@@ -65,7 +86,7 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description="Download CrewKite 1.1.1 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
+<Base title="Download CrewKite" description="Download CrewKite 1.1.2 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0." path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -87,11 +108,20 @@ const before = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">A plan now keeps going when a provider reaches its limit in the middle of a step. The rest is clearer settings and fixes. <a href={RELEASE.notesUrl} data-release="notes">The release notes</a> have the full list.</p>
+      <p class="plat-sub">Threads and loops now keep running while you are away. There are security fixes too, so I recommend this update to everyone. <a href={RELEASE.notesUrl} data-release="notes">The release notes</a> have the full list.</p>
       <div class="news">
         {whatsNew.map((g) => (
           <div class="news-g spot reveal">
             <h3>{g.h}</h3>
+            <ul>{g.items.map((n) => <li set:html={n} />)}</ul>
+          </div>
+        ))}
+      </div>
+      <h3 id="new-111" class="news-h">New in 1.1.1</h3>
+      <div class="news">
+        {last.map((g) => (
+          <div class="news-g spot reveal">
+            <h4>{g.h}</h4>
             <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
           </div>
         ))}
@@ -102,7 +132,7 @@ const before = [
         {before.map((g) => (
           <div class="news-g spot reveal">
             <h4>{g.h}</h4>
-            <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
+            <ul>{g.items.map((n) => <li set:html={n} />)}</ul>
           </div>
         ))}
       </div>
@@ -113,15 +143,16 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">From 1.1.0, quit CrewKite and install 1.1.1 over it. The database keeps the same schema. The steps here are for a home from 1.0.0.</p>
-        <p class="plat-sub">The first open moves the database from schema 34 to 39. To go back to 1.0.0, open a separate copy of the backup from step 2. Work you do in 1.1.1 stays in the newer home.</p>
+        <p class="plat-sub">From 1.1.0 or 1.1.1, quit CrewKite and its controller, then install 1.1.2 over it. If you might go back, copy the state folder before you install 1.1.2. The database version stays the same, but an older app cannot read every event recorded while you are away. To go back, open a separate copy of the backup. Keep the newer folder for work you did after the update.</p>
+        <p class="plat-sub">The steps here are for a home from 1.0.0.</p>
+        <p class="plat-sub">From 1.0.0, the first open moves the database from schema 34 to 39. To go back to 1.0.0, open a separate copy of the backup from step 2. Work you do in 1.1.2 stays in the newer home.</p>
         <p class="plat-sub">CrewKite also saves its own copy first, as <code>state.sqlite.before-v34.sqlite</code> beside <code>state.sqlite</code>, or under a numbered name if that file exists.</p>
-        <p class="plat-sub">Scripts that read the CLI's JSON lines must accept version 26. 1.0.0 wrote version 21. <a href={`${BLOB}/docs/preview.md#upgrade-from-100`}>The upgrade guide</a> also covers moving from 0.4.0.</p>
+        <p class="plat-sub">Scripts that read the CLI's JSON lines must accept version 27. 1.1.0 and 1.1.1 wrote version 26, and 1.0.0 wrote version 21. <a href={`${BLOB}/docs/preview.md#upgrade-from-100`}>The upgrade guide</a> also covers moving from 0.4.0.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
         <li><span>Back up the state folder and keep that copy: <code>~/Library/Application Support/CrewKite</code> on a Mac, <code>~/.local/share/crewkite</code> on Linux.</span></li>
-        <li>Install 1.1.1 and open it on the same home.</li>
+        <li>Install 1.1.2 and open it on the same home.</li>
         <li>Check the account set on an old thread before you send. A thread from 1.0.0 uses set 1.</li>
       </ol>
     </div>
@@ -158,7 +189,7 @@ const before = [
     <div class="wrap">
       <h2 class="plat-h">Linux preview</h2>
       <p class="plat-sub">The DEB is tested on Ubuntu 24.04 on x64 and arm64, including desktop launch and reopen with the normal Chromium sandbox. The RPM is tested on Fedora 45 for install, headless runtime and the CLI; desktop launch on Fedora is not tested yet.</p>
-      <p class="plat-sub">OpenAI, Anthropic and Local run on Linux. Google is not on Linux, and I have not checked Grok or a second account there. The packages are not signed, so check the SHA-256 before you install.</p>
+      <p class="plat-sub">OpenAI, Anthropic and Local run on Linux. Google is not on Linux. Grok passed scripted trials with its real client there. Live use of Grok and a second account are unverified. The packages are not signed, so check the SHA-256 before you install.</p>
       <div class="ltable" role="table" aria-label="Linux builds">
         {linux.map((r) => (
           <div class="lrow" role="row">
@@ -187,7 +218,7 @@ const before = [
   <section id="windows" class="plat">
     <div class="wrap">
       <h2 class="plat-h">Windows</h2>
-      <p class="plat-sub win-note">Not supported yet. WSL2 is untested.</p>
+      <p class="plat-sub win-note">The Windows port is in progress. There is no Windows package yet, and WSL2 is untested.</p>
     </div>
   </section>
 

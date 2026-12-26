@@ -63,11 +63,11 @@ const faqs = [
   },
   {
     q: 'Does it run on Linux or Windows?',
-    a: `<p>The Linux preview runs on x64 and arm64 as DEB and RPM, with OpenAI, Anthropic and Local. Google is not on Linux, and I have not checked Grok there. Windows is not supported yet. WSL2 is untested, so I cannot say whether the Linux preview runs there.</p>`,
+    a: `<p>The Linux preview runs on x64 and arm64 as DEB and RPM, with OpenAI, Anthropic and Local. Google is not on Linux. Grok passed scripted trials with its real client there, and live use is unverified. The Windows port is in progress, and there is no Windows package yet. WSL2 is untested, so I cannot say whether the Linux preview runs there.</p>`,
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. 1.1.1 opens a home from 1.1.0 as it is. Back up first if yours is from 1.0.0, and follow <a href="/download#upgrade">the upgrade notes</a>.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. 1.1.2 opens a home from 1.1.0 or 1.1.1 as it is. Copy the state folder first if yours is from 1.0.0 or you might go back, and follow <a href="/download#upgrade">the upgrade notes</a>.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -87,7 +87,7 @@ const faqs = [
     <div class="wrap hero-inner">
       <a class="pill reveal" href="#new">
         <span class="pill-tag">New</span>
-        <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: plans keep going at a limit</span>
+        <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: threads run while you are away</span>
         <Icon name="arrow" size={14} />
       </a>
       <h1 id="hero-h" class="reveal">Put <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span> to work as one crew</h1>
@@ -452,13 +452,14 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Control</span>
-        <h2 id="control-h" class="h2">You set the pace</h2>
-        <p class="lede">Flight mode decides how much the crew does on its own, and Permissions decides which commands it may run without asking.</p>
+        <h2 id="control-h" class="h2">Choose when the crew asks you</h2>
+        <p class="lede">Flight mode sets the pace. Permissions controls access. For example, you can let Glide start a plan on its own and choose Allow edits so the builder can change files in its copy. You still approve other commands unless you have already allowed them.</p>
       </div>
       <div class="blk blk-split blk-ctl reveal">
         <Shot id="control" />
         <Shot id="permission-gate" />
       </div>
+      <p class="reveal more"><a class="arrow-link" href="/safety#permissions">Compare Ask each time, Allow edits and Allow all <Icon name="arrow" size={16} /></a></p>
     </div>
   </section>
 
@@ -496,9 +497,9 @@ const faqs = [
       <div class="built-col reveal">
         <h2 id="built-h" class="built-h">Why I built it</h2>
         <div class="built-text">
-          <p>I build products for underserved niche markets, and I start each one by talking with the people who have the problem. Along the way I kept running into problems in my own workflow that no tool solved.</p>
+          <p>Adding another coding agent is easy. Reviewing twice as many changes is where I run out of time. I built CrewKite to run the checks I can automate as the code changes, even when a different model takes over.</p>
           <p>I work across several AI subscriptions and a local model, because each one is strongest at something different: backend work, frontend and design, or catching defects in review. Using them together on one repository meant separate apps and terminals, watching every usage meter, and writing handoffs by hand. Each new agent reread the whole context, and the style of the work drifted with every switch.</p>
-          <p>CrewKite is the controller I wanted: every provider in one thread, held to how I want my work done. Its review methods draw on open-source projects like multi, ADHD and Ponytail, <a href="https://github.com/rjk6831/crewkite/blob/main/docs/credits.md">credited in the docs</a>, so you get those ideas without having to find them first.</p>
+          <p>I wanted one place to set the rules for my projects. If I require a test before I accept a change, the controller runs it on the files I am about to commit. CrewKite's review methods draw on open-source projects like multi, ADHD and Ponytail, <a href="https://github.com/rjk6831/crewkite/blob/main/docs/credits.md">credited in the docs</a>, so you get those ideas without having to find them first.</p>
           <p>CrewKite is free and open source. Other people's open-source work has helped me a great deal, and this is my turn to give back. Benchmarks help me check changes, and your feedback tells me where to look. My best product decisions have come from real people telling me what they need. Try it, and tell me where it falls short.</p>
           <p class="built-sig">Raymond J. Kraft</p>
         </div>
@@ -511,7 +512,8 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Safety</span>
-        <h2 id="safe-h" class="h2">What a model cannot do on its own</h2>
+        <h2 id="safe-h" class="h2">How I account for model misalignment</h2>
+        <p class="lede">An agent could make a failing test pass by changing the expected total. The invoice would still be wrong. That risk applies to any model I use. I check what changed in the diff, and CrewKite runs the required checks on the files I keep. Passing them gives the agent no permission to merge.</p>
       </div>
       <div class="safe">
         <article class="scard spot reveal"><Icon name="branch" size={22} /><h3>Your checkout stays as it is</h3><p>Every thread works in its own copy. Results land as new local branches, and only when you accept them.</p></article>
@@ -633,7 +635,7 @@ const faqs = [
       <div class="final-box reveal">
         <Kite size={56} class="final-kite" />
         <h2 id="final-h" class="h2">Download CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="lede">macOS on Apple silicon, signed and notarized. Linux x64 and arm64 preview. Windows is not supported yet.</p>
+        <p class="lede">macOS on Apple silicon, signed and notarized. Linux x64 and arm64 preview. The Windows port is in progress, with no package yet.</p>
         <div class="hero-cta">
           <Download variant="final" />
           <a class="btn btn-ghost" href="/download">All builds and checksums</a>
