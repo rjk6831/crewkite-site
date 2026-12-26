@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
-import { PARTS, RUNS, STATIONS, reached } from '../src/data/line.js';
+import { ARCS, HOOKED, PARTS, RUNS, STATIONS, reached } from '../src/data/line.js';
 import { RELEASE } from '../src/data/release.js';
 
 let chromium;
@@ -24,10 +24,12 @@ test('a part reads as shipped only once its release is out and its words are che
 });
 
 test('every run uses real stations and never passes Accept or Merge without waiting', () => {
-  const ids = STATIONS.map((s) => s.id);
+  const ids = [...STATIONS.map((s) => s.id), ...ARCS.map((a) => a.id), ...HOOKED.map((id) => `hook-${id}`)];
   for (const { id, steps } of RUNS) steps.forEach(([station, state], i) => {
     assert.ok(ids.includes(station), `${id}: ${station}`);
-    if (state === 'pass' && ['accept', 'merge'].includes(station)) assert.deepEqual(steps[i - 1].slice(0, 2), [station, 'wait'], id);
+    if (state === 'pass' && ['accept', 'merge'].includes(station)) assert.ok(steps.slice(0, i).some((x) => x[0] === station && x[1] === 'wait'), id);
+    if (id === 'loop') assert.ok(station !== 'merge' && !(station === 'accept' && state === 'pass'), 'a loop never accepts or merges');
+    if (station === 'check') assert.equal(steps[i - 1][0], 'hook-check', `${id}: a hook starts the checks`);
   });
 });
 
@@ -55,5 +57,8 @@ test('the change waits at Accept and at Merge, and a check that keeps failing ho
     await line.getByRole('button', { name: 'A check keeps failing' }).click();
     assert.equal(await state(), 'pass pass held - - -');
     assert.equal(await go.textContent(), 'Run again');
+    await line.getByRole('button', { name: 'A loop starts the runs' }).click();
+    assert.equal(await state(), 'pass pass pass pass ready -');
+    assert.equal(await line.locator('[data-arc=loop]').getAttribute('data-on'), 'held');
   } finally { await browser.close(); server.close(); }
 });

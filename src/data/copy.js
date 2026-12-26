@@ -111,7 +111,7 @@ export const ROADMAP_NEXT = [
     icon: 'shield',
     title: 'More gates on the line',
     tag: 'In steps',
-    text: 'Longer runs come first, then a sandbox around models and checks, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
+    text: 'Longer runs come first, then a sandbox around checks and commands, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
     href: '#line-next',
     link: 'Each planned part',
   },

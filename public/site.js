@@ -588,23 +588,34 @@
     const go = belt.querySelector('[data-line-go]');
     const picks = [...belt.querySelectorAll('[data-run]')];
     const stops = [...belt.querySelectorAll('[data-st]')];
-    const at = (id) => stops.findIndex((s) => s.dataset.st === id);
+    const spots = [...belt.querySelectorAll('[data-nd]')];
     let job = runs[0];
     let n = 0;
     let turn = 0;
-    let here = -1;
+    let here = null;
     const place = () => {
-      if (here < 0) return;
-      const node = stops[here].querySelector('.st-node').getBoundingClientRect();
+      if (!here) return;
+      const node = here.getBoundingClientRect();
       const box = token.parentNode.getBoundingClientRect();
-      token.style.setProperty('--x', `${node.right - box.left - 13}px`);
-      token.style.setProperty('--y', `${node.top - box.top - 13}px`);
+      token.style.setProperty('--x', `${node.right - box.left - (here.dataset.nd ? 6 : 13)}px`);
+      token.style.setProperty('--y', `${node.top - box.top - (here.dataset.nd ? 18 : 13)}px`);
     };
     const show = ([id, state, words]) => {
-      here = at(id);
-      // A change that goes back has the later gates ahead of it again.
-      stops.forEach((s, i) => { if (i > here) delete s.dataset.s; s.toggleAttribute('data-now', i === here); });
-      stops[here].dataset.s = state;
+      const spot = spots.find((x) => x.dataset.nd === id);
+      const n = stops.findIndex((x) => x.dataset.st === id);
+      spots.forEach((x) => {
+        for (const el of [x, x.closest('[data-arc]')]) if (el) { if (x === spot) el.dataset.on = state; else delete el.dataset.on; }
+      });
+      if (spot) {
+        // The loop starts a new run, so the gates are ahead of it again.
+        if (id === 'loop' && state === 'via') stops.forEach((x) => delete x.dataset.s);
+      } else {
+        // A change that goes back has the later gates ahead of it again.
+        stops.forEach((x, i) => { if (i > n) delete x.dataset.s; });
+        stops[n].dataset.s = state;
+      }
+      stops.forEach((x, i) => x.toggleAttribute('data-now', i === n));
+      here = spot || stops[n].querySelector('.st-node');
       place();
       token.classList.add('on');
       say.textContent = words;
@@ -624,7 +635,7 @@
           go.removeAttribute('aria-disabled');
           return;
         }
-        if (n < job.steps.length && !still) await sleep(step[1] === 'stop' ? 2200 : 1500);
+        if (n < job.steps.length && !still) await sleep({ stop: 2300, ready: 2600 }[step[1]] || (step[0] === 'loop' ? 2200 : 1400));
         if (mine !== turn) return;
       }
       go.textContent = 'Run again';
