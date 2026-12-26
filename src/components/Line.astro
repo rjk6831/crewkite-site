@@ -252,23 +252,24 @@ const next = left === PARTS.length
     .st[data-st='check'] .st-node::before { left: auto; right: 100%; bottom: auto; top: 22px; width: 14px; height: 2px; } /* token-ok: the middle of a 48 px station */
     .arc-chip { left: 0; top: 88%; justify-content: center; width: 24px; height: 24px; padding: 0; }
     .arc-chip > :global(svg) { flex: none; }
-    .arc-repair .arc-chip { top: 25%; }
+    .arc-repair .arc-chip { top: 75%; }
     .arc-chip > span { display: none; }
-    .hook { left: 24px; top: -34px; } /* token-ok: the middle of a 48 px station */
+    .hook { left: 24px; top: -23px; } /* token-ok: the middle of a 48 px station */
     .line-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .st + .st::before { content: none; }
     .st:not([data-st='merge'])::after { content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: var(--border-strong); } /* token-ok: the middle of a 48 px station */
     .st[data-s='pass']:not([data-st='merge'])::after { background: var(--green); }
     .parts-2 { grid-template-columns: minmax(0, 1fr); }
     /* The line is taller than the window here, so what it says stays in view beside it. */
-    .line-foot { position: sticky; bottom: 0; z-index: 2; padding: var(--space-3) 0; border-top: 1px solid var(--border); background: var(--sidebar); }
+    .line-foot { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(var(--space-8) * -1); padding: var(--space-3) var(--space-8); border-top: 1px solid var(--border); background: var(--sidebar); }
   }
   @media (max-width: 767px) {
     .line-fig { padding: var(--space-6) var(--space-4); }
     .line-pick { display: grid; margin-bottom: var(--space-6); }
     .st { grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
     .st-gate { grid-column: 2; }
-    .line-foot { flex-direction: column; align-items: stretch; min-height: 0; gap: var(--space-2); }
+    .hook { top: -34px; } /* token-ok: clears the moving change on the station */
+    .line-foot { flex-direction: column; align-items: stretch; min-height: 0; gap: var(--space-2); margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); }
     .line-foot p { min-height: 4.5em; font-size: var(--text-md); }
     .line-words { grid-template-columns: minmax(0, 1fr); }
     .line-next { margin-top: var(--space-12); }
