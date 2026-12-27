@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { facts, fill } from '../scripts/fill-release.mjs';
+import { DL, REPO, url } from '../src/data/site.js';
 import { RELEASE } from '../src/data/release.js';
 
 const names = Object.keys(RELEASE.assets);
@@ -23,4 +24,11 @@ test('a draft, a missing file or a checksum that differs is refused', () => {
   assert.throws(() => facts(release({ draft: true }), sums, commit, names), /not published/);
   assert.throws(() => facts(release({ assets: release().assets.slice(1) }), sums, commit, names), /not in the release/);
   assert.throws(() => facts(release(), sums.replace(sha(0), sha(8)), commit, names), /disagree/);
+});
+
+test('the installer, checksum file and release notes all name the displayed tag', () => {
+  const tag = `v${RELEASE.version}`;
+  assert.equal(RELEASE.notesUrl, `${REPO}/releases/tag/${tag}`);
+  assert.equal(`${DL}/SHA256SUMS`, `${REPO}/releases/download/${tag}/SHA256SUMS`);
+  for (const file of names) assert.equal(url(file), `${REPO}/releases/download/${tag}/${file}`);
 });

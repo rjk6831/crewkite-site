@@ -1,4 +1,4 @@
-// Copy that must match CrewKite 1.1.2, checked against main a69b880 and the fixes that join it for the release: CHANGELOG.md, docs/terms.md,
+// The release copy follows CHANGELOG.md, docs/away.md, docs/terms.md,
 // docs/providers.md, docs/routing.md, docs/roadmap.md and docs/preview.md. Each block says where its
 // words come from when that is not obvious. Providers appear in one order everywhere: Google, Grok,
 // OpenAI, Anthropic, Local. It is display order and never decides which provider runs.
@@ -91,24 +91,24 @@ export const FAMILIES = [
   },
 ];
 
-export const PROVIDERS_LEDE = 'Each provider runs through its own client, signed in with your own plan. CrewKite reads the allowance that client reports and shows it on the rail. Open a provider for its plans and limits.';
+export const PROVIDERS_LEDE = 'Use a local model server or sign in through a provider’s client. When the client reports an allowance, CrewKite shows it on the rail. Open a provider for its plans and limits.';
 
 export const LINUX_LINE = 'On Linux, OpenAI, Anthropic and Local run as a preview. Google is not available there. Grok passed scripted trials with its real client there, and live use is unverified.';
 export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 
-// What is switched off for now. The homepage, the download page and the FAQ read it here, so one edit
-// takes a line out when the feature is back.
-export const OFF_FOR_NOW = {
-  title: 'Off for now',
-  away: 'Google and Grok take no turns while you are away yet. If a thread allows handoffs, another provider that can take the work goes on with it. Otherwise it waits for your Retry.',
-  codex: 'A project\'s own <code>.codex</code> settings do not count in CrewKite. <code>AGENTS.md</code> still does.',
-  google: 'Google\'s client does not start yet on a project that has its own Google hooks, servers or plugins committed. It will once CrewKite can ask you about them.',
-  until: 'All three stay off until I can turn them on safely.',
+// The same limits apply on the home page, in the download notes and on the Safety page.
+export const PROJECT_FILES = {
+  title: 'Which project settings can run?',
+  settings: 'Review a project’s <code>.codex</code> settings for OpenAI or its Google hooks, servers and plugins. CrewKite lists the files and the sign-in. If you decline, OpenAI continues without those settings. Google’s client waits.',
+  scope: 'Allow once covers this turn. Allow for this thread covers later turns here. Allow for this project covers new and existing threads for up to 30 days, even those where you chose Deny. Saved permissions cover the same files, provider and sign-in. Changes need a new answer. Restore the exact versions and an earlier answer can apply again while it’s valid.',
+  revoke: 'In Permissions, “Ask each time again” clears this thread’s answers and ends the project permission across all threads. Changing sign-ins ends the saved permission.',
+  away: 'Google and Grok can work while you are away on supported setups. Away lists what will wait and why.',
+  limits: 'A running turn keeps its settings. On later turns Google’s client waits on copies with hooks, servers or plugins of its own. OpenAI uses only settings its sandbox allows.',
 };
 
 export const ROADMAP_NOW = {
   title: '1.1, this release',
-  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. 1.1.2 keeps threads running while you are away.',
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.4 you choose which project settings a client can use. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [
@@ -121,7 +121,7 @@ export const ROADMAP_NEXT = [
     icon: 'shield',
     title: 'When a change can merge on its own',
     tag: 'In steps',
-    text: 'Runs that last the night are in 1.1.2. A sandbox around checks and commands is next, then merging by rules you write. I hold merging without a click until the sandbox exists, because a check runs code nobody has read.',
+    text: 'A check can run code nobody has read. I plan to put checks and commands in a sandbox before a change can merge under your rules.',
     href: '#line-next',
     link: 'See the roadmap for unattended work',
   },

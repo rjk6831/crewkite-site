@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { BLOB } from '../data/site.js';
 import { PARTS } from '../data/line.js';
-import { GOOGLE_TERMS, TRUST_LINK } from '../data/copy.js';
+import { GOOGLE_TERMS, TRUST_LINK, PROJECT_FILES } from '../data/copy.js';
 
 // A part of the line gets its card here once it has shipped, right after Permissions.
 const shipped = PARTS.filter((p) => p.on && p.safety).map((p) => ({ icon: p.icon, h: p.title, p: p.safety, link: p.link }));
@@ -31,6 +31,11 @@ const parts = [
     icon: 'flask', h: 'What a passing check proves',
     p: ['Suppose a test expects a total of $12.50. An agent could change the expected total to $12.49 to match a rounding bug. That is one way a model can meet the instruction to get the tests passing and miss the purpose of the change.', 'In Balanced and Glide, hooks run the project checks you enable. At Accept, CrewKite runs the required checks on the files you keep. That catches a broken build when you leave a file out. It cannot tell you which total the customer owes.'],
     link: ['/#line', 'Follow a repair through review'],
+  },
+  {
+    icon: 'lock', h: PROJECT_FILES.title,
+    p: [PROJECT_FILES.settings, PROJECT_FILES.scope, PROJECT_FILES.revoke, 'Check the scripts those files call. A script can run with your permissions and change without another question.'],
+    link: [`${BLOB}/docs/crew-and-permissions.md`, 'What an answer covers'],
   },
   ...shipped,
   {
@@ -71,8 +76,7 @@ const parts = [
     <div class="wrap s-grid">
       {parts.map((x, i) => (
         <article id={x.id} class="s-card spot reveal" style={`--d:${(i % 2) * 70}ms`}>
-          <span class="s-ico"><Icon name={x.icon as any} size={20} /></span>
-          <h2>{x.h}</h2>
+          <div class="s-top"><span class="s-ico"><Icon name={x.icon as any} size={18} /></span><h2>{x.h}</h2></div>
           {x.p.map((t) => <p set:html={t} />)}
           {x.link && <a class="s-link" href={x.link[0]}>{x.link[1]} <Icon name="arrow" size={15} /></a>}
         </article>
@@ -102,7 +106,7 @@ const parts = [
   .s-body { padding-top: var(--space-8); }
   .s-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
   .s-card {
-    padding: var(--space-8);
+    padding: var(--space-4) var(--space-6) var(--space-6);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     background: var(--surface);
@@ -114,16 +118,17 @@ const parts = [
   .s-ico {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-md);
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
     background: var(--accent-soft);
     color: var(--accent);
-    margin-bottom: var(--space-2);
   }
+  .s-top { display: flex; align-items: center; gap: var(--space-3); }
   .s-card { position: relative; scroll-margin-top: calc(var(--header-height) + var(--space-4)); }
   .s-card > * { position: relative; z-index: 1; }
-  .s-card h2 { font-size: var(--text-xl); }
+  .s-card h2 { min-width: 0; font-size: var(--text-xl); line-height: var(--text-xl-lh); text-wrap: wrap; }
   .s-card p { color: var(--text-muted); }
   .s-link { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--accent); font-weight: var(--weight-semibold); text-decoration: none; font-size: var(--text-md); }
   .s-limits { padding-top: 0; }
@@ -138,6 +143,7 @@ const parts = [
   .limits p a { color: var(--text); }
   @media (max-width: 767px) {
     .s-grid { grid-template-columns: 1fr; }
+    .s-card { padding: var(--space-4); }
     .limits { padding: var(--space-6) var(--space-4); }
   }
 </style>

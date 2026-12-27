@@ -11,9 +11,11 @@ import SectionNav from '../components/SectionNav.astro';
 import Showcase from '../components/Showcase.astro';
 import NewIn from '../components/NewIn.astro';
 import Line from '../components/Line.astro';
+import NextStep from '../components/NextStep.astro';
 import Features from '../components/Features.astro';
 import Providers from '../components/Providers.astro';
 import { AWAY } from '../data/line.js';
+import { RELEASE } from '../data/release.js';
 import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
 import { PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
@@ -67,7 +69,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. 1.1.2 opens a home from 1.1.0 or 1.1.1 as it is. Copy the state folder first if yours is from 1.0.0 or you might go back, and follow <a href="/download#upgrade">the upgrade notes</a>.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Coming from 1.0.0 through 1.1.2, back up the state folder first. Those versions cannot open the upgraded database. To go back, use a separate copy of your backup. You can go straight from 1.1.2 to 1.1.4. The database moves to schema 40. See <a href="/download#upgrade">the upgrade notes</a>.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -513,8 +515,9 @@ const faqs = [
       <div class="section-head reveal">
         <span class="eyebrow">Safety</span>
         <h2 id="safe-h" class="h2">How I account for model misalignment</h2>
-        <p class="lede">An agent could make a failing test pass by changing the expected total. The invoice would still be wrong. That risk applies to any model I use. I check what changed in the diff, and CrewKite runs the required checks on the files I keep. Passing them gives the agent no permission to merge.</p>
+        <p class="lede">Any model can meet the target I gave it and miss what I meant. When I switch providers, CrewKite keeps my project checks in place. My permission to run commands stays with the sign-in I approved. Try the handoff below.</p>
       </div>
+      <NextStep />
       <div class="safe">
         <article class="scard spot reveal"><Icon name="branch" size={22} /><h3>Your checkout stays as it is</h3><p>Every thread works in its own copy. Results land as new local branches, and only when you accept them.</p></article>
         <article class="scard spot reveal" style="--d:70ms"><Icon name="eye" size={22} /><h3>Only your providers get what you send</h3><p>No telemetry, no account and no CrewKite server. A turn goes to the provider that runs it.</p></article>
@@ -586,7 +589,7 @@ const faqs = [
         <div class="os-copy">
           <span class="eyebrow">Open source</span>
           <h2 id="open-h" class="h2">Apache 2.0, built in the open</h2>
-          <p class="lede">Version <span data-release="version">{VERSION_FALLBACK}</span> is the current release, and 0.1.0 was the first public one. I build CrewKite in the open, every decision has an architecture decision record, and an extension seam lets separately licensed modules plug in.</p>
+          <p class="lede">{RELEASE.published && <span>This page covers version <span data-release="version">{VERSION_FALLBACK}</span>. </span>}I first published CrewKite at 0.1.0. I record architecture decisions in the repository. The extension seam lets separately licensed modules plug in.</p>
           <div class="os-links">
             <a class="arrow-link" href={REPO}>Source <Icon name="arrow" size={16} /></a>
             <a class="arrow-link" href={`${BLOB}/CONTRIBUTING.md`}>Contributing <Icon name="arrow" size={16} /></a>
@@ -635,7 +638,7 @@ const faqs = [
       <div class="final-box reveal">
         <Kite size={56} class="final-kite" />
         <h2 id="final-h" class="h2">Download CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="lede">macOS on Apple silicon, signed and notarized. Linux x64 and arm64 preview. The Windows port is in progress, with no package yet.</p>
+        <p class="lede">macOS on Apple silicon{RELEASE.published && RELEASE.notarized && <span data-signing>, signed and notarized</span>}. Linux x64 and arm64 preview. The Windows port is in progress, with no package yet.</p>
         <div class="hero-cta">
           <Download variant="final" />
           <a class="btn btn-ghost" href="/download">All builds and checksums</a>

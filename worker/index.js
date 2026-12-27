@@ -1,4 +1,5 @@
 import { RELEASE } from '../src/data/release.js';
+import { downloadRoot } from '../src/data/site.js';
 import { ranged } from './range.js';
 import { CSP_SCRIPT_HASHES } from './csp.generated.js';
 import { getDownloads, fetchAllReleases, sumDownloads, downloadsMarkup, localeOf, payload } from './downloads.js';
@@ -61,6 +62,12 @@ export default {
 
     if (path === '/api/latest' || path === '/api/release') {
       const rel = await getRelease(ctx, env);
+      if (rel.fallback && !RELEASE.published) {
+        return Response.json({ error: 'Release unavailable' }, {
+          status: 503,
+          headers: { ...SECURITY_HEADERS, 'cache-control': 'no-store', 'access-control-allow-origin': '*' },
+        });
+      }
       return json(rel);
     }
     if (path === '/api/downloads') {
@@ -168,13 +175,14 @@ async function releaseWithoutApi() {
   const loc = head.headers.get('location') || '';
   const tag = loc.match(/\/releases\/tag\/([^/?#]+)/)?.[1];
   if (!tag) return null;
-  const sums = await parseSums(await fetch(`${DL}/SHA256SUMS`, { headers: { 'user-agent': 'crewkite.dev' } }));
-  const receipt = await readReceipt(`${DL}/release.json`);
+  const root = downloadRoot(decodeURIComponent(tag));
+  const sums = await parseSums(await fetch(`${root}/SHA256SUMS`, { headers: { 'user-agent': 'crewkite.dev' } }));
+  const receipt = await readReceipt(`${root}/release.json`);
   const assets = await Promise.all(
     Object.keys(sums).map(async (name) => {
-      const h = await fetch(`${DL}/${name}`, { method: 'HEAD', headers: { 'user-agent': 'crewkite.dev' } });
-      const size = Number(h.headers.get('content-length')) || null;
-      return { name, size, sha256: sums[name], url: `${DL}/${name}` };
+      const h = await fetch(`${root}/${encodeURIComponent(name)}`, { method: 'HEAD', headers: { 'user-agent': 'crewkite.dev' } });
+      const size = h.ok ? Number(h.headers.get('content-length')) || null : null;
+      return { name, size, sha256: sums[name], url: `${root}/${encodeURIComponent(name)}` };
     }),
   );
   return {
@@ -194,17 +202,19 @@ function fallbackRelease() {
 
 async function getRelease(ctx, env) {
   // A new site build must not pick up the previous release's cached sizes and digests.
-  const rel = await cached(`release-v6-${FALLBACK_VERSION}`, ctx, async () => {
+  const rel = await cached(`release-v7-${FALLBACK_VERSION}`, ctx, async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: gh(env) });
     if (r.status === 404) return null;
     if (!r.ok) return releaseWithoutApi();
     const data = await r.json();
+    if (!data.tag_name) return null;
+    const root = downloadRoot(data.tag_name);
     const sumAsset = data.assets?.find((a) => a.name === 'SHA256SUMS');
     const sums = sumAsset ? await parseSums(await fetch(sumAsset.browser_download_url, { headers: { 'user-agent': 'crewkite.dev' } })) : {};
     const receiptAsset = data.assets?.find((a) => a.name === 'release.json');
     const { notarized, minMacos } = receiptAsset ? await readReceipt(receiptAsset.browser_download_url) : { notarized: false, minMacos: null };
     return {
-      version: String(data.tag_name || '').replace(/^v/, '') || FALLBACK_VERSION,
+      version: data.tag_name.replace(/^v/, ''),
       date: data.published_at || null,
       notesUrl: data.html_url,
       notarized,
@@ -212,7 +222,7 @@ async function getRelease(ctx, env) {
       fallback: false,
       assets: (data.assets || [])
         .filter((a) => a.name !== 'SHA256SUMS' && a.name !== 'release.json')
-        .map((a) => ({ name: a.name, size: a.size, sha256: sums[a.name] || null, url: `${DL}/${a.name}` })),
+        .map((a) => ({ name: a.name, size: a.size, sha256: sums[a.name] || null, url: `${root}/${encodeURIComponent(a.name)}` })),
     };
   });
   return rel || fallbackRelease();
@@ -247,10 +257,12 @@ const fmtDate = (iso) =>
 // Release facts and the platform button go into the HTML at the edge, so the page shows them on
 // first paint with no client request and no layout shift.
 async function rewrite(res, request, ctx, env) {
-  const [rel, dl] = await Promise.all([
+  const [latest, dl] = await Promise.all([
     RELEASE.published ? getRelease(ctx, env) : fallbackRelease(),
     downloads(request, ctx, env),
   ]);
+  // The upgrade steps and the checksums in this page belong to the tag it was built for.
+  const rel = latest.version === RELEASE.version && latest.notesUrl === RELEASE.notesUrl ? latest : fallbackRelease();
   const locale = localeOf(request.headers.get('accept-language'));
   const byName = Object.fromEntries(rel.assets.map((a) => [a.name, a]));
   const platform = platformOf(request.headers.get('user-agent') || '');
@@ -267,7 +279,7 @@ async function rewrite(res, request, ctx, env) {
     .on('[data-size]', {
       element: (e) => {
         const a = byName[e.getAttribute('data-size')];
-        if (a) e.setInnerContent(fmtSize(a.size));
+        if (a?.size > 0) e.setInnerContent(fmtSize(a.size));
       },
     })
     .on('[data-sha]', {

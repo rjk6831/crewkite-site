@@ -1,0 +1,111 @@
+---
+// One decision and what follows from it: the same provider takes the next step, or another one does.
+// A simulation, labeled as one. It is two radio buttons and CSS, so it works by keyboard and with no
+// script, and nothing moves. A browser without :has() shows both outcomes, each under its own name.
+// The rules come from docs/crew-and-permissions.md in the app repository: checks run after each
+// writing turn in Glide, Allow edits covers edits in the copy, and Allow for this thread holds for the
+// provider and sign-in it was given to. Balanced hands no such permission on, so the thread here is in Glide.
+import Icon from './Icon.astro';
+
+const same = 'CrewKite runs the same project checks after an edit. The invoice test passes because the agent changed the expected total.';
+const next = [
+  {
+    id: 'stay', pick: 'Anthropic keeps going', name: 'If Anthropic keeps going', rows: [
+      { icon: 'flask', t: 'Checks', tag: 'Run again', d: same },
+      { icon: 'key', t: 'Permission', tag: 'Still holds', d: 'You allowed commands on this Anthropic sign-in for the thread. The builder can run a script that writes a sample invoice in the copy.' },
+      { icon: 'lock', t: 'Where it waits', tag: 'Accept', d: 'You choose which edits to keep in Changes. Accept creates a local branch after the required checks pass.' },
+    ],
+  },
+  {
+    id: 'move', pick: 'OpenAI takes over', name: 'If OpenAI takes over', rows: [
+      { icon: 'flask', t: 'Checks', tag: 'Run again', d: same },
+      { icon: 'key', t: 'Permission', tag: 'Asks again', d: 'Your command approval stays with Anthropic. OpenAI can run git diff, but it needs your permission to run the invoice script.' },
+      { icon: 'lock', t: 'Where it waits', tag: 'Before the script runs', d: 'You decide whether the script can write a sample invoice in the copy. Keeping the edits still takes your click on Accept.' },
+    ],
+  },
+];
+---
+<div class="ns reveal" id="next-step">
+  <div class="ns-copy">
+    <span class="tag">Simulation</span>
+    <h3>Who takes the next step?</h3>
+    <p>The customer owes $12.50. A rounding bug gives $12.49. The agent changed the test to match the bug.</p>
+    <figure>
+      <div class="ns-diff mono" role="group" aria-label="The changed test">
+        <p class="ns-file">test/invoice.test.js</p>
+        <p class="ns-ctx">// The customer owes $12.50</p>
+        <p class="ns-del"><span class="sr">Removed: </span><span aria-hidden="true">- </span>expect(total(invoice)).toBe(12.50)</p>
+        <p class="ns-add"><span class="sr">Added: </span><span aria-hidden="true">+ </span>expect(total(invoice)).toBe(12.49)</p>
+      </div>
+      <figcaption>You're at your desk. The thread is in Glide with Allow edits. You've allowed Anthropic to run commands in this thread.</figcaption>
+    </figure>
+  </div>
+  <div class="ns-side">
+    <fieldset class="ns-pick">
+      <legend class="sr">Who takes the next step?</legend>
+      {next.map((n, i) => (
+        <label><input type="radio" name="next-step" value={n.id} checked={i === 0} /><span>{n.pick}</span></label>
+      ))}
+    </fieldset>
+    <div class="ns-outs" aria-live="polite">
+      {next.map((n) => (
+        <div class="ns-out" data-next={n.id}>
+          <h4>{n.name}</h4>
+          <ul>
+            {n.rows.map((r) => (
+              <li>
+                <Icon name={r.icon as any} size={18} />
+                <div><p class="ns-t"><b>{r.t}</b><span>{r.tag}</span></p><p>{r.d}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="ns-note">To catch this mistake, put the $12.50 rule in a separate script. Name that script in a custom project check. If the script changes, CrewKite asks again.</p>
+  </div>
+</div>
+
+<style>
+  .ns { margin-bottom: var(--space-8); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8) var(--space-10); align-items: start; padding: var(--space-8); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); scroll-margin-top: calc(var(--header-height) + var(--subnav-height) + var(--space-6)); }
+  .ns h3 { margin-top: var(--space-3); font-size: var(--text-h3); line-height: var(--text-h3-lh); }
+  .ns p { margin: 0; }
+  .ns-copy > p { margin-top: var(--space-3); color: var(--text-muted); }
+  .ns figure { margin: var(--space-6) 0 0; }
+  .ns figcaption { margin-top: var(--rhythm-caption); font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--text-dim); }
+  .ns-diff { overflow: hidden; padding-bottom: var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--sidebar); font-size: var(--text-xs); line-height: var(--text-xs-lh); }
+  .ns-diff p { padding: var(--space-1) var(--space-3); overflow-wrap: anywhere; }
+  .ns-diff .ns-file { padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--border); color: var(--text-muted); }
+  .ns-ctx { color: var(--text-dim); }
+  .ns-del { background: var(--diff-del-bg); color: var(--diff-del-text); }
+  .ns-add { background: var(--diff-add-bg); color: var(--diff-add-text); }
+  .ns-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+  .ns-pick label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 1px solid var(--border-strong); font-size: var(--text-md); font-weight: var(--weight-medium); line-height: var(--text-md-lh); color: var(--text-muted); cursor: pointer; }
+  .ns-pick label:hover { color: var(--text); background: var(--surface-hover); }
+  .ns-pick input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .ns-pick label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .ns-pick label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ns-outs { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  .ns-out h4 { margin: 0; font-size: var(--text-ui); line-height: var(--text-ui-lh); }
+  .ns-out ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+  .ns-out li { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+  .ns-out li > :global(svg) { flex: none; margin-top: var(--space-0-5); color: var(--accent); }
+  .ns-out li p { font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text-muted); }
+  .ns-t { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+  .ns-out .ns-t b { font-weight: var(--weight-semibold); color: var(--text); }
+  .ns-out .ns-t span { color: var(--accent); }
+  .ns .ns-note { margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: var(--text-md); line-height: var(--text-md-lh); color: var(--text); }
+  @supports selector(:has(*)) {
+    /* The label draws the focus ring here. Without :has() the button keeps its own. */
+    .ns-pick input:focus-visible { outline: none; }
+    /* Both outcomes share one place, so the page keeps its height when the choice changes. */
+    .ns-out { grid-area: 1 / 1; }
+    .ns:has([value='stay']:checked) [data-next='move'],
+    .ns:has([value='move']:checked) [data-next='stay'] { visibility: hidden; }
+  }
+  @media (max-width: 1023px) { .ns { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) {
+    .ns { padding: var(--space-6) var(--space-4); }
+    .ns-pick { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
