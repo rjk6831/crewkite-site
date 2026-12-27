@@ -890,20 +890,45 @@
   onScroll();
 
   // Copy buttons stay hidden without JavaScript, so nothing on the page is a dead control.
+  const copyJobs = new WeakMap();
   const copy = async (btn, text) => {
+    copyJobs.get(btn)?.();
+    const label = btn.querySelector('[data-label]');
+    const was = label?.textContent;
+    const name = btn.getAttribute('aria-label');
+    let timer, fallback;
+    const reset = () => {
+      clearTimeout(timer);
+      fallback?.remove();
+      delete btn.dataset.done;
+      if (label) label.textContent = was;
+      if (name === null) btn.removeAttribute('aria-label');
+      else btn.setAttribute('aria-label', name);
+      copyJobs.delete(btn);
+    };
+    copyJobs.set(btn, reset);
     try {
       await navigator.clipboard.writeText(text);
-      btn.dataset.done = '';
-      const label = btn.querySelector('[data-label]');
-      const was = label?.textContent;
-      if (label) label.textContent = 'Copied';
-      btn.setAttribute('aria-label', 'Copied');
-      setTimeout(() => {
-        delete btn.dataset.done;
-        if (label) label.textContent = was;
-        btn.removeAttribute('aria-label');
-      }, 1600);
-    } catch (e) {}
+    } catch {
+      if (copyJobs.get(btn) !== reset) return;
+      fallback = d.createElement('label');
+      const message = d.createElement('span');
+      message.setAttribute('role', 'alert');
+      message.textContent = 'Copy failed. Select the text and copy it manually. ';
+      const field = d.createElement('input');
+      field.readOnly = true;
+      field.value = text;
+      field.addEventListener('focus', () => field.select());
+      fallback.append(message, field);
+      btn.parentElement.after(fallback);
+      if (d.activeElement === btn) field.focus();
+      return;
+    }
+    if (copyJobs.get(btn) !== reset) return;
+    btn.dataset.done = '';
+    if (label) label.textContent = 'Copied';
+    btn.setAttribute('aria-label', 'Copied');
+    timer = setTimeout(reset, 1600);
   };
   d.querySelectorAll('[data-copy]').forEach((b) => {
     b.hidden = false;

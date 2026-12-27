@@ -7,7 +7,7 @@
 // marks every page as a preview. `npm run deploy` drops the setting and builds again.
 import { RELEASE } from './release.js';
 import { BLOB } from './site.js';
-import { OFF_FOR_NOW } from './copy.js';
+import { PROJECT_FILES } from './copy.js';
 
 export const reached = (ships, version) => {
   const [a, b] = [ships, version].map((v) => v.split('.').map(Number));
@@ -60,7 +60,8 @@ export const PARTS = [
     soon: 'CrewKite will keep the Mac awake during a run, recover after a crash and refuse a question nobody is there to answer. Finished work will wait for your Accept.',
     live: (on) => `Set the time you are back on the Away page. Until then CrewKite keeps the computer awake during a run, recovers after a crash and refuses a question nobody is there to answer. ${on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Finished work waits for your Accept.'}`,
     safety: (on) => [
-      `While you are away, a question the policy leaves open is refused at once and listed in the morning summary.${on('sandbox') ? '' : ' OpenAI runs commands in its client\'s own sandbox, with no network. Anthropic and Local edit files, and only commands that read the copy may run. Google and Grok take no turns while you are away yet. Your project\'s checks run outside a sandbox, with your files and your network.'}`,
+      `While you are away, a question the policy leaves open is refused at once and listed in the morning summary.${on('sandbox') ? '' : ' OpenAI runs commands in its client\'s own sandbox, with no network. Anthropic and Local edit files, and only commands that read the copy may run. On supported setups Google and Grok can edit the copy. Neither client can use its shell or open web pages. Grok search stays off. Google can still send search queries to Google without asking. Your project\'s checks run outside a sandbox, with your files and your network.'}`,
+      PROJECT_FILES.limits,
       on('landing') ? 'Work that Landing does not cover waits for your Accept.' : 'Nothing is accepted, pushed or merged. Finished work waits for your Accept.',
     ],
     link: [`${BLOB}/docs/away.md`, 'Leaving threads running'],
@@ -164,6 +165,6 @@ export const AWAY = [
     : isLive('landing')
       ? 'Finished work waits for your Accept, unless Landing is on for that project and the change meets the rules you wrote.'
       : 'Finished work waits for your Accept. CrewKite does not accept, push or merge on its own.',
-  ...(isLive('nights') ? [OFF_FOR_NOW.away] : []),
+  ...(isLive('nights') ? [PROJECT_FILES.away, PROJECT_FILES.limits] : []),
   ...(PARTS.every((p) => p.on) ? [] : ['<a href="#line-next">The parts I plan to add</a> are marked Planned until they ship.']),
 ];
