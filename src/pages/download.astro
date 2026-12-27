@@ -177,7 +177,7 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">From 1.1.2 or earlier, back up the state folder first. You can go straight to {RELEASE.version}. The database moves to schema 40. Older versions cannot open it.</p>
+        <p class="plat-sub">From 1.0.0 through 1.1.2, back up the state folder first. You can go straight to {RELEASE.version}. The database moves to schema 40. Older versions cannot open it.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
         <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
         <p class="plat-sub">If your scripts read CLI JSON lines, update them for version 28. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
