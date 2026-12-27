@@ -14,6 +14,16 @@ const linux = [
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
 ];
 const whatsNew = [
+  { h: 'When a check fails', items: [
+    'Look under Done when on the plan card. A failed check stays visible. Unverified means CrewKite could not confirm a pass on the merged files. Older cards can say No result recorded.',
+    'For a failed slice, choose Run in the feature thread. Review the candidate once the checks pass. If the loop paused, resume it when you’re ready.',
+  ] },
+  { h: 'When a command stops late', items: [
+    'On a busy computer, CrewKite checks once more for the command to exit and its output to end. A late result cannot pass.',
+    'If CrewKite cannot confirm that the whole process group has stopped, the result stays unknown.',
+  ] },
+];
+const permissions = [
   { h: PROJECT_FILES.title, items: [PROJECT_FILES.settings, PROJECT_FILES.scope, PROJECT_FILES.revoke] },
   { h: 'Before you leave', items: [PROJECT_FILES.away, PROJECT_FILES.limits, 'Google needs agy 1.6.4 or later. Grok needs 1.0.60 or later. With automatic handoff on, another eligible provider can take over.'] },
   { h: 'A turn that has to wait', items: ['The thread now tells you when Away holds a turn. It used to report a usage limit.', 'In CLI JSON, look for <code>failure.kind</code> set to <code>held</code>. The final status is still <code>failed</code>.'] },
@@ -92,7 +102,7 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description="Download CrewKite 1.1.3 for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.2." path="/download">
+<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.3.`} path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -114,11 +124,20 @@ const before = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">You can use project settings again after reviewing the files. Back up your state folder before you upgrade. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
+      <p class="plat-sub">You can see which check stopped a feature and retry the failed slice in its thread. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
       <div class="news">
         {whatsNew.map((g) => (
           <div class="news-g spot reveal">
             <h3>{g.h}</h3>
+            <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <h3 id="new-113" class="news-h">New in 1.1.3</h3>
+      <div class="news">
+        {permissions.map((g) => (
+          <div class="news-g spot reveal">
+            <h4>{g.h}</h4>
             <ul>{g.items.map((n) => <li set:html={n} />)}</ul>
           </div>
         ))}
@@ -158,15 +177,16 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">Back up your state folder before you open 1.1.3. It upgrades the database to schema 40. Older versions cannot open that database.</p>
+        <p class="plat-sub">From 1.1.3, quit CrewKite and its controller, install {RELEASE.version} and open the same home. Both versions use schema 40 and CLI JSON version 28.</p>
+        <p class="plat-sub">From 1.1.2 or earlier, follow the steps here. Back up the state folder first. Those versions cannot open the upgraded database.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
-        <p class="plat-sub">CrewKite also saves the database before the upgrade. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
-        <p class="plat-sub">Scripts that read CLI JSON lines need version 28. Version 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
+        <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
+        <p class="plat-sub">If your scripts read CLI JSON lines, check the version. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
         <li><span>Keep a copy of the state folder. On a Mac, back up <code>~/Library/Application Support/CrewKite</code>. On Linux, back up <code>$XDG_DATA_HOME/crewkite</code> if you set <code>XDG_DATA_HOME</code>. The default is <code>~/.local/share/crewkite</code>.</span></li>
-        <li>Install 1.1.3 and open it on the same home.</li>
+        <li>Install {RELEASE.version} and open it on the same home.</li>
         <li>Check the account set on an old thread before you send. A thread from 1.0.0 uses set 1.</li>
       </ol>
     </div>
@@ -194,7 +214,7 @@ const before = [
       <ol class="steps">
         <li>Open the .dmg you downloaded.</li>
         <li>Drag CrewKite into Applications.</li>
-        <li>On first launch, connect each provider once. After that CrewKite reconnects on its own.</li>
+        <li>On first launch, connect a local model server or sign in to the provider you want to use.</li>
       </ol>
     </div>
   </section>
