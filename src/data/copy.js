@@ -108,7 +108,7 @@ export const PROJECT_FILES = {
 
 export const ROADMAP_NOW = {
   title: '1.1, this release',
-  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.3 you choose which project settings a client can use. In 1.1.4 a failed check stays on the plan card so you can see which slice to retry.',
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.4 you choose which project settings a client can use. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [

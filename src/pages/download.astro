@@ -102,7 +102,7 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.3.`} path="/download">
+<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.2.`} path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -124,7 +124,7 @@ const before = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">You can see which check stopped a feature and retry the failed slice in its thread. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
+      <p class="plat-sub">Review project settings before a client uses them. If a feature stops, see which check failed and retry the slice in its thread. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
       <div class="news">
         {whatsNew.map((g) => (
           <div class="news-g spot reveal">
@@ -133,7 +133,7 @@ const before = [
           </div>
         ))}
       </div>
-      <h3 id="new-113" class="news-h">New in 1.1.3</h3>
+      <h3 id="project-settings" class="news-h">Project settings and Away</h3>
       <div class="news">
         {permissions.map((g) => (
           <div class="news-g spot reveal">
@@ -177,11 +177,10 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">From 1.1.3, quit CrewKite and its controller, install {RELEASE.version} and open the same home. Both versions use schema 40 and CLI JSON version 28.</p>
-        <p class="plat-sub">From 1.1.2 or earlier, follow the steps here. Back up the state folder first. Those versions cannot open the upgraded database.</p>
+        <p class="plat-sub">From 1.1.2 or earlier, back up the state folder first. You can go straight to {RELEASE.version}. The database moves to schema 40. Older versions cannot open it.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
         <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
-        <p class="plat-sub">If your scripts read CLI JSON lines, check the version. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
+        <p class="plat-sub">If your scripts read CLI JSON lines, update them for version 28. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
