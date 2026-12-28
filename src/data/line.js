@@ -28,9 +28,9 @@ export const PARTS = [
   {
     id: 'sandbox', ships: '1.2.0', checked: false, lead: true, icon: 'box', at: 'Build and Check',
     title: 'A sandbox for checks and commands',
-    soon: 'On macOS and Linux, you could run project checks and supported commands in a sandbox while you are away. You would choose which sites they can reach. Provider clients would stay outside.',
+    soon: 'A sandbox on macOS and Linux would cover checks and supported commands while you are away. You would choose which external sites they can reach. Local servers on a Mac would stay reachable. Provider clients would run outside it.',
     live: 'On macOS and Linux, Away starts with a sandbox for checks and supported commands. You choose which sites to allow. Projects with Landing on also run their checks in the sandbox by day.',
-    safety: ['The sandbox gives a command the thread’s copy, a separate home and a temporary folder. A site you allow can receive what the command reads. On macOS, programs can still reach local servers.', 'Provider clients, your scanner and your own Landing hooks run outside it. OpenAI runs commands in its own sandbox without network access. Grok runs no commands while you are away.'],
+    safety: ['The sandbox gives a command the thread’s copy, a separate home and a temporary folder. A site you allow can receive what the command reads. On macOS, programs can still reach local servers.', 'Provider clients, your scanner and your own Landing hooks run outside it. OpenAI runs commands in its own sandbox without network access. Grok runs no commands while you are away. Google can still send search queries to Google without asking.'],
   },
   {
     id: 'landing', ships: '1.2.0', checked: false, lead: true, icon: 'pr', at: 'Accept and Merge',

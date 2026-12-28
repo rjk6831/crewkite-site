@@ -121,7 +121,7 @@ export const ROADMAP_NEXT = [
     icon: 'shield',
     title: 'When a change can merge on its own',
     tag: 'In testing',
-    text: 'I’m testing the changes planned for 1.2 and 1.3 together. You could let a documentation fix merge after review and checks, while a change to the checks themselves would wait for you.',
+    text: 'I’m testing the 1.2 and 1.3 changes together with a simulated GitHub. You could let a documentation fix merge after review and checks. A change to the check scripts would wait for you.',
     href: '#line-next',
     link: 'See the roadmap for unattended work',
   },
