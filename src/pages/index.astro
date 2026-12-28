@@ -51,7 +51,7 @@ const faqs = [
   },
   {
     q: 'Is my code sent anywhere?',
-    a: `<p>Only where your provider's client sends it when you run a turn there. A Google project key sends that turn's text straight to Google's API. What a provider may keep or train on follows its own policy for your plan or API tier. Those policies differ and can change, so check yours. CrewKite has no telemetry, no account and no server of its own. A Local thread stays with the server you connected. Every thread works in its own copy, and your checkout changes only when you accept a branch.</p>`,
+    a: `<p>A cloud provider can receive code and messages from the thread. Local sends the request to the model server you connected. On a handoff, the next provider can receive earlier messages and patches. A Google project key sends the turn straight to Google's API. Check your provider's policy for what it keeps or uses for training on your plan.</p><p>Project checks can use the network, even on a Local thread. Review the scripts they run. A push sends your commits to GitHub. CrewKite has no telemetry and requires no CrewKite account.</p>`,
   },
   {
     id: 'google-terms',
@@ -520,7 +520,7 @@ const faqs = [
       <NextStep />
       <div class="safe">
         <article class="scard spot reveal"><Icon name="branch" size={22} /><h3>Your checkout stays as it is</h3><p>Every thread works in its own copy. Results land as new local branches, and only when you accept them.</p></article>
-        <article class="scard spot reveal" style="--d:70ms"><Icon name="eye" size={22} /><h3>Only your providers get what you send</h3><p>No telemetry, no account and no CrewKite server. A turn goes to the provider that runs it.</p></article>
+        <article class="scard spot reveal" style="--d:70ms"><Icon name="eye" size={22} /><h3>Where your code goes</h3><p>A turn goes to the provider that runs it. Project checks can also use the network, even when the model runs on your computer.</p></article>
         <article class="scard spot reveal" style="--d:140ms"><Icon name="key" size={22} /><h3>Secrets are redacted</h3><p>Tool output, exports and diagnostics go through redaction before they are shown or saved.</p></article>
         <article class="scard spot reveal" style="--d:210ms"><Icon name="lock" size={22} /><h3>Your sign-ins stay with each provider's client</h3><p>CrewKite never reads a client's credential files and never falls back to paid API billing. It saves a key only when you add one: a Google project key in the Mac Keychain, or a token for your local server.</p></article>
       </div>
