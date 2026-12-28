@@ -4,7 +4,7 @@
 // are still planned. The words and the release each part ships in are in src/data/line.js. Without
 // JavaScript the steps and their gates stand still and no control is shown.
 import Icon from './Icon.astro';
-import { LINE, STATIONS, RUNS, PARTS, ARCS, HOOKED, WORDS, AS_OF } from '../data/line.js';
+import { LINE, STATIONS, RUNS, PARTS, ARCS, HOOKED, WORDS, AS_OF, isLive } from '../data/line.js';
 import { RELEASE } from '../data/release.js';
 const short = (v: string) => v.replace(/\.0$/, '');
 const since = (v: string) => `${v === (AS_OF || RELEASE.version) ? 'New in' : 'Since'} ${short(v)}`;
@@ -15,7 +15,9 @@ const left = PARTS.filter((p) => !p.on).length;
 const next = left === PARTS.length
   ? { h: 'What I plan to automate next', p: 'Today you decide what to accept and what to merge. I want you to be able to approve a narrow set of changes in advance and set aside a share for spot checks. These features are planned.' }
   : left
-    ? { h: 'What can run while you are away', p: 'In Away, you still decide what to accept and what to merge. The cards marked Planned show where I want to take this, including the option to approve a narrow set of changes in advance.' }
+    ? { h: 'What can run while you are away', p: isLive('landing')
+      ? 'You choose how far a change can go in each project. Automatic merging starts off. The cards marked Planned show what comes later.'
+      : 'Today, Away can keep threads running until the time you set. You decide what to accept and merge. The cards marked Planned show what I’m testing or designing next.' }
     : { h: 'How you control unattended work', p: 'Each part is a setting. Merging without a click starts off.' };
 ---
 <section id="line" aria-labelledby="line-h">
