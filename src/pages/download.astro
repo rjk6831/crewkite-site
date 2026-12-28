@@ -19,11 +19,12 @@ const linux = [
 const unattended = [
   { h: 'Where a change stops', items: [
     'Landing starts off. In Settings > Project > Landing you can let a documentation change reach a branch or a pull request and keep the merge for yourself.',
-    'An automatic merge needs a review by a provider that wrote none of the change, a scan and passing checks on the exact commit. A change to the check scripts waits for you.',
+    'An automatic merge needs a review by a provider that wrote none of the change, a scan and passing checks on the exact commit. The base branch on GitHub must require at least one status check. A change to the check scripts waits for you.',
     'I tested the merge and deploy steps with a simulated GitHub. Try a pull request first.',
   ] },
   { h: 'Before you leave', items: [
-    'Away starts with a sandbox for project checks and supported commands. On Linux it needs Bubblewrap, socat and ripgrep. The provider clients, your scanner and your own Landing hooks run outside it.',
+    'Away starts with a sandbox for project checks and supported commands. The provider clients, your scanner and your own Landing hooks run outside it.',
+    'Linux needs Bubblewrap, socat and ripgrep. On Ubuntu 24.04 and later, Bubblewrap needs an AppArmor profile that allows user namespaces.',
     'A night pass can keep your approval for selected projects through a controller restart. Decide whether CrewKite can undo a merge that breaks the build. Reverting code cannot restore data.',
   ] },
   { h: 'When you come back', items: [
