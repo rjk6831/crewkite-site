@@ -32,6 +32,20 @@ async function open(options, path = '/') {
 }
 const openPanels = (page) => page.$$eval('[data-panel]', (all) => all.filter((p) => !p.hasAttribute('hidden')).map((p) => p.id));
 
+test('with reduced motion a keyboard opens provider notes and answers without a transition', { skip: !chromium }, async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  try {
+    const durations = {};
+    for (const selector of ['[data-prov-row]', '#faq details']) {
+      const details = page.locator(selector).first();
+      await details.locator('summary').press('Enter');
+      assert.equal(await details.evaluate((el) => el.open), true);
+      durations[selector] = await details.evaluate((el) => getComputedStyle(el, '::details-content').transitionDuration);
+    }
+    assert.deepEqual(durations, { '[data-prov-row]': '0s', '#faq details': '0s' });
+  } finally { await close(); }
+});
+
 test('setup tabs follow a click, the arrow keys and a link to a panel', { skip: !chromium }, async () => {
   const { page, errors, close } = await open({ reducedMotion: 'reduce' }, '/#hooks');
   try {

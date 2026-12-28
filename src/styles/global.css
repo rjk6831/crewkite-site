@@ -383,6 +383,10 @@ section {
     animation: none !important;
     transition: none !important;
   }
+  /* Keep this selector separate so browsers that do not know it keep the rule above. */
+  details::details-content {
+    transition: none !important;
+  }
 }
 
 /* Download count. The Worker fills [data-downloads] only at or above the threshold; the number has
