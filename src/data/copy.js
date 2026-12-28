@@ -107,7 +107,7 @@ export const PROJECT_FILES = {
 };
 
 export const ROADMAP_NOW = {
-  title: '1.1, this release',
+  title: '1.1.4, available now',
   text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.4 you choose which project settings a client can use. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
   href: '/download#new',
 };
@@ -120,16 +120,16 @@ export const ROADMAP_NEXT = [
   {
     icon: 'shield',
     title: 'When a change can merge on its own',
-    tag: 'In steps',
-    text: 'A check can run code nobody has read. I plan to put checks and commands in a sandbox before a change can merge under your rules.',
+    tag: 'In testing',
+    text: 'I’m testing the 1.2 and 1.3 changes together with a simulated GitHub. You could let a documentation fix merge after review and checks. A change to the check scripts would wait for you.',
     href: '#line-next',
     link: 'See the roadmap for unattended work',
   },
   {
     icon: 'captain',
     title: 'CrewKite Captain',
-    tag: 'Planned for 1.2',
-    text: 'I want to see which projects need a decision without opening every thread. Captain would list what is waiting and suggest the next step. You would choose the provider and decide which suggestions to act on.'
+    tag: 'In testing',
+    text: 'Captain would show which threads need you across the projects you include. You could ask why a change stopped and read a suggested reply. You decide what to send.'
   },
   {
     icon: 'gauge',
