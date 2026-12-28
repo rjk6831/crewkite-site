@@ -3,7 +3,7 @@
 // `checked` is true, which I set after reading its `live` words against the released app and its docs.
 // `npm run check:release` fails while a part that should have shipped is still unchecked.
 //
-// `LINE_AS_OF=1.2.0 npm run build` draws the page as it would read at that release, checked or not, and
+// `LINE_AS_OF=1.3.0 npm run build` draws the page as it would read at that release, checked or not, and
 // marks every page as a preview. `npm run deploy` drops the setting and builds again.
 import { RELEASE } from './release.js';
 import { BLOB } from './site.js';
@@ -16,24 +16,20 @@ export const reached = (ships, version) => {
 };
 export const AS_OF = globalThis.process?.env?.LINE_AS_OF || '';
 
-// Lines elsewhere that stop being true when a part ships, to rewrite before its `checked` turns true:
-// - landing: "Nothing lands until you accept it" (index.astro, #review), "Push and the pull request each
-//   wait for your click" (safety.astro), "Merge after a click" and the feature card on GitHub (copy.js).
-// - sandbox: "Containment of a compromised official client" (safety.astro).
-// - captain, nights, pass: the roadmap cards (copy.js) and docs/roadmap.md in the app repository.
+// The work planned for 1.2 is in the combined 1.3 candidate. A card names its first download.
 // `live` and `safety` are functions where a later part changes what an earlier one says: `on(id)`.
 //
 // `lead` marks the four wide cards. `safety` is the card the safety page gains once the part is live.
 export const PARTS = [
   {
-    id: 'sandbox', ships: '1.2.0', checked: false, lead: true, icon: 'box', at: 'Build and Check',
+    id: 'sandbox', ships: '1.3.0', checked: false, lead: true, icon: 'box', at: 'Build and Check',
     title: 'A sandbox for checks and commands',
     soon: 'A sandbox on macOS and Linux would cover checks and supported commands while you are away. You would choose which external sites they can reach. Local servers on a Mac would stay reachable. Provider clients would run outside it.',
     live: 'On macOS and Linux, Away starts with a sandbox for checks and supported commands. You choose which sites to allow. Projects with Landing on also run their checks in the sandbox by day.',
-    safety: ['The sandbox gives a command the thread’s copy, a separate home and a temporary folder. A site you allow can receive what the command reads. On macOS, programs can still reach local servers.', 'Provider clients, your scanner and your own Landing hooks run outside it. OpenAI runs commands in its own sandbox without network access. Grok runs no commands while you are away. Google can still send search queries to Google without asking.'],
+    safety: ['The sandbox hides your home folder. A check can read files in /tmp and send what it reads to sites allowed in Away or Landing. On macOS it can also reach local servers.', 'Provider clients, your scanner and your own Landing hooks run outside it. OpenAI runs commands in its own sandbox without network access. Grok runs no commands while you are away. Google can still send search queries to Google without asking.'],
   },
   {
-    id: 'landing', ships: '1.2.0', checked: false, lead: true, icon: 'pr', at: 'Accept and Merge',
+    id: 'landing', ships: '1.3.0', checked: false, lead: true, icon: 'pr', at: 'Accept and Merge',
     title: 'Automatic merge rules',
     soon: 'You could stop at a pull request or allow a merge on paths you choose. A merge would need a review by a provider that wrote none of the change, a clean scan and passing checks on the exact commit.',
     live: 'You choose how far changes can go in each project. Stop at a local branch, open a pull request or allow a merge after review and checks. You can also name a workflow to deploy it. Landing starts off.',
@@ -67,7 +63,7 @@ export const PARTS = [
     link: [`${BLOB}/docs/away.md`, 'Leaving threads running'],
   },
   {
-    id: 'captain', ships: '1.2.0', checked: false, icon: 'captain', at: 'Across projects',
+    id: 'captain', ships: '1.3.0', checked: false, icon: 'captain', at: 'Across projects',
     title: 'CrewKite Captain',
     soon: 'You could ask Captain which threads need a decision across the projects you choose. You would see the provider before you ask and the suggested reply before you send it.',
     live: 'Captain shows the threads that need a decision first. Ask about a stalled thread, then decide whether to send the message Captain suggests.',
@@ -97,8 +93,8 @@ export const isLive = (id) => PARTS.find((p) => p.id === id).on;
 // The steps as the app runs them, from docs/crew-and-permissions.md, docs/terms.md and
 // docs/project-operations.md. `who` says what holds the gate: you, a rule or a check.
 export const STATIONS = [
-  { id: 'plan', icon: 'crew', name: 'Plan', does: 'The orchestrator splits the job into slices.', who: 'You', gate: isLive('pass') ? 'You press Run plan, or the work is on tonight\'s pass.' : 'You press Run plan, unless you chose Glide.', href: '#crew' },
-  { id: 'build', icon: 'code', name: 'Build', does: 'A builder writes each slice in its own copy.', who: 'Rule', gate: isLive('sandbox') ? 'Your permission policy, and a sandbox while you are away.' : 'Your permission policy decides what it may run.', href: '#control' },
+  { id: 'plan', icon: 'crew', name: 'Plan', does: 'The orchestrator splits the job into slices.', who: 'You', gate: 'Balanced waits for Run plan. Glide starts the plan right away.', href: '#crew' },
+  { id: 'build', icon: 'code', name: 'Build', does: 'A builder writes each slice in its own copy.', who: 'Rule', gate: isLive('sandbox') ? 'Your permission policy. Away runs supported commands in a sandbox.' : 'Your permission policy decides what it may run.', href: '#control' },
   { id: 'check', icon: 'flask', name: 'Check', does: 'Your project\'s own checks run on the result.', who: 'Check', gate: 'A failure goes to the fixer, two fixes at most.', href: '#hooks' },
   { id: 'review', icon: 'eye', name: 'Review', does: 'A reviewer that only reads goes over the change.', who: 'Check', gate: 'A finding goes back for a repair.', href: '#crew' },
   { id: 'accept', icon: 'branch', name: 'Accept', does: 'The change becomes a commit on a new local branch.', who: 'You', gate: isLive('landing') ? 'Your click, or the Landing rules you wrote.' : 'Your click. The required checks run once more.', href: '#review' },
@@ -131,7 +127,7 @@ export const WORDS = [
 const hook = ['hook-check', 'via', 'A hook starts your project\'s checks, because a writing turn ended.'];
 const again = ['hook-check', 'via', 'The hook starts the checks again.'];
 const tail = [
-  ['accept', 'wait', 'Accept is yours. The change waits here until you click.'],
+  ['accept', 'wait', 'This change waits for you. Click Accept to run its checks again.'],
   ['hook-accept', 'via', 'You clicked Accept. A hook runs the required checks once more.'],
   ['accept', 'pass', 'They pass. The change is a commit on a new local branch, and your checkout has not moved.'],
   ['merge', 'wait', 'The pull request is ready. Review what will land, then confirm the merge.'],
@@ -146,7 +142,7 @@ export const RUNS = [
     steps: [
       ['loop', 'via', 'The recipe\'s loop starts a run. Its time has come and the allowance is inside the budget.'],
       ['plan', 'pass', 'The recipe runs in Glide, so the plan starts at once.'], ['build', 'pass', 'The builder writes the change in its own copy.'], hook, ['check', 'pass', 'The checks pass.'], ['review', 'pass', 'No findings.'],
-      ['accept', 'ready', 'Run 1 is ready. A loop never accepts, pushes or merges, so this one waits for you.'],
+      ['accept', 'ready', 'Run 1 is ready. In this example you approve each change yourself.'],
       ['loop', 'via', 'The next start is due. Run 2 gets a copy of its own.'],
       ['plan', 'pass', 'Run 2: the plan starts.'], ['build', 'pass', 'Run 2: the change is written.'], ['hook-check', 'via', 'Run 2: the hook starts the checks.'], ['check', 'pass', 'Run 2: the checks pass.'], ['review', 'pass', 'Run 2: no findings.'],
       ['accept', 'ready', 'Run 2 is ready. Two runs now wait for you.'],
@@ -161,7 +157,7 @@ export const AWAY = [
     ? 'Yes. Set the time you are back on the Away page, at most 24 hours ahead. CrewKite keeps the computer awake during a run, recovers after a crash and refuses a question nobody is there to answer. The summary lists what ended and what it refused. Closing a laptop\'s lid still puts most computers to sleep.'
     : 'Partly. In Glide a plan runs to the end on its own, and a loop can start a recipe on a schedule inside a budget. A permission question your policy leaves open still waits for you, and the computer has to stay awake.',
   isLive('pass')
-    ? 'With a night pass, it can also merge and deploy inside the list you approved.'
+    ? 'A night pass keeps your approval for selected projects through a controller restart. The same rules still decide what can merge or deploy.'
     : isLive('landing')
       ? 'Finished work waits for your Accept, unless Landing is on for that project and the change meets the rules you wrote.'
       : 'Finished work waits for your Accept. CrewKite does not accept, push or merge on its own.',

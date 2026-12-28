@@ -9,7 +9,7 @@ import { BLOB } from './site.js';
 export const FEATURE_LEADS = [
   { fig: 'crew', title: 'One crew, five providers', text: 'Plan with one model, build with another and have a third review it, each on your own subscription and all in one thread.', href: '#crew' },
   { fig: 'relay', title: 'Work moves at a limit', text: 'When a provider runs out of included allowance, the next connected one takes over with the messages and the edited files.', href: '#allowances' },
-  { fig: 'branch', title: 'Safe by default', text: 'Every thread works in its own copy of your repository. Your checkout stays as it is until you accept a change.', href: '#review' },
+  { fig: 'branch', title: 'Safe by default', text: 'Every thread works in its own copy of your repository. Accept saves the files you keep on a new branch and leaves your checkout alone.', href: '#review' },
 ];
 export const FEATURES = [
   { icon: 'meter', title: 'Next message meter', text: 'The kite meter shows what the next message will use before you send it.', href: '#meter' },
@@ -19,7 +19,7 @@ export const FEATURES = [
   { icon: 'shield', title: 'Checks after edits', text: 'In Balanced and Glide, hooks run your checks after writing turns. Accept runs the required checks again.', href: '#hooks' },
   { icon: 'flask', title: 'Run tests on demand', text: 'Run your test command in the thread\'s copy, with no model involved and no credits spent.', href: '#run-tests' },
   { icon: 'loop', title: 'Recipes and loops', text: 'Save a crew, its checks and its settings as one file, and let a loop start it inside a budget.', href: '#recipes' },
-  { icon: 'pr', title: 'GitHub in the thread', text: 'Follow a pull request\'s CI, send a failed job to the fixer and merge after a click.', href: '#github' },
+  { icon: 'pr', title: 'GitHub in the thread', text: 'Follow a pull request\'s CI, send a failed job to the fixer and review the commit before you merge.', href: '#github' },
   { icon: 'key', title: 'API keys where you assign them', text: 'An API connection spends only on the thread or crew role you give it, up to the budget you set.', href: '#api' },
   { icon: 'chip', title: 'Any local model', text: 'Load Qwen, gpt-oss, Gemma or any chat model your hardware can run, and it joins the crew.', href: '#providers' },
   { icon: 'lock', title: 'Your sign-ins stay yours', text: 'Each provider\'s own client runs on your own plan, with no markup and no CrewKite account.', href: '#safety' },
@@ -107,7 +107,6 @@ export const PROJECT_FILES = {
 };
 
 export const ROADMAP_NOW = {
-  title: '1.1.4, available now',
   text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.4 you choose which project settings a client can use. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
   href: '/download#new',
 };
@@ -119,6 +118,7 @@ export const ROADMAP_NEXT = [
   },
   {
     icon: 'shield',
+    part: 'landing',
     title: 'When a change can merge on its own',
     tag: 'In testing',
     text: 'I’m testing the 1.2 and 1.3 changes together with a simulated GitHub. You could let a documentation fix merge after review and checks. A change to the check scripts would wait for you.',
@@ -127,6 +127,7 @@ export const ROADMAP_NEXT = [
   },
   {
     icon: 'captain',
+    part: 'captain',
     title: 'CrewKite Captain',
     tag: 'In testing',
     text: 'Captain would show which threads need you across the projects you include. You could ask why a change stopped and read a suggested reply. You decide what to send.'
@@ -199,7 +200,7 @@ export const SETUP = [
     title: 'Runs that start on their own, inside a budget',
     text: [
       'A loop starts a recipe every 15 minutes or more, once at a set time, or when a provider reports its allowance has reset. A loop cannot be saved without a run limit, a waiting limit and an allowance limit for every metered provider a run can reach.',
-      'A start passes over when a reading is missing, 15 minutes old or above its limit. CrewKite never estimates a reading. Two dry runs in a row or the run limit stop the loop, and the waiting limit pauses it. A loop never raises a permission and never accepts, pushes or merges. Loops start only while the desktop or a CLI session is attached.',
+      'A start passes over when a reading is missing, 15 minutes old or above its limit. CrewKite never estimates a reading. Two dry runs in a row or the run limit stop the loop, and the waiting limit pauses it. A loop starts work with the permissions you set. Starting a run gives it no permission to merge. Loops start only while the desktop or a CLI session is attached.',
     ],
     vis: 'loops',
   },
@@ -256,15 +257,15 @@ export const DESIGN = [
 ];
 
 // GitHub in the thread, from the 0.3.0 CHANGELOG entry and docs/roadmap.md "0.3.0".
-export const GITHUB_LEDE = 'Pull requests, CI and merge work from the thread, through your own GitHub sign-in. Every write shows first and needs a click.';
+export const GITHUB_LEDE = 'Pull requests, CI and merge work from the thread, through your own GitHub sign-in. When you push or merge by hand, CrewKite shows what will change and waits for your click.';
 export const GITHUB = [
   {
     title: 'Pull requests and CI',
     text: 'Push sends the accepted commit with a lease on the branch\'s last push. Open or update the pull request from the thread. The thread follows its CI with every job, its status and its log, sends a failed job\'s log to the fixer as a new turn and re-runs failed jobs. Review comments show beside the lines they refer to.',
   },
   {
-    title: 'Merge after a click',
-    text: 'A merge first checks that the branch merges cleanly onto its base, reads the base\'s protection and required checks, and shows what lands. It runs only after you click. The thread then follows the merge commit\'s workflows and deployments. Every write is recorded before it starts and checked against GitHub after a crash.',
+    title: 'Merging by hand',
+    text: 'A merge first checks that the branch merges cleanly onto its base, reads the base\'s protection and required checks, and shows what lands. Click Merge to confirm that commit. The thread then follows the merge commit\'s workflows and deployments. Every write is recorded before it starts and checked against GitHub after a crash.',
   },
   {
     title: 'Commit and branch policy',
