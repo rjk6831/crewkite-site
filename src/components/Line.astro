@@ -60,7 +60,7 @@ const next = left === PARTS.length
       <ul class="line-words">
         {WORDS.map((w) => <li><Icon name={w.icon as any} size={16} /><p><a href={w.href}>{w.name}</a> {w.text}</p></li>)}
       </ul>
-      <p class="line-cap">This example follows one slice. With several in flight, CrewKite checks the combined change too. Push and opening the pull request each need your confirmation.</p>
+      <p class="line-cap">This example follows one slice. With several in flight, CrewKite checks the combined change too. {isLive('landing') ? 'You confirm each push and pull request unless your project rules cover them.' : 'Push and opening the pull request each need your confirmation.'}</p>
     </div>
 
     <div class="line-next" id="line-next">
