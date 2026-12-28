@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { BLOB } from '../data/site.js';
-import { PARTS } from '../data/line.js';
+import { PARTS, isLive } from '../data/line.js';
 import { GOOGLE_TERMS, TRUST_LINK, PROJECT_FILES } from '../data/copy.js';
 
 // A part of the line gets its card here once it has shipped, right after Permissions.
@@ -15,7 +15,7 @@ const parts = [
   },
   {
     icon: 'branch', h: 'Scratch copies and branches',
-    p: ['Each thread works in a scratch copy of your repository. Your checkout, your Git metadata and your remotes stay untouched while models work.', 'Changes compares the copy with the base commit. Accept commits only what you kept onto a new local branch. Push and the pull request each wait for your click.'],
+    p: ['Each thread works in a scratch copy of your repository. In Changes you compare that copy with its base. Accept commits the files you keep to a new local branch.', isLive('landing') ? 'Landing starts off. If you turn it on, each project has rules for when a change can go to GitHub. A local branch stops before a push. The reviewer and project checks can still send data.' : 'You confirm the push and the pull request separately.'],
     link: [`${BLOB}/docs/continuity.md`, 'Continuity and recovery'],
   },
   {

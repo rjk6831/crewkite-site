@@ -4,14 +4,32 @@ import Icon from '../components/Icon.astro';
 import Kite from '../components/Kite.astro';
 import { REPO, BLOB, ASSETS, url, DL, VERSION_FALLBACK } from '../data/site.js';
 import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
+import { reached } from '../data/line.js';
 import { PROJECT_FILES } from '../data/copy.js';
 
 const live = RELEASE.published;
+// A roadmap preview never changes the guide for the installer on this page.
+const combined = reached('1.3.0', RELEASE.version);
 const A = (name) => live ? RELEASE.assets[name] : { bytes: null, sha256: '' };
 const notes = live ? RELEASE.notesUrl : '/changelog';
 const linux = [
   { fmt: 'DEB', note: 'Ubuntu, Debian and derivatives', files: [['x64', ASSETS.debX64, `sudo apt install ./${ASSETS.debX64}`], ['arm64', ASSETS.debArm, `sudo apt install ./${ASSETS.debArm}`]] },
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
+];
+const unattended = [
+  { h: 'Where a change stops', items: [
+    'Landing starts off. In Settings > Project > Landing you can let a documentation change reach a branch or a pull request and keep the merge for yourself.',
+    'An automatic merge needs a review by a provider that wrote none of the change, a scan and passing checks on the exact commit. A change to the check scripts waits for you.',
+    'I tested the merge and deploy steps with a simulated GitHub. Try a pull request first.',
+  ] },
+  { h: 'Before you leave', items: [
+    'Away starts with a sandbox for project checks and supported commands. On Linux it needs Bubblewrap, socat and ripgrep. The provider clients, your scanner and your own Landing hooks run outside it.',
+    'A night pass can keep your approval for selected projects through a controller restart. Decide whether CrewKite can undo a merge that breaks the build. Reverting code cannot restore data.',
+  ] },
+  { h: 'When you come back', items: [
+    'The Away report lists what landed and why a change stopped. Changes merge one at a time in each project.',
+    'Turn on Captain in Settings > App to see which threads need you. Asking a question sends a brief to the provider you choose. You decide whether to send a suggested reply.',
+  ] },
 ];
 const whatsNew = [
   { h: 'When a check fails', items: [
@@ -102,7 +120,7 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.2.`} path="/download">
+<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps for earlier versions.`} path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -124,18 +142,18 @@ const before = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">Review project settings before a client uses them. If a feature stops, see which check failed and retry the slice in its thread. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
+      <p class="plat-sub">{combined ? 'Choose what needs your review before you leave.' : 'Review project settings before a client uses them. If a feature stops, see which check failed and retry the slice in its thread.'} <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
       <div class="news">
-        {whatsNew.map((g) => (
+        {(combined ? unattended : whatsNew).map((g) => (
           <div class="news-g spot reveal">
             <h3>{g.h}</h3>
             <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
           </div>
         ))}
       </div>
-      <h3 id="project-settings" class="news-h">Project settings and Away</h3>
+      <h3 id="new-114" class="news-h"><span id="project-settings">{combined ? 'New in 1.1.4' : 'Project settings and Away'}</span></h3>
       <div class="news">
-        {permissions.map((g) => (
+        {(combined ? [...whatsNew, ...permissions] : permissions).map((g) => (
           <div class="news-g spot reveal">
             <h4>{g.h}</h4>
             <ul>{g.items.map((n) => <li set:html={n} />)}</ul>
@@ -177,14 +195,14 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">From 1.0.0 through 1.1.2, back up the state folder first. You can go straight to {RELEASE.version}. The database moves to schema 40. Older versions cannot open it.</p>
+        <p class="plat-sub">{combined ? 'You can upgrade directly from 1.1.2 or 1.1.4. The database moves to schema 43.' : 'From 1.0.0 through 1.1.2, you can go straight to 1.1.4. The database moves to schema 40.'} Back up your folders first. Older versions cannot open it.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
-        <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
-        <p class="plat-sub">If your scripts read CLI JSON lines, update them for version 28. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
+        <p class="plat-sub">CrewKite also saves a database copy named for the starting schema. {combined && <>From 1.1.4, look for <code>state.sqlite.before-v40.sqlite</code>. </>}From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
+        <p class="plat-sub">If your scripts read CLI JSON lines, update them for version {combined ? 30 : 28}. {combined && 'CrewKite 1.1.4 wrote 28. '} CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-${combined ? '114' : '112'}`}>the upgrade guide</a>.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
-        <li><span>Keep a copy of the state folder. On a Mac, back up <code>~/Library/Application Support/CrewKite</code>. On Linux, back up <code>$XDG_DATA_HOME/crewkite</code> if you set <code>XDG_DATA_HOME</code>. The default is <code>~/.local/share/crewkite</code>.</span></li>
+        <li><span>For an installed app, copy the whole folder with both <code>home</code> and <code>profile</code>. On a Mac, back up <code>~/Library/Application Support/CrewKite</code>. On Linux, back up <code>$XDG_DATA_HOME/crewkite</code> if <code>XDG_DATA_HOME</code> is an absolute path. The default is <code>~/.local/share/crewkite</code>. If you set your own paths or run from source, copy both folders you use.</span></li>
         <li>Install {RELEASE.version} and open it on the same home.</li>
         <li>Check the account set on an old thread before you send. A thread from 1.0.0 uses set 1.</li>
       </ol>
