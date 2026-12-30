@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Kite from '../components/Kite.astro';
-import { REPO, BLOB, ASSETS, url, DL, VERSION_FALLBACK } from '../data/site.js';
-import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
+import { REPO, BLOB, ASSETS, url, downloadRoot, DL, VERSION_FALLBACK } from '../data/site.js';
+import { RELEASE, MAC_PREVIEW, mb, UNRELEASED_LABEL } from '../data/release.js';
 import { PROJECT_FILES, UPGRADE } from '../data/copy.js';
 
 const live = RELEASE.published;
+const macPreview = downloadRoot(MAC_PREVIEW.tag);
+const previewNotes = `${REPO}/releases/tag/${MAC_PREVIEW.tag}`;
 const A = (name) => live ? RELEASE.assets[name] : { bytes: null, sha256: '' };
 const notes = live ? RELEASE.notesUrl : '/changelog';
 const linux = [
@@ -110,12 +112,12 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.4.`} path="/download">
+<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or Linux on x64 and arm64, or try the 1.4 Mac preview. Check the download and back up your data before upgrading.`} path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
-      <h1 class="dl-h">CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h1>
-      <p class="lede">Every build comes from the GitHub release, with its SHA-256 checksum beside it. You can start with a local model server or a provider you already use.</p>
+      <h1 class="dl-h">Download CrewKite</h1>
+      <p class="lede">The regular download is <span data-release="version">{VERSION_FALLBACK}</span> for Apple silicon and Linux. On Apple silicon you can also try the <a href="#mac-preview">1.4 preview</a> with Captain and automatic merge rules.</p>
       {!live && <p class="prerel"><Icon name="lock" size={15} />{UNRELEASED_LABEL}. The buttons turn on when the release is published.</p>}
       <p class="dl-meta mono">
         <span data-release="date-line" hidden={!live || !RELEASE.date}>{live && RELEASE.date && `Released ${RELEASE.date}`}</span>
@@ -124,8 +126,35 @@ const before = [
         <a href={`${REPO}/releases`}>All releases</a>
       </p>
       <nav class="jump" aria-label="Platforms">
-        <a href="#new">What's new</a><a href="#upgrade">Upgrading</a><a href="#macos">macOS</a><a href="#linux">Linux</a><a href="#windows">Windows</a><a href="#verify">Verify</a><a href="#matrix">Platform matrix</a>
+        <a href="#mac-preview">Mac 1.4 preview</a><a href="#macos">Mac {RELEASE.version}</a><a href="#new">What's new</a><a href="#upgrade">Upgrading</a><a href="#linux">Linux</a><a href="#windows">Windows</a><a href="#verify">Verify</a><a href="#matrix">Platform matrix</a>
       </nav>
+    </div>
+  </section>
+
+  <section id="mac-preview" class="plat" aria-labelledby="mac-preview-h">
+    <div class="wrap plat-grid">
+      <div class="preview-file">
+        <span class="eyebrow">Apple silicon only</span>
+        <h2 id="mac-preview-h" class="plat-h">CrewKite 1.4 for Mac <span class="tag">Preview</span></h2>
+        <p class="plat-sub">Set a project to open a pull request and stop there. Give another project permission to merge after review and checks. <a href="/#line-next">Try the rules on two example changes.</a></p>
+        <p class="plat-sub"><strong>Back up before opening 1.4.</strong> It upgrades the database to schema 44. Older versions cannot open it.</p>
+        <div class="dl-row">
+          <a class="btn btn-primary" href={`${macPreview}/${ASSETS.mac}`}><Icon name="download" />Get the 1.4 preview</a>
+          <span class="asset-meta mono">DMG · {mb(MAC_PREVIEW.bytes)}</span>
+        </div>
+        <p class="signing"><Icon name="shield" size={15} />Signed with Developer ID and notarized by Apple.</p>
+        <div class="sha">
+          <span class="sha-l">SHA-256</span><code>{MAC_PREVIEW.sha256}</code>
+          <button class="copy" type="button" data-copy={MAC_PREVIEW.sha256} hidden><Icon name="copy" size={13} /><span data-label>Copy</span></button>
+        </div>
+        <p class="plat-sub"><a href={previewNotes}>Preview notes and checksum file</a> · <a href={`${macPreview}/release.json`}>Build record</a></p>
+      </div>
+      <ol class="steps">
+        <li><span>Return from Away. Quit CrewKite and its controller. Copy the whole <code>~/Library/Application Support/CrewKite</code> folder. If you chose your own paths, copy both the home and profile. Save your project folders and recipes too.</span></li>
+        <li><span>Check the preview checksum. The two Mac downloads have the same filename. Open the verified image and drag CrewKite to Applications. The CLI now writes JSON version 30. The app reports 1.4.0. If the regular release has the same version, install it by hand.</span></li>
+        <li><span>Try Settings &gt; Project &gt; Landing. Automatic merging starts off. <a href="/safety#mac-preview">Check what each permission covers.</a></span></li>
+        <li><span>To go back, quit CrewKite and its controller. Keep the new folders separate. Restore the older home, profile and matching projects at their original paths, including any separate recipe folder. Then start the <a href="#macos">regular Mac build</a>.</span></li>
+      </ol>
     </div>
   </section>
 
@@ -184,7 +213,7 @@ const before = [
   <section id="upgrade" class="plat" aria-labelledby="upgrade-h">
     <div class="wrap plat-grid">
       <div>
-        <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
+        <h2 id="upgrade-h" class="plat-h">Upgrading to {RELEASE.version}</h2>
         <p class="plat-sub">Back up the state folder first. {UPGRADE} Versions through 1.1.2 cannot open the upgraded database.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
         <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
@@ -202,7 +231,7 @@ const before = [
   <section id="macos" class="plat" data-asset={ASSETS.mac}>
     <div class="wrap plat-grid">
       <div>
-        <h2 class="plat-h">macOS</h2>
+        <h2 class="plat-h">macOS {RELEASE.version}</h2>
         <p class="plat-sub">For Macs with Apple silicon. Intel Macs are not built. <span data-min-macos></span></p>
         <div class="dl-row">
           {live ? (
@@ -228,7 +257,7 @@ const before = [
 
   <section id="linux" class="plat">
     <div class="wrap">
-      <h2 class="plat-h">Linux preview</h2>
+      <h2 class="plat-h">Linux {RELEASE.version} preview</h2>
       <p class="plat-sub">Use the DEB on Ubuntu 24.04 or the RPM on Fedora 45. Choose x64 or arm64 to match your computer. I have not tested desktop launch on Fedora.</p>
       <p class="plat-sub">OpenAI, Anthropic and Local run on Linux. Google is not on Linux. Grok passed scripted trials with its real client there. Live use of Grok and a second account are unverified. The packages are not signed, so check the SHA-256 before you install.</p>
       <div class="ltable" role="table" aria-label="Linux builds">
@@ -266,7 +295,7 @@ const before = [
   <section id="verify" class="plat">
     <div class="wrap plat-grid">
       <div>
-        <h2 class="plat-h">Verify the download</h2>
+        <h2 class="plat-h">Verify a {RELEASE.version} download</h2>
         {live ? (
           <p class="plat-sub">Download <a href={`${DL}/SHA256SUMS`}>SHA256SUMS</a> into the same folder, then check the file before you open it. On macOS, check the signature too once CrewKite is in Applications.</p>
         ) : <p class="plat-sub">The checksum file will be available with the installers.</p>}
@@ -342,6 +371,10 @@ const before = [
   .jump a:hover { color: var(--text); border-color: var(--border-strong); }
   .plat { padding: var(--space-section) 0; border-top: 1px solid var(--border); }
   .plat:target, .plat:has(:target) { background: linear-gradient(var(--accent-soft), transparent 60%); }
+  .preview-file { min-width: 0; }
+  .preview-file .plat-h { margin-top: var(--space-2); }
+  .preview-file .tag { vertical-align: middle; }
+  .preview-file .sha code { white-space: normal; overflow-wrap: anywhere; }
   .plat.last { border-top: 0; padding-top: var(--space-2); }
   .plat-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-12); align-items: start; }
   .plat-h { font-size: var(--text-h3); }

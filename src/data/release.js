@@ -18,3 +18,10 @@ export const RELEASE = {
 // Sizes in MB (decimal, one place), the way the Worker formats them.
 export const mb = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
 export const UNRELEASED_LABEL = 'Available on release day';
+
+// This opt-in download stays separate from the stable release the updater reads.
+export const MAC_PREVIEW = {
+  tag: 'v1.4.0-mac.1',
+  bytes: 231864253,
+  sha256: 'f3b9820939a24e806a3aa2d84cfaf6eba0aabb9e642a6deafde26e62c77b4d26',
+};

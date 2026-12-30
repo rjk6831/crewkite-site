@@ -4,6 +4,7 @@
 // are still planned. The words and the release each part ships in are in src/data/line.js. Without
 // JavaScript the steps and their gates stand still and no control is shown.
 import Icon from './Icon.astro';
+import ProjectGate from './ProjectGate.astro';
 import { LINE, STATIONS, RUNS, PARTS, ARCS, HOOKED, WORDS, AS_OF, isLive } from '../data/line.js';
 import { RELEASE } from '../data/release.js';
 const short = (v: string) => v.replace(/\.0$/, '');
@@ -11,8 +12,11 @@ const since = (v: string) => `${v === (AS_OF || RELEASE.version) ? 'New in' : 'S
 const WHO = { You: 'lock', Rule: 'shield', Check: 'check' } as Record<string, string>;
 const leads = PARTS.filter((p) => p.lead);
 const rest = PARTS.filter((p) => !p.lead);
+const preview = PARTS.some((p) => p.preview);
 const left = PARTS.filter((p) => !p.on).length;
-const next = left === PARTS.length
+const next = preview
+  ? { h: 'Which changes can merge while you’re away?', p: 'In the 1.4 preview for Apple silicon, you can let a documentation fix land after review and checks. If the change edits the check itself, CrewKite waits for you. Try changing the file or the provider below.' }
+  : left === PARTS.length
   ? { h: 'What I plan to automate next', p: 'Today you decide what to accept and what to merge. I want you to be able to approve a narrow set of changes in advance and set aside a share for spot checks. These features are planned.' }
   : left
     ? { h: 'What can run while you are away', p: isLive('landing')
@@ -60,7 +64,7 @@ const next = left === PARTS.length
       <ul class="line-words">
         {WORDS.map((w) => <li><Icon name={w.icon as any} size={16} /><p><a href={w.href}>{w.name}</a> {w.text}</p></li>)}
       </ul>
-      <p class="line-cap">This example follows one slice. With several in flight, CrewKite checks the combined change too. {isLive('landing') ? 'You confirm each push and pull request unless your project rules cover them.' : 'Push and opening the pull request each need your confirmation.'}</p>
+      <p class="line-cap">This example follows one slice. With several in flight, CrewKite checks the combined change too. {isLive('landing') ? 'You confirm each push and pull request unless your project rules cover them.' : 'In 1.1.5, you confirm each push and pull request.'}</p>
     </div>
 
     <div class="line-next" id="line-next">
@@ -68,18 +72,22 @@ const next = left === PARTS.length
         <h3>{next.h}</h3>
         <p>{next.p}</p>
       </div>
+      {preview && <ProjectGate />}
       {[leads, rest].map((group, g) => (
         <ul class:list={['parts', g === 0 ? 'parts-2' : 'parts-4']}>
           {group.map((p, i) => (
-            <li class:list={['part', 'spot', 'reveal', !p.on && 'is-soon']} style={`--d:${i * 60}ms`}>
-              <div class="part-top"><span class="part-i"><Icon name={p.icon as any} size={18} /></span><span class="part-at">{p.at}</span><span class:list={['tag', p.on && 'tag-on']}>{p.on ? since(p.ships) : 'Planned'}</span></div>
+            <li class:list={['part', 'spot', 'reveal', !p.on && !p.preview && 'is-soon']} style={`--d:${i * 60}ms`}>
+              <div class="part-top"><span class="part-i"><Icon name={p.icon as any} size={18} /></span><span class="part-at">{p.at}</span><span class:list={['tag', (p.on || p.preview) && 'tag-on']}>{p.preview ? 'Mac 1.4 preview' : p.on ? since(p.ships) : 'Planned'}</span></div>
               <h4>{p.title}</h4>
-              <p>{p.on ? p.live : p.soon}</p>
+              <p>{p.on || p.preview ? p.live : p.soon}</p>
             </li>
           ))}
         </ul>
       ))}
-      <p class="line-more reveal"><a class="arrow-link" href="/safety">How CrewKite handles authority today <Icon name="arrow" size={16} /></a></p>
+      <div class="line-more reveal">
+        {preview && <a class="arrow-link" href="/download#mac-preview">Try 1.4 on Apple silicon <Icon name="arrow" size={16} /></a>}
+        <a class="arrow-link" href={preview ? '/safety#mac-preview' : '/safety'}>What the rules cover <Icon name="arrow" size={16} /></a>
+      </div>
     </div>
   </div>
 </section>
@@ -230,7 +238,8 @@ const next = left === PARTS.length
   .parts-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .part { position: relative; padding: var(--space-6); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); transition-delay: var(--d, 0ms); }
   .part.is-soon { border-style: dashed; border-color: var(--border-strong); background: none; }
-  .part-top { display: flex; align-items: center; gap: var(--space-3); }
+  .line-more { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+  .part-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .part-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); }
   .part-at { flex: 1; min-width: 0; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--text-dim); }
   .tag-on { border-color: var(--accent); color: var(--accent); }

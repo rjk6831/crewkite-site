@@ -121,18 +121,11 @@ export const ROADMAP_NEXT = [
     text: 'The port is in progress. Process groups, the control socket and the file trust checks each need a Windows version. There is no Windows package yet.'
   },
   {
-    icon: 'shield',
-    title: 'When a change can merge on its own',
-    tag: 'In testing',
-    text: 'I’m testing the 1.2 and 1.3 changes together with a simulated GitHub. You could let a documentation fix merge after review and checks. A change to the check scripts would wait for you.',
-    href: '#line-next',
-    link: 'See the roadmap for unattended work',
-  },
-  {
-    icon: 'captain',
-    title: 'CrewKite Captain',
-    tag: 'In testing',
-    text: 'Captain would show which threads need you across the projects you include. You could ask why a change stopped and read a suggested reply. You decide what to send.'
+    icon: 'box',
+    title: '1.4 on Linux',
+    text: 'I’m checking that a command can start inside the sandbox on both x64 and arm64. Linux stays on 1.1.5 while that work continues.',
+    href: '/download#linux',
+    link: 'Linux packages and checksums',
   },
   {
     icon: 'gauge',
@@ -141,7 +134,6 @@ export const ROADMAP_NEXT = [
   },
 ];
 export const ROADMAP_LATER = [
-  'Organization rules for teams. A project could add stricter checks. It could never waive a check the team requires.',
   'The full Anthropic model list, checked model by model',
   'Grok in live use on Linux',
   'Google, task writers, formatting and verification on Linux',
@@ -202,7 +194,7 @@ export const SETUP = [
     title: 'Runs that start on their own, inside a budget',
     text: [
       'A loop starts a recipe every 15 minutes or more, once at a set time, or when a provider reports its allowance has reset. A loop cannot be saved without a run limit, a waiting limit and an allowance limit for every metered provider a run can reach.',
-      'A start passes over when a reading is missing, 15 minutes old or above its limit. CrewKite never estimates a reading. Two dry runs in a row or the run limit stop the loop, and the waiting limit pauses it. A loop never raises a permission and never accepts, pushes or merges. Loops start only while the desktop or a CLI session is attached.',
+      'A start passes over when a reading is missing, 15 minutes old or above its limit. CrewKite never estimates a reading. Two dry runs in a row or the run limit stop the loop, and the waiting limit pauses it. A loop cannot raise permissions. In 1.1.5 you accept, push and merge the result. In the Mac preview you can let Landing handle selected runs. Loops start only while the desktop or a CLI session is attached.',
     ],
     vis: 'loops',
   },
@@ -222,7 +214,7 @@ export const SETUP = [
     title: 'One file that holds a graph, its hooks and its loop',
     text: [
       'A recipe is one JSON file in the project, in .crewkite/recipes unless you pick another folder. It holds the crew with a model and effort per role, the flight mode, the permission policy, the check commands, the handoff setting, the most slices a request may split into and the loop when it has one.',
-      'Only a saved version runs. A recurring Glide change recipe can opt into Long run with a list of features and checks. Every feature starts in its own copy, and the declared checks must pass before you can accept it. A dependent feature waits for the accepted work to reach project HEAD.',
+      'Only a saved version runs. A recurring Glide change recipe can opt into Long run with a list of features and checks. Every feature starts in its own copy, and the declared checks must pass before you can accept it. In 1.1.5 a dependent feature waits for the accepted work to reach project HEAD. In the Mac preview it can start from the merged base.',
     ],
     vis: 'recipe',
   },
@@ -238,7 +230,7 @@ export const SETUP = [
   },
 ];
 
-export const SETUP_OFF = 'Two parts are in this release and switched off: checklist work for loops, and report runs. The editor shows both as not available, and the controller refuses them at the save and at the run.';
+export const SETUP_OFF = 'In 1.1.5, checklist work and report runs are off. In the 1.4 Mac preview a loop can take the next item from a committed checklist or a labeled GitHub issue. Report runs stay off.';
 
 // Design system, from the SETUP context entry, docs/testing.md on the design check and the 0.3.0 app:
 // the Design system card, the Design tab and the Accept refusal.
@@ -259,7 +251,7 @@ export const DESIGN = [
 ];
 
 // GitHub in the thread, from the 0.3.0 CHANGELOG entry and docs/roadmap.md "0.3.0".
-export const GITHUB_LEDE = 'Pull requests, CI and merge work from the thread, through your own GitHub sign-in. Every write shows first and needs a click.';
+export const GITHUB_LEDE = 'Pull requests, CI and merge work from the thread, through your own GitHub sign-in. By default you see each write and click to send it. The Mac preview lets you give Landing permission to act for a project.';
 export const GITHUB = [
   {
     title: 'Pull requests and CI',
@@ -267,7 +259,7 @@ export const GITHUB = [
   },
   {
     title: 'Merge after a click',
-    text: 'A merge first checks that the branch merges cleanly onto its base, reads the base\'s protection and required checks, and shows what lands. It runs only after you click. The thread then follows the merge commit\'s workflows and deployments. Every write is recorded before it starts and checked against GitHub after a crash.',
+    text: 'A merge first checks that the branch merges cleanly onto its base, reads the base\'s protection and required checks, and shows what lands. In manual mode the merge waits for your click. The thread then follows the merge commit\'s workflows and deployments. Every write is recorded before it starts and checked against GitHub after a crash.',
   },
   {
     title: 'Commit and branch policy',

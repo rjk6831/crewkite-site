@@ -4,7 +4,7 @@
 // pages in dist/, so run `npm run build` first.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { releaseProblems } from './release-pages.mjs';
+import { macPreviewProblems, releaseProblems } from './release-pages.mjs';
 import { hasLocalDisclosure } from './local-disclosure.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -28,9 +28,10 @@ await walk(join(root, 'src'));
 await walk(join(root, 'dist'));
 const page = await readFile(join(root, 'dist', 'index.html'), 'utf8').catch(() => '');
 if (!hasLocalDisclosure(page)) hits.push('dist/index.html: missing Local benchmark disclosure');
-const { RELEASE } = await import('../src/data/release.js');
+const { RELEASE, MAC_PREVIEW } = await import('../src/data/release.js');
 const download = await readFile(join(root, 'dist', 'download.html'), 'utf8').catch(() => '');
 hits.push(...releaseProblems(RELEASE, page, download));
+hits.push(...macPreviewProblems(MAC_PREVIEW, download));
 const { PARTS, reached } = await import('../src/data/line.js');
 for (const p of PARTS) if (!p.checked && reached(p.ships, RELEASE.version)) hits.push(`src/data/line.js: ${p.id} is due in ${p.ships}. Check its words against the release, then set checked`);
 if (page.includes('data-line-as-of')) hits.push('dist/index.html: this is a preview of a later release, build again without LINE_AS_OF');

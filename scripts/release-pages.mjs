@@ -51,3 +51,21 @@ export function releaseProblems(release, home, download) {
   }
   return problems;
 }
+
+// The Worker replaces stable fields by filename. Both channels use the same DMG name.
+export function macPreviewProblems(preview, download) {
+  const sections = [...download.matchAll(/<section\b[^>]*\bid="mac-preview"[^>]*>([\s\S]*?)<\/section>/g)];
+  if (sections.length !== 1) return ['Check the Mac preview section.'];
+  const html = sections[0][1];
+  const url = REPO + '/releases/download/' + preview.tag + '/' + ASSETS.mac;
+  const links = [...html.matchAll(/href="([^"]+\.dmg)"/g)];
+  const problems = [];
+  if (links.length !== 1 || links[0][1] !== url) problems.push('Check the Mac preview download.');
+  const sums = [...html.matchAll(/<code\b[^>]*>([a-f0-9]{64})<\/code>/g)];
+  if (sums.length !== 1 || sums[0][1] !== preview.sha256 ||
+      !html.includes('data-copy="' + preview.sha256 + '"')) problems.push('Check the Mac preview checksum.');
+  if (/\bdata-(?:asset|dl|release|sha|signing|size|copy-sha)\b/.test(html)) {
+    problems.push('Keep stable release fields out of the Mac preview.');
+  }
+  return problems;
+}

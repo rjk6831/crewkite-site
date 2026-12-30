@@ -10,7 +10,7 @@ const { variant = 'hero' } = Astro.props;
 ---
 {RELEASE.published ? (
   <a class="btn btn-primary dl" data-dl={variant} href={url(ASSETS.mac)}>
-    <Icon name="download" /><span data-dl-label>Download for macOS</span>
+    <Icon name="download" /><span data-dl-label>Download {RELEASE.version} for macOS</span>
   </a>
 ) : (
   <button class="btn btn-primary dl" type="button" disabled>

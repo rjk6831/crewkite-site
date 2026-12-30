@@ -71,11 +71,12 @@ const rows = [
       <div>
         <h2 id="shape-h" class="ps-h2">Graphs in plans and recipes</h2>
         <p class="ps-p">Settings &gt; Project &gt; Harness draws six graphs. Solo, Tandem and Balanced are available in the ordinary plan picker. Pipeline and Fan-out review are previews. Long run starts from a saved feature loop.</p>
-        <p class="ps-p">A recipe sets who builds each slice, the review and fix rounds, the challenge and the checks for each stage. After the slices merge, one reader checks the whole plan, and its findings go to the last builder for one fix. A Long run loop checks each feature in its own copy and leaves Accept to you. A dependent feature waits until the accepted work reaches project HEAD.</p>
+        <p class="ps-p">A recipe sets who builds each slice, the review and fix rounds, the challenge and the checks for each stage. After the slices merge, one reader checks the whole plan, and its findings go to the last builder for one fix. A Long run loop checks each feature in its own copy. In 1.1.5 you accept each feature and the next one that depends on it waits for the work to reach project HEAD. In the Mac preview, Landing can start that next feature from the merged base without moving your checkout.</p>
       </div>
       <div>
-        <h2 class="ps-h2">Switched off in this release</h2>
-        <p class="ps-p">Two parts are in this build and switched off. Checklist work for loops is refused at the save and at the run. Report runs are refused when they run, and a report recipe with a trigger is refused at the save. The editor shows both as not available.</p>
+        <h2 class="ps-h2">Where a loop gets its work</h2>
+        <p class="ps-p">In the <a href="/download#mac-preview">1.4 Mac preview</a>, a loop can take the first unchecked item no other run has claimed from a committed checklist. Anyone who can change that list can give the loop work. For GitHub issues, a person with write access has to apply the label and renew it after an edit.</p>
+        <p class="ps-p">In 1.1.5 both sources are off. Report runs stay off in both builds.</p>
         <p class="ps-p"><a class="arrow-link" href={`${BLOB}/docs/terms.md`}>Terms in the docs <Icon name="arrow" size={16} /></a></p>
       </div>
     </div>
