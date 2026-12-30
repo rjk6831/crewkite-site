@@ -1,0 +1,217 @@
+---
+import Icon from './Icon.astro';
+
+const guide = 'https://github.com/rjk6831/crewkite/blob/v1.4.0-mac.1/docs/landing.md';
+const title = 'How a project checks a change';
+const setup = 'You chose Merge and confirmed the rules when CrewKite started. Google can review either edit because it wrote neither one.';
+const changes = [
+  {
+    id: 'docs', pick: 'Docs edit', path: 'docs/setup.md', edit: 'One line explains setup.',
+    icon: 'check', state: 'Keeps the rules',
+    reason: 'This path may land and no rule holds the change.',
+    next: 'CrewKite requests a review under the rules you confirmed.',
+  },
+  {
+    id: 'script', pick: 'Check script edit', path: 'scripts/check-links.mjs', edit: 'One line skips broken links.',
+    icon: 'lock', state: 'Held for you',
+    reason: 'scripts/check-links.mjs: This file changes what the checks run.',
+    next: 'Read the change in the thread. Accept it yourself or undo the script edit.',
+  },
+] as const;
+const writers = [
+  { id: 'openai', pick: 'OpenAI', line: 'Written by OpenAI.' },
+  { id: 'anthropic', pick: 'Anthropic', line: 'Written by Anthropic.' },
+  { id: 'handoff', pick: 'OpenAI then Anthropic', line: 'Started by OpenAI, finished by Anthropic.' },
+];
+const groups = [
+  { name: 'project-change', question: 'What changed?', options: changes },
+  { name: 'project-writer', question: 'Who wrote it?', options: writers },
+];
+const steps = ['Review by Google', 'Project checks and scanner on the exact commit', 'Push and open a pull request', 'Required check on GitHub', 'Merge'];
+---
+<div class="example" id="project-gate" role="group" aria-labelledby="project-gate-title">
+  <div class="heading">
+    <h4 id="project-gate-title">{title}</h4>
+    <span class="tag">Simulation</span>
+  </div>
+  <p class="setup">{setup}</p>
+  <div class="rules">
+    <p>May land <code>docs/**</code> <code>scripts/**</code></p>
+    <p>Project check <code>node scripts/check-links.mjs</code></p>
+  </div>
+  <div class="controls">
+    {groups.map((group) => (
+      <fieldset>
+        <legend>{group.question}</legend>
+        <div class="picks">
+          {group.options.map((option, i) => (
+            <label>
+              <input type="radio" name={group.name} value={option.id} checked={i === 0} aria-controls="project-gate-result" aria-describedby="project-gate-result" />
+              <span>{option.pick}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <p class="fallback">The project rules give the same result for OpenAI, Anthropic or a handoff between them.</p>
+  <div class="results" id="project-gate-result" aria-live="polite" aria-atomic="true">
+    {changes.map((change) => (
+      <div class="outcome" data-change={change.id}>
+        <h5>{change.pick}</h5>
+        <div class="track">
+          <div class="change">
+            <span class="strip" aria-hidden="true"></span>
+            <code>{change.path}</code>
+            <p>{change.edit}</p>
+            <p class="writer">
+              {writers.map((writer) => <span data-writer={writer.id}>{writer.line}</span>)}
+            </p>
+          </div>
+          <div class="post" aria-hidden="true"><span><Icon name={change.icon} size={22} /></span></div>
+          <p class="state">{change.state}</p>
+        </div>
+        <div class="decision">
+          <p><strong>Why</strong>{change.reason}</p>
+          <p><strong>Who acts next</strong>{change.next}</p>
+        </div>
+        <div class="later">
+          <p>Landing steps <span>{change.id === 'docs' ? 'If each step passes' : 'Not started'}</span></p>
+          <ol>{steps.map((step) => <li>{step}</li>)}</ol>
+        </div>
+      </div>
+    ))}
+  </div>
+  <a class="guide" href={guide}>Landing in the signed Apple silicon preview <Icon name="arrow" size={16} /></a>
+</div>
+
+<style>
+  .example {
+    margin-top: var(--space-6);
+    padding: var(--space-8);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    color: var(--text);
+    font-size: var(--text-md);
+    line-height: var(--text-md-lh);
+    overflow-wrap: anywhere;
+  }
+  .heading, .rules { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .heading h4 { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-lh); letter-spacing: var(--tracking-snug); }
+  .setup, .fallback { margin-top: var(--space-3); color: var(--text-muted); }
+  .rules { margin-top: var(--space-4); column-gap: var(--space-6); color: var(--text-muted); }
+  .rules p { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+  .rules code { background: var(--sidebar); color: var(--text); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+  .controls, .writer { display: none; }
+  .controls { margin-top: var(--space-6); gap: var(--space-6); grid-template-columns: auto 1fr; }
+  fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend, .decision strong, .later > p { font-weight: var(--weight-semibold); }
+  .picks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  label {
+    display: flex; flex: auto; align-items: center; gap: var(--space-2);
+    min-height: 44px; padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+    font-weight: var(--weight-medium); color: var(--text-muted); cursor: pointer;
+  }
+  label:hover { color: var(--text); background: var(--surface-hover); }
+  input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  label:has(:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+  .results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-6); }
+  .outcome {
+    --gate: var(--green);
+    --travel: translateX(calc(100% + 2 * var(--space-8)));
+    --stop: var(--travel);
+    --steps: var(--text);
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "title title" "track later" "decision decision";
+    gap: var(--space-6);
+  }
+  .outcome[data-change='script'] { --gate: var(--amber); --stop: translate(0); --steps: var(--text-dim); }
+  .outcome h5 { grid-area: title; margin: 0; font-size: var(--text-base); }
+  .track { grid-area: track; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .track::before { content: ''; grid-area: 1 / 1; align-self: center; height: var(--border-thick); background: var(--border-strong); }
+  .change {
+    grid-area: 1 / 1;
+    width: calc(50% - var(--space-8));
+    transform: var(--stop);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    background: var(--sidebar);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm-lh);
+  }
+  .change code { font-size: var(--text-sm); color: var(--text); font-weight: var(--weight-medium); }
+  .change p { color: var(--text-muted); margin-top: var(--space-1); }
+  .writer span { grid-area: 1 / 1; }
+  .strip { display: none; overflow: hidden; height: var(--space-2); margin-bottom: var(--space-3); border: 1px solid var(--kite-ink); border-radius: var(--radius-full); }
+  .strip::before, .strip::after { content: ''; flex: 1; background: var(--family-openai-fill); }
+  .post { grid-area: 1 / 1; display: grid; justify-self: center; place-items: center; position: relative; color: var(--gate); }
+  .post::before { content: ''; grid-area: 1 / 1; height: 100%; width: var(--border-thick); background: currentColor; }
+  .post span {
+    grid-area: 1 / 1; display: grid; place-items: center; position: relative;
+    width: 48px; height: 48px; border: var(--border-thick) solid currentColor; border-radius: var(--radius-full); background: var(--surface);
+  }
+  .state { grid-column: 1 / -1; margin-top: var(--space-2); text-align: center; font-weight: var(--weight-semibold); color: var(--gate); }
+  .decision { grid-area: decision; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  .decision p { color: var(--text-muted); }
+  .decision strong { display: block; color: var(--text); margin-bottom: var(--space-1); }
+  .later { grid-area: later; align-self: center; color: var(--steps); }
+  .later p { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+  .later span { color: var(--gate); font-weight: var(--weight-medium); }
+  .later ol { margin: var(--space-2) 0 0; padding-left: var(--space-6); }
+  .later li + li { margin-top: var(--space-1); }
+  .guide { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-6); color: var(--accent); font-weight: var(--weight-medium); text-underline-offset: var(--space-1); }
+  .guide :global(svg) { flex: none; }
+
+  @supports selector(:has(*)) {
+    .controls, .writer { display: grid; }
+    .strip { display: flex; }
+    .fallback, .outcome h5 { display: none; }
+    input:focus-visible { outline: none; }
+    /* The longer reason and the handoff line reserve their space in every state. */
+    .outcome { grid-area: 1 / 1 / span 2 / 2; grid-template-rows: subgrid; grid-template-areas: "track later" "decision decision"; }
+    .track { align-self: stretch; grid-template-rows: 1fr auto; }
+    .example:has([value='docs']:checked) [data-change='script'],
+    .example:has([value='script']:checked) [data-change='docs'],
+    .example:has([value='openai']:checked) [data-writer]:not([data-writer='openai']),
+    .example:has([value='anthropic']:checked) [data-writer]:not([data-writer='anthropic']),
+    .example:has([value='handoff']:checked) [data-writer]:not([data-writer='handoff']) { visibility: hidden; }
+    .example:has([value='anthropic']:checked) .strip::before,
+    .example:has([value='anthropic']:checked) .strip::after,
+    .example:has([value='handoff']:checked) .strip::after { background: var(--family-anthropic-fill); }
+    /* Both cards travel together. The selected one supplies the words and icon. */
+    .example:has([value='script']:checked) .outcome { --stop: translate(0); --gate: var(--amber); --steps: var(--text-dim); }
+    .example:has([value='docs']:checked) .outcome { --stop: var(--travel); --gate: var(--green); --steps: var(--text); }
+    @media (prefers-reduced-motion: no-preference) {
+      .change { transition: transform var(--duration-slow) var(--ease-in-out); }
+      .post, .state, .later span { transition: color var(--duration-moderate) var(--ease-in-out); }
+      .strip::before, .strip::after { transition: background-color var(--duration-fast) var(--ease-out); }
+      .later { transition: color var(--duration-moderate) var(--ease-out); }
+      .example:has([value='docs']:checked) .later { transition-delay: var(--duration-slow); }
+    }
+  }
+  @media (max-width: 1023px) {
+    .controls { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .outcome { --travel: translateY(var(--space-12)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "track" "decision" "later"; }
+    @supports selector(:has(*)) {
+      .outcome { grid-row: 1 / span 3; grid-template-areas: "track" "decision" "later"; }
+    }
+    .track { grid-template-columns: var(--space-12) minmax(0, 1fr); column-gap: var(--space-3); }
+    .track::before { display: none; }
+    .post { grid-area: 1 / 1; }
+    .change { grid-area: 1 / 2; width: 100%; margin-bottom: var(--space-12); }
+    .state { text-align: start; }
+    .decision { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .later { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  }
+  @media (max-width: 767px) {
+    .example { padding: var(--space-6) var(--space-4); }
+    .picks { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .change { padding: var(--space-3); }
+  }
+</style>

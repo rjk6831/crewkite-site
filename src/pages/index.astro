@@ -69,7 +69,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Quit CrewKite and its controller and back up the state folder first. ${UPGRADE} To go back, use a separate copy of your backup. See <a href="/download#upgrade">the upgrade notes</a>.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Quit CrewKite and its controller and back up the state folder first. ${UPGRADE} To go back, use a separate copy of your backup. See the instructions for <a href="/download#upgrade">1.1.5</a> or the <a href="/download#mac-preview">1.4 Mac preview</a>.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -87,9 +87,9 @@ const faqs = [
   <section class="hero" aria-labelledby="hero-h" data-hero>
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <a class="pill reveal" href="/download#new">
-        <span class="pill-tag">New</span>
-        <span>Version <span data-release="version">{VERSION_FALLBACK}</span> updates project settings and Grok usage</span>
+      <a class="pill reveal" href="/download#mac-preview">
+        <span class="pill-tag">Mac 1.4</span>
+        <span>Try Captain and merge rules in the preview</span>
         <Icon name="arrow" size={14} />
       </a>
       <h1 id="hero-h" class="reveal">Put <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span> to work as one crew</h1>
@@ -107,9 +107,10 @@ const faqs = [
         <span data-release="date-line" hidden></span>
         <span class="dlc" data-downloads hidden></span>
         <span>macOS on Apple silicon</span>
+        <a href="#line-next">What’s in the Mac preview</a>
         <span>Linux preview</span>
         <a href="#terminal">CLI included</a>
-        <a href="/download#verify">SHA-256 checksums</a>
+        <a href="/download#verify">{RELEASE.version} checksums</a>
       </p>
       <div class="hero-shot">
         <div class="aurora" aria-hidden="true"><i class="au au-g"></i><i class="au au-o"></i><i class="au au-a"></i><i class="au au-l"></i></div>
@@ -288,7 +289,7 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Review</span>
-        <h2 id="review-h" class="h2">Nothing lands until you accept it</h2>
+        <h2 id="review-h" class="h2">Review a change before you accept it</h2>
         <p class="lede">Every thread works in its own copy of your repository. Read the changes, keep or drop each file, then accept them to a new local branch. Your checkout stays as it is.</p>
       </div>
       <div class="blk review-grid reveal">
@@ -400,7 +401,7 @@ const faqs = [
         <div class="gh-side">
           <Shot id="github-push" />
           <figure class="feat-vis vis-jr" data-jr>
-            <ol class="jr" aria-label="Illustration: every GitHub write is shown first, waits for your click, is recorded, is sent, and is checked against GitHub after a crash.">
+            <ol class="jr" aria-label="In manual mode each GitHub write is shown first, waits for your click, is recorded, is sent, and is checked against GitHub after a crash.">
               <li><span class="jr-n mono">1</span>Shown before it is sent</li>
               <li><span class="jr-n mono">2</span>Waits for your click</li>
               <li><span class="jr-n mono">3</span>Recorded before it starts</li>
@@ -410,7 +411,7 @@ const faqs = [
             <ul class="jr-w" aria-label="Writes that go through it">
               <li class="mono">push</li><li class="mono">open pull request</li><li class="mono">mark ready</li><li class="mono">review reply</li><li class="mono">re-run failed jobs</li><li class="mono">merge</li>
             </ul>
-            <figcaption class="vis-cap">Illustration of the one journal every GitHub write goes through, drawn for this page.</figcaption>
+            <figcaption class="vis-cap">How CrewKite records a GitHub write in manual mode.</figcaption>
           </figure>
         </div>
       </div>
@@ -552,7 +553,7 @@ const faqs = [
     <div class="wrap">
       <div class="section-head reveal">
         <span class="eyebrow">Roadmap</span>
-        <h2 id="road-h" class="h2">What's next</h2>
+        <h2 id="road-h" class="h2">What you can try now and what comes next</h2>
       </div>
       <div class="road">
         <div class="road-col reveal">
@@ -560,6 +561,10 @@ const faqs = [
           <a class="rcard rcard-now" href={ROADMAP_NOW.href}>
             <h4>{ROADMAP_NOW.title}</h4>
             <p>{ROADMAP_NOW.text}</p>
+          </a>
+          <a class="rcard" href="/download#mac-preview">
+            <h4>1.4 for Apple silicon <span class="tag">Preview</span></h4>
+            <p>Ask Captain which threads need you. Choose what can merge in each project, then grant one night of approval for the work you select. A team can sign limits that project rules can only tighten.</p>
           </a>
           <h3 class="road-h road-h-2">In progress and planned</h3>
           {ROADMAP_NEXT.map((r) => (
@@ -589,7 +594,7 @@ const faqs = [
         <div class="os-copy">
           <span class="eyebrow">Open source</span>
           <h2 id="open-h" class="h2">Apache 2.0, built in the open</h2>
-          <p class="lede">{RELEASE.published && <span>This page covers version <span data-release="version">{VERSION_FALLBACK}</span>. </span>}I first published CrewKite at 0.1.0. I record architecture decisions in the repository. The extension seam lets separately licensed modules plug in.</p>
+          <p class="lede">{RELEASE.published && <span>The regular release is version <span data-release="version">{VERSION_FALLBACK}</span>. </span>}I first published CrewKite at 0.1.0. I record architecture decisions in the repository. The extension seam lets separately licensed modules plug in.</p>
           <div class="os-links">
             <a class="arrow-link" href={REPO}>Source <Icon name="arrow" size={16} /></a>
             <a class="arrow-link" href={`${BLOB}/CONTRIBUTING.md`}>Contributing <Icon name="arrow" size={16} /></a>
@@ -689,6 +694,7 @@ const faqs = [
   }
   .pill:hover { border-color: var(--accent); color: var(--text); }
   .pill-tag {
+    white-space: nowrap;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-lg);
     background: var(--accent-soft);
