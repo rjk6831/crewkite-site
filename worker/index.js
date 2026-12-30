@@ -1,5 +1,5 @@
 import { RELEASE } from '../src/data/release.js';
-import { downloadRoot } from '../src/data/site.js';
+import { downloadRoot, HOME_BUILDS } from '../src/data/site.js';
 import { ranged } from './range.js';
 import { CSP_SCRIPT_HASHES } from './csp.generated.js';
 import { getDownloads, fetchAllReleases, sumDownloads, downloadsMarkup, localeOf, payload } from './downloads.js';
@@ -328,12 +328,16 @@ async function rewrite(res, request, ctx, env) {
     });
 
   if (platform === 'linux' || platform === 'linux-arm') {
-    r = r
-      .on('a[data-dl]', { element: (e) => e.setAttribute('href', '/download#linux') })
-      .on('[data-dl-label]', { element: (e) => e.setInnerContent('Download Linux preview') });
+    // Swap the destinations and labels together. Keyboard focus follows the visible order.
+    for (const [slot, build] of [['mac', HOME_BUILDS.linux], ['linux', HOME_BUILDS.mac]]) {
+      const link = `a[data-build="${slot}"]`;
+      r = r
+        .on(link, { element: (e) => e.setAttribute('href', build.href) })
+        .on(`${link} span`, { element: (e) => e.setInnerContent(build.label) });
+    }
   } else if (platform === 'windows') {
     r = r.on('a[data-dl]', {
-      element: (e) => e.replace('<span class="dl-note">Not supported yet. WSL2 is untested.</span>', { html: true }),
+      element: (e) => e.replace('<span>Windows is not supported yet. WSL2 is untested.</span>', { html: true }),
     });
   }
 

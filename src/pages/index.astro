@@ -16,7 +16,7 @@ import Features from '../components/Features.astro';
 import Providers from '../components/Providers.astro';
 import { AWAY } from '../data/line.js';
 import { RELEASE } from '../data/release.js';
-import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
+import { REPO, BLOB, ASSETS, url, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
 import { UPGRADE, PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
 const faqs = [
@@ -98,19 +98,19 @@ const faqs = [
         {HERO_CAPS.map((c) => <li><a href={c.href}><Icon name={c.icon as any} size={16} />{c.t}</a></li>)}
       </ul>
       <div class="hero-cta reveal">
-        <Download variant="hero" />
+        <Download />
         <a class="btn btn-ghost" href={REPO}>
           <Icon name="code" />View on GitHub
         </a>
       </div>
       <p class="hero-meta reveal">
+        <span>Mac on Apple silicon · Linux on x64 and arm64</span>
         <span data-release="date-line" hidden></span>
         <span class="dlc" data-downloads hidden></span>
-        <span>macOS on Apple silicon</span>
+        {RELEASE.published && <a data-dl="hero" href={url(ASSETS.mac)}>Stable Mac {RELEASE.version} DMG</a>}
         <a href="#line-next">What’s in the Mac preview</a>
-        <span>Linux preview</span>
         <a href="#terminal">CLI included</a>
-        <a href="/download#verify">{RELEASE.version} checksums</a>
+        <a href="/download">All builds and checksums</a>
       </p>
       <div class="hero-shot">
         <div class="aurora" aria-hidden="true"><i class="au au-g"></i><i class="au au-o"></i><i class="au au-a"></i><i class="au au-l"></i></div>
@@ -642,12 +642,16 @@ const faqs = [
     <div class="wrap">
       <div class="final-box reveal">
         <Kite size={56} class="final-kite" />
-        <h2 id="final-h" class="h2">Download CrewKite <span data-release="version">{VERSION_FALLBACK}</span></h2>
-        <p class="lede">macOS on Apple silicon{RELEASE.published && RELEASE.notarized && <span data-signing>, signed and notarized</span>}. Linux x64 and arm64 preview. The Windows port is in progress, with no package yet.</p>
+        <h2 id="final-h" class="h2">Download CrewKite</h2>
+        <p class="lede">The latest build is the 1.4 preview for Apple silicon. The Linux <span data-release="version">{VERSION_FALLBACK}</span> preview runs on x64 and arm64.{RELEASE.published && RELEASE.notarized && <span data-signing> Both Mac builds are signed and notarized.</span>}</p>
         <div class="hero-cta">
-          <Download variant="final" />
+          <Download />
           <a class="btn btn-ghost" href="/download">All builds and checksums</a>
         </div>
+        <p class="hero-meta">
+          {RELEASE.published && <a data-dl="final" href={url(ASSETS.mac)}>Stable Mac {RELEASE.version} DMG</a>}
+          <a href="/download#windows">Windows status</a>
+        </p>
       </div>
     </div>
   </section>

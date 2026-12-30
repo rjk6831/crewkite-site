@@ -10,6 +10,7 @@ The website for [CrewKite](https://github.com/rjk6831/crewkite). It is a static 
 - `worker/index.js` serves the build and adds what a static file cannot:
   - `/api/latest` reads the latest GitHub release and its `SHA256SUMS` and caches the result for ten minutes. If the lookup fails, the Worker returns the published version in `src/data/release.js`. If that version is still on hold, both release endpoints return HTTP 503.
   - `/latest` sends a Mac to the latest GitHub installer. Linux visitors choose a package on the site for the version listed there. Other visitors get the download page.
+  - The home page shows the Mac preview and the Linux packages together. Linux visitors see Linux first. The regular Mac link still names the published tag. The preview leads to the backup instructions before the disk image.
   - `/docs` and `/changelog` redirect to the repository.
   - crewkite.app, www.crewkite.app and www.crewkite.dev redirect to crewkite.dev with the path kept.
   - Browsers keep pictures and clips for 30 days, so `scripts/postbuild.mjs` adds `?v=` and a hash of the file to each address. Clips answer byte ranges, which Safari needs before it plays them.
