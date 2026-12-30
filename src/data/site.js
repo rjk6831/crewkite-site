@@ -5,6 +5,10 @@ export const BLOB = `${REPO}/blob/main`;
 export const downloadRoot = (tag) => `${REPO}/releases/download/${encodeURIComponent(tag)}`;
 export const DL = downloadRoot(`v${RELEASE.version}`);
 export const VERSION_FALLBACK = RELEASE.version;
+export const HOME_BUILDS = {
+  mac: { label: 'Mac 1.4 preview', href: '/download#mac-preview' },
+  linux: { label: `Linux ${RELEASE.version} preview`, href: '/download#linux' },
+};
 export const ASSETS = {
   mac: 'CrewKite-macOS-arm64.dmg',
   debX64: 'crewkite_amd64.deb',

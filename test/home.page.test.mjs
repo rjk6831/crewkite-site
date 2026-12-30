@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
+import { RELEASE } from '../src/data/release.js';
 
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
@@ -227,5 +228,18 @@ test('with reduced motion a clip keeps its own controls and does not start', { s
     await page.waitForTimeout(300);
     assert.deepEqual(await clip.locator('video:visible').evaluate((v) => [v.paused, v.controls]), [true, true]);
     assert.equal(await clip.locator('[data-clip-ctl]').isVisible(), false);
+  } finally { await close(); }
+});
+
+test('both download rows pair the Mac preview and Linux version with their own instructions', { skip: !chromium }, async () => {
+  const { page, close } = await open({ javaScriptEnabled: false });
+  try {
+    for (const section of ['.hero', '.final']) {
+      const links = page.locator(section + ' .hero-cta a');
+      assert.match(await links.nth(0).innerText(), /Mac 1\.4 preview/i);
+      assert.equal(await links.nth(0).getAttribute('href'), '/download#mac-preview');
+      assert.equal((await links.nth(1).innerText()).trim(), `Linux ${RELEASE.version} preview`);
+      assert.equal(await links.nth(1).getAttribute('href'), '/download#linux');
+    }
   } finally { await close(); }
 });

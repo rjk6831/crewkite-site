@@ -1,32 +1,17 @@
 ---
-// The default is the macOS build. The Worker rewrites this button from the request's user agent:
-// Linux gets the preview, Windows gets a plain line with no button. No client script is involved.
-// Until the release is published the button is disabled and says so; the Worker leaves it alone.
+// The preview upgrades the database. Show the backup steps before the disk image.
 import Icon from './Icon.astro';
-import { ASSETS, url } from '../data/site.js';
+import { HOME_BUILDS } from '../data/site.js';
 import { RELEASE, UNRELEASED_LABEL } from '../data/release.js';
-interface Props { variant?: 'hero' | 'final' }
-const { variant = 'hero' } = Astro.props;
 ---
 {RELEASE.published ? (
-  <a class="btn btn-primary dl" data-dl={variant} href={url(ASSETS.mac)}>
-    <Icon name="download" /><span data-dl-label>Download {RELEASE.version} for macOS</span>
-  </a>
+  Object.entries(HOME_BUILDS).map(([platform, build]) => (
+    <a class:list={['btn', platform === 'mac' ? 'btn-primary' : 'btn-ghost']} data-build={platform} href={build.href}>
+      <Icon name="download" /><span>{build.label}</span>
+    </a>
+  ))
 ) : (
-  <button class="btn btn-primary dl" type="button" disabled>
+  <button class="btn btn-primary" type="button" disabled>
     <Icon name="download" /><span>{UNRELEASED_LABEL}</span>
   </button>
 )}
-<style>
-  .dl { min-width: 220px; }
-  :global(.dl-note) {
-    display: inline-flex;
-    align-items: center;
-    height: 48px;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px dashed var(--border-strong);
-    color: var(--text-muted);
-    font-size: var(--text-md);
-  }
-</style>
