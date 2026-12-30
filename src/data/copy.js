@@ -107,7 +107,7 @@ export const PROJECT_FILES = {
   limits: 'A running turn keeps its settings. On later turns Google’s client waits on copies with hooks, servers or plugins of its own. OpenAI uses only settings its sandbox allows.',
 };
 
-export const UPGRADE = 'Upgrading from 1.1.4 keeps database schema 40 and CLI JSON version 28. On Apple silicon, I tested the upgrade from 1.1.2 to 1.1.5. It moved the database from schema 39 to 40.';
+export const UPGRADE = 'Upgrading from 1.1.4 to 1.1.5 keeps database schema 40 and CLI JSON version 28. On Apple silicon, I tested the upgrade from 1.1.2 to 1.1.5. It moved the database from schema 39 to 40.';
 
 export const ROADMAP_NOW = {
   title: RELEASE.published ? `${RELEASE.version}, available now` : `${RELEASE.version} is in preparation`,
