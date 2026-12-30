@@ -17,7 +17,7 @@ import Providers from '../components/Providers.astro';
 import { AWAY } from '../data/line.js';
 import { RELEASE } from '../data/release.js';
 import { REPO, BLOB, HERO_SUB, HERO_CAPS, VERSION_FALLBACK, CREW } from '../data/site.js';
-import { PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
+import { UPGRADE, PROVIDERS_LEDE, TERMS, GOOGLE_TERMS, GOOGLE_TERMS_LINK, TRUST_LINK, ROADMAP_NOW, ROADMAP_NEXT, ROADMAP_LATER, ROADMAP_LINK, ROLES, RUN_TESTS, RUN_TESTS_LONG, RUN_TESTS_FACTS, CREDITS, SETUP_LEDE, SETUP, SETUP_OFF, DESIGN_LEDE, DESIGN, GITHUB_LEDE, GITHUB, API_LEDE, API, API_LIMIT } from '../data/copy.js';
 
 const faqs = [
   {
@@ -69,7 +69,7 @@ const faqs = [
   },
   {
     q: 'How do I update?',
-    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Coming from 1.0.0 through 1.1.2, back up the state folder first. Those versions cannot open the upgraded database. To go back, use a separate copy of your backup. You can go straight from 1.1.2 to 1.1.4. The database moves to schema 40. See <a href="/download#upgrade">the upgrade notes</a>.</p>`,
+    a: `<p>Choose Check for Updates in the app menu, or under Help on Linux. CrewKite also checks once a day. An update is a download from <a href="/download">the download page</a>. Quit CrewKite and its controller and back up the state folder first. ${UPGRADE} To go back, use a separate copy of your backup. See <a href="/download#upgrade">the upgrade notes</a>.</p>`,
   },
   {
     q: 'How do I uninstall it?',
@@ -87,9 +87,9 @@ const faqs = [
   <section class="hero" aria-labelledby="hero-h" data-hero>
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <a class="pill reveal" href="#new">
+      <a class="pill reveal" href="/download#new">
         <span class="pill-tag">New</span>
-        <span>Version <span data-release="version">{VERSION_FALLBACK}</span>: threads run while you are away</span>
+        <span>Version <span data-release="version">{VERSION_FALLBACK}</span> updates project settings and Grok usage</span>
         <Icon name="arrow" size={14} />
       </a>
       <h1 id="hero-h" class="reveal">Put <span class="n-g">Google</span>, <span class="n-g">Grok</span>, <span class="n-o">OpenAI</span>, <span class="n-a">Anthropic</span> and <span class="n-l">Local</span> to work as one crew</h1>
