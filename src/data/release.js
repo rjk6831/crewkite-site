@@ -1,17 +1,17 @@
 // The asset sizes and checksums come from the published release and its SHA256SUMS.
 export const RELEASE = {
-  version: '1.1.4',
-  commit: '553667ef51209ae0058e5b679f58bc0bb345208f',
-  date: '27 December 2026',
+  version: '1.1.5',
+  commit: '8723aeaa1103cd5b8304e6cd73ea18204eeb53f7',
+  date: '30 December 2026',
   published: true,
   notarized: true,
-  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v1.1.4',
+  notesUrl: 'https://github.com/rjk6831/crewkite/releases/tag/v1.1.5',
   assets: {
-    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 227413182, sha256: '13adf41863145e4de69f43c1fef07b187c7213f6c475967694450bc96fc214cf' },
-    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 155145116, sha256: 'd0c052ca9be482b6728da866701c5a11ade3406508e6f0098fb536d42996329b' },
-    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 204906746, sha256: 'e58d735c57d6939705a8cdf677a7b5a7e49f73fca1ad66b9b2d7c912eccdf007' },
-    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 154069974, sha256: 'bcf5bd8b2d75178df462f6139e490a304fad53ed5a0ea880cf0241f63ae9be1d' },
-    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 204672291, sha256: '029c7ff2e58f7e9837ec4b3106d4c4ce9b5d83f7f9ec28330cf753ae66e140af' },
+    'CrewKite-macOS-arm64.dmg': { platform: 'macOS, Apple silicon', bytes: 228408863, sha256: '5c0136dd986430fe7a0c550358eef4f55095bdd1acaa830d9253e520cffbae55' },
+    'crewkite_amd64.deb': { platform: 'Linux x64, DEB', bytes: 173844950, sha256: 'c8b4063e102a4fc1a8d649e119b2f73a1132e67efbea8f189b649269a80d5193' },
+    'crewkite.x86_64.rpm': { platform: 'Linux x64, RPM', bytes: 204906125, sha256: 'f4c4e99eb528d0906ec1a3018462378b1bd5817b6be1ce0a5e70858add6d6c98' },
+    'crewkite_arm64.deb': { platform: 'Linux arm64, DEB', bytes: 174985954, sha256: '89aa3a6e048f510532dc0fc94e0adbff0c5b8cfbd3f1624b2b09cb925a65d5b7' },
+    'crewkite.aarch64.rpm': { platform: 'Linux arm64, RPM', bytes: 204672841, sha256: '4a3b686988cadfb990aee70132c2216af76e95f59a5852af8f93d0ed916a8633' },
   },
 };
 

@@ -3,6 +3,7 @@
 // words come from when that is not obvious. Providers appear in one order everywhere: Google, Grok,
 // OpenAI, Anthropic, Local. It is display order and never decides which provider runs.
 import { BLOB } from './site.js';
+import { RELEASE } from './release.js';
 
 // The feature cards. The first three are drawn wider, each with a small figure (see Features.astro).
 // Titles of two to four words, one or two plain sentences each.
@@ -100,15 +101,17 @@ export const GOAL_NOD = 'G, O, A, L. Yes, we noticed.';
 export const PROJECT_FILES = {
   title: 'Which project settings can run?',
   settings: 'Review a project’s <code>.codex</code> settings for OpenAI or its Google hooks, servers and plugins. CrewKite lists the files and the sign-in. If you decline, OpenAI continues without those settings. Google’s client waits.',
-  scope: 'Allow once covers this turn. Allow for this thread covers later turns here. Allow for this project covers new and existing threads for up to 30 days, even those where you chose Deny. Saved permissions cover the same files, provider and sign-in. Changes need a new answer. Restore the exact versions and an earlier answer can apply again while it’s valid.',
+  scope: 'Allow once covers this turn. Allow for this thread covers later turns here. Allow for this project covers new and existing threads for up to 30 days, even those where you chose Deny. Saved permissions cover the same files, provider and sign-in. Changes to listed files need a new answer. A script can call other code that changes without another question. Restore the exact versions and an earlier answer can apply again while it’s valid.',
   revoke: 'In Permissions, “Ask each time again” clears this thread’s answers and ends the project permission across all threads. Changing sign-ins ends the saved permission.',
   away: 'Google and Grok can work while you are away on supported setups. Away lists what will wait and why.',
   limits: 'A running turn keeps its settings. On later turns Google’s client waits on copies with hooks, servers or plugins of its own. OpenAI uses only settings its sandbox allows.',
 };
 
+export const UPGRADE = 'Upgrading from 1.1.4 keeps database schema 40 and CLI JSON version 28. On Apple silicon, I tested the upgrade from 1.1.2 to 1.1.5. It moved the database from schema 39 to 40.';
+
 export const ROADMAP_NOW = {
-  title: '1.1.4, available now',
-  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.4 you choose which project settings a client can use. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
+  title: RELEASE.published ? `${RELEASE.version}, available now` : `${RELEASE.version} is in preparation`,
+  text: 'Second accounts for OpenAI and Anthropic in Preview, Grok beside Google, monthly budgets on API connections and one review of the whole plan before it finishes. 1.1.1 keeps a plan going when a provider reaches its limit in the middle of a step. Away keeps threads running. In 1.1.5 you can see more of the scripts a project names before you approve its settings. If a feature stops, a failed check stays on the plan card so you can see which slice to retry.',
   href: '/download#new',
 };
 export const ROADMAP_NEXT = [

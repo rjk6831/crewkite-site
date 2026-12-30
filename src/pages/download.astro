@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import Kite from '../components/Kite.astro';
 import { REPO, BLOB, ASSETS, url, DL, VERSION_FALLBACK } from '../data/site.js';
 import { RELEASE, mb, UNRELEASED_LABEL } from '../data/release.js';
-import { PROJECT_FILES } from '../data/copy.js';
+import { PROJECT_FILES, UPGRADE } from '../data/copy.js';
 
 const live = RELEASE.published;
 const A = (name) => live ? RELEASE.assets[name] : { bytes: null, sha256: '' };
@@ -12,6 +12,14 @@ const notes = live ? RELEASE.notesUrl : '/changelog';
 const linux = [
   { fmt: 'DEB', note: 'Ubuntu, Debian and derivatives', files: [['x64', ASSETS.debX64, `sudo apt install ./${ASSETS.debX64}`], ['arm64', ASSETS.debArm, `sudo apt install ./${ASSETS.debArm}`]] },
   { fmt: 'RPM', note: 'Fedora and derivatives', files: [['x64', ASSETS.rpmX64, `sudo dnf install ./${ASSETS.rpmX64}`], ['arm64', ASSETS.rpmArm, `sudo dnf install ./${ASSETS.rpmArm}`]] },
+];
+const fixes = [
+  { h: 'Project settings', items: [
+    'CrewKite lists more of the scripts named by OpenAI and Google settings. Review the files before you approve them. Check what each script calls too.',
+  ] },
+  { h: 'Grok turns', items: [
+    'CrewKite records a step even when Grok reports it finished in the first message. If a follow-up fails, the usage card keeps the tokens Grok already reported.',
+  ] },
 ];
 const whatsNew = [
   { h: 'When a check fails', items: [
@@ -102,7 +110,7 @@ const before = [
   ] },
 ];
 ---
-<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.2.`} path="/download">
+<Base title="Download CrewKite" description={`Download CrewKite ${RELEASE.version} for macOS on Apple silicon or the Linux preview for x64 and arm64, with SHA-256 checksums and upgrade steps from 1.0.0 through 1.1.4.`} path="/download">
   <section class="dl-hero">
     <div class="wrap">
       <span class="eyebrow">Download</span>
@@ -124,18 +132,18 @@ const before = [
   <section id="new" class="plat" aria-labelledby="new-h">
     <div class="wrap">
       <h2 id="new-h" class="plat-h">What's new in <span data-release="version">{VERSION_FALLBACK}</span></h2>
-      <p class="plat-sub">Review project settings before a client uses them. If a feature stops, see which check failed and retry the slice in its thread. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
+      <p class="plat-sub">This update covers project settings and Grok usage. <a href={notes} data-release={live ? 'notes' : undefined}>The release notes</a> have the full list.</p>
       <div class="news">
-        {whatsNew.map((g) => (
+        {fixes.map((g) => (
           <div class="news-g spot reveal">
             <h3>{g.h}</h3>
             <ul>{g.items.map((n) => <li>{n}</li>)}</ul>
           </div>
         ))}
       </div>
-      <h3 id="project-settings" class="news-h">Project settings and Away</h3>
+      <h3 id="project-settings" class="news-h">New in 1.1.4</h3>
       <div class="news">
-        {permissions.map((g) => (
+        {[...whatsNew, ...permissions].map((g) => (
           <div class="news-g spot reveal">
             <h4>{g.h}</h4>
             <ul>{g.items.map((n) => <li set:html={n} />)}</ul>
@@ -177,14 +185,14 @@ const before = [
     <div class="wrap plat-grid">
       <div>
         <h2 id="upgrade-h" class="plat-h">Upgrading</h2>
-        <p class="plat-sub">From 1.0.0 through 1.1.2, back up the state folder first. You can go straight to {RELEASE.version}. The database moves to schema 40. Older versions cannot open it.</p>
+        <p class="plat-sub">Back up the state folder first. {UPGRADE} Versions through 1.1.2 cannot open the upgraded database.</p>
         <p class="plat-sub">To go back, give the older app a separate copy of the backup from step 2. Keep the newer folder. It holds the work you did after upgrading.</p>
         <p class="plat-sub">When the schema changes, CrewKite also saves a copy of the database. From 1.1.0 through 1.1.2, look for <code>state.sqlite.before-v39.sqlite</code> beside <code>state.sqlite</code>. From 1.0.0, look for <code>state.sqlite.before-v34.sqlite</code>. The name has a number if a copy already exists.</p>
-        <p class="plat-sub">If your scripts read CLI JSON lines, update them for version 28. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${BLOB}/docs/preview.md#upgrade-from-112`}>the upgrade guide</a>.</p>
+        <p class="plat-sub">If your scripts read CLI JSON lines, update them for version 28. CrewKite 1.1.2 wrote 27, 1.1.0 and 1.1.1 wrote 26, and 1.0.0 wrote 21. See <a href={`${REPO}/blob/v${RELEASE.version}/docs/preview.md#upgrade-from-114`}>the upgrade guide</a>.</p>
       </div>
       <ol class="steps">
         <li>Quit CrewKite and its controller.</li>
-        <li><span>Keep a copy of the state folder. On a Mac, back up <code>~/Library/Application Support/CrewKite</code>. On Linux, back up <code>$XDG_DATA_HOME/crewkite</code> if you set <code>XDG_DATA_HOME</code>. The default is <code>~/.local/share/crewkite</code>.</span></li>
+        <li><span>Keep a copy of the state folder. On a Mac, back up <code>~/Library/Application Support/CrewKite</code>. On Linux, back up <code>$XDG_DATA_HOME/crewkite</code> if <code>XDG_DATA_HOME</code> is an absolute path. The default is <code>~/.local/share/crewkite</code>.</span></li>
         <li>Install {RELEASE.version} and open it on the same home.</li>
         <li>Check the account set on an old thread before you send. A thread from 1.0.0 uses set 1.</li>
       </ol>
